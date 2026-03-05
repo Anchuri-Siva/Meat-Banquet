@@ -8,7 +8,7 @@
     "start": "nodemon index.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Anchuri Siva",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

@@ -1,0 +1,25 @@
+const mongoose = require('mongoose')
+
+const schema = mongoose.Schema({
+    vendorId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'Vendor-Data'
+    },
+    name:{type:String,trim:true},
+    image:String,
+    price:Number,
+    unit:{
+        type:String,
+        enum:['kg', 'litre', 'piece', 'pack']
+    },
+    preparationTime:Number,
+    isAvailable:{type:Boolean,default:true}
+
+},{timestamps:true})
+
+const Product = mongoose.model("Product",schema)
+
+module.exports = Product
+
+
+
