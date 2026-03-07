@@ -3,7 +3,7 @@ const mongoose = require('mongoose')
 const schema = mongoose.Schema({
     vendorId:{
         type:mongoose.Schema.Types.ObjectId,
-        ref:'Vendor-Data'
+        ref:'Vendor'
     },
     name:{type:String,trim:true,required:true},
     image:String,

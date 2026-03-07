@@ -34,7 +34,7 @@ router.post('/login', async (req,res)=>{
         if(!match){
             return res.status(400).json({message:"Invalid password"})
         }
-        const token = jwt.sign({id:user._id},process.env.Jwt_User_Secret,{expiresIn:"7d"})
+        const token = jwt.sign({id:user._id,role:"user"},process.env.Jwt_User_Secret,{expiresIn:"7d"})
         res.status(200).json({message:"Login successful",token:token})
     } catch (err) {
         res.status(500).json({error:err.message})
