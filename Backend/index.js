@@ -1,18 +1,26 @@
 require('dotenv').config()
 const express = require('express')
 const app = express()
-const mangoose = require('mongoose')
+const mongoose = require('mongoose')
 const port = 5000
+const user = require('./routes/userRoutes')
+const cors = require('cors')
+
 
 app.use(express.json())
+app.use(cors({origin: process.env.my_Url}))
+app.use(express.urlencoded({extended:true}))
 
-mangoose.connect(process.env.url)
+
+mongoose.connect(process.env.url)
 .then(()=>{console.log("DataBase is Connected...")})
 .catch((error)=>{console.log(error)})
 
 app.get('/',(req,res)=>{
     res.status(200).send("This is the first api server")
 })
+
+app.use('/api',user)
 
 
 app.listen(port,()=>{
