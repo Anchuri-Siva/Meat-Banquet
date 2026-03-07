@@ -4,6 +4,7 @@ const app = express()
 const mongoose = require('mongoose')
 const port = 5000
 const user = require('./routes/userRoutes')
+const vendor = require('./routes/vendorRoutes')
 const cors = require('cors')
 
 
@@ -20,7 +21,8 @@ app.get('/',(req,res)=>{
     res.status(200).send("This is the first api server")
 })
 
-app.use('/api',user)
+app.use('/api/user',user)
+app.use('/api/vendor',vendor)
 
 
 app.listen(port,()=>{
