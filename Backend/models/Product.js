@@ -5,9 +5,9 @@ const schema = mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:'Vendor-Data'
     },
-    name:{type:String,trim:true},
+    name:{type:String,trim:true,required:true},
     image:String,
-    price:Number,
+    price:{type:Number,required:true},
     unit:{
         type:String,
         enum:['kg', 'litre', 'piece', 'pack']

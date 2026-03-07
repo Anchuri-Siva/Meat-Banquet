@@ -17,10 +17,10 @@ const schema = mongoose.Schema({
     }],
     totalAmount:Number,
     deliveryAddress:{
-        street:String,
-        area:String,
-        city:String,
-        pincode:String
+        street:{type:String, trim:true},
+        area:{type:String, trim:true, required:true},
+        city:{type:String, trim:true, required:true},
+        pincode:{type:String, trim:true}
     },
     status:{
         type:String,
