@@ -27,6 +27,19 @@ productRoutes.get('/allproducts', async (req,res) =>{
     }
 })
 
+productRoutes.get('/products/:vendorId', async (req,res)=>{
+    try {
+        const vendorId = req.params.vendorId
+        const products = await Product.find({vendorId:vendorId})
+        if(!products || products.length === 0){
+            return res.status(400).json({message:"Add products"})
+        }
+        res.status(200).json({message:"Products list",productlist:products})
+    } catch (error) {
+        res.status(500).json({message:error.message})
+    }
+})
+
 module.exports = productRoutes
 
 

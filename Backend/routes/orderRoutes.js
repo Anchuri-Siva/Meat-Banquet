@@ -53,20 +53,27 @@ productRouter.put('/orders/:id/status',authenticateVendor, async(req,res)=>{
         if(!updateOrder){
             return res.status(404).json({message:"No order found"})
         }
-        res.status(200).json({messege:"Status is updated", order:updateOrder})
+        res.status(200).json({message:"Status is updated", order:updateOrder})
     } catch (error) {
         res.status(500).json({message:error.message})
     }
 })
 
-
+productRouter.get('/order/myorder',authenticateUser, async(req,res)=>{
+    try {
+        const userId = req.user.id
+        const myorders = await Order.find({userId:userId})
+        if(!myorders || myorders.length === 0){
+            return res.status(400).json({message:"No order Yet"})
+        }
+        res.status(200).json({message:"Your Orders details",myorders})
+    } catch (error) {
+        res.status(500).json({message:error.message})
+    }
+    
+})
 
 module.exports = productRouter
-
-
-
-
-
 
 
 
