@@ -19,9 +19,10 @@ const schema = mongoose.Schema({
     deliveryAddress:{
         street:{type:String, trim:true},
         area:{type:String, trim:true, required:true},
-        city:{type:String, trim:true, required:true},
+        city:{type:String, trim:true},
         pincode:{type:String, trim:true}
     },
+    deliveryCharges:{type:Number,default:30},
     status:{
         type:String,
         enum:['placed', 'preparing', 'out for delivery', 'delivered', 'cancelled'],

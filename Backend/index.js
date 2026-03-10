@@ -6,6 +6,7 @@ const port = 5000
 const user = require('./routes/userRoutes')
 const vendor = require('./routes/vendorRoutes')
 const product = require('./routes/productRoutes')
+const order = require('./routes/orderRoutes')
 const cors = require('cors')
 
 
@@ -25,6 +26,7 @@ app.get('/',(req,res)=>{
 app.use('/api/user',user)
 app.use('/api/vendor',vendor)
 app.use('/api/product',product)
+app.use('/api',order)
 
 app.listen(port,()=>{
     console.log(`The server is running at ${port}`)
