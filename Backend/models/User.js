@@ -2,9 +2,9 @@ const mongoose = require('mongoose')
 
 const schema = mongoose.Schema({
     name:{type:String, trim:true, required:true},
-    email:{type:String,unique:true,required:true},
+    email:{type:String,unique:true,required:true,lowercase:true},
     password:{type:String, trim:true, required:true},
-    phoneNumber:{type:String, trim:true, required:true},
+    phoneNumber:{type:String, trim:true},
     address:{
         street:String,
         area:String,

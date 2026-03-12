@@ -11,7 +11,7 @@ const cors = require('cors')
 
 
 app.use(express.json())
-app.use(cors({origin: process.env.my_Url}))
+app.use(cors())
 app.use(express.urlencoded({extended:true}))
 
 

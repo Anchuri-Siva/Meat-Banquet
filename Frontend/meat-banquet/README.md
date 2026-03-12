@@ -1,3 +1,124 @@
+Meat Banquet is the project name. 
+# Meat Banquet
+
+## 📌 Project Description
+
+This project is a E-commerce website built with React, Node.js, Express, and MongoDB.
+It allows users to buy the meat from the  local vendors.
+
+---
+
+## 🚀 Features
+
+* User Registration
+* User Login
+* Vendor Registration
+* Vendor Login
+* JWT Authentication
+* Protected Routes
+* Password Hashing with bcrypt
+* REST API
+* Order Product 
+* Track your order 
+
+---
+
+## 🛠 Technologies Used
+
+Frontend:
+
+* React
+* Axios
+* React Router
+
+Backend:
+
+* Node.js
+* Express.js
+* MongoDB
+* JWT
+* bcrypt
+
+---
+
+## 📂 Project Structure
+
+frontend/
+src/
+components/
+pages/
+services/
+
+backend/
+routes/
+models/
+middleware/
+
+---
+
+## ⚙️ Installation
+
+Clone the repository:
+
+git clone https://github.com/ancurisiva/meatbanquet.git
+
+Go into the project folder:
+
+cd Meat-Banquet
+
+Install backend dependencies:
+
+npm install
+
+Install frontend dependencies:
+
+cd frontend
+cd meat-banquet
+npm install
+
+---
+
+## ▶️ Running the Project
+
+Start backend server:
+
+npm start
+
+Start frontend:
+
+npm start
+
+---
+
+## 🔐 Environment Variables
+
+Create a `.env` file in the backend folder.
+
+Example:
+
+JWT_SECRET=your_secret_key
+MONGO_URI=your_database_connection_string
+
+---
+
+## 👨‍💻 Author
+
+Siva Anchuri
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Thses Lines are from the official React+Vite 
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

@@ -1,11 +1,17 @@
-
+import Signup from './pages/SignupPage/Signup'
 import './App.css'
-
+import Login from './pages/LoginPage/Login'
+import {Routes,Route} from 'react-router-dom'
+import HomePage from './pages/HomePage/HomePage'
 function App() {
 
   return (
     <>
-        <h1>Meat Banquet</h1>
+        <Routes>
+          <Route path="/signup" element={<Signup/>}/>
+          <Route path="/login" element={<Login/>}/>
+          <Route path='/' element={<HomePage/>}/>
+        </Routes>
     </>
   )
 }

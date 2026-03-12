@@ -6,15 +6,15 @@ const jwt = require('jsonwebtoken')
 const User = require('../models/User.js')
 
 
-router.post('/singin',async (req,res)=>{
+router.post('/signup',async (req,res)=>{
     try {
-        const {name,email,phoneNumber,password} = req.body
+        const {name,email,password} = req.body
         const userExits = await User.findOne({email})
         if(userExits){
             return res.status(400).json({message:"Email already registered. Please login."})
         }
         const hash = await bcrypt.hash(password,13)
-        const user = new User({name,email,password:hash,phoneNumber})
+        const user = new User({name,email,password:hash})
         const saveUser = await user.save()
         const token  = jwt.sign({id:saveUser._id,role:"user"},process.env.Jwt_User_Secret,{expiresIn:'7d'})
         res.status(201).json({message:"Singn is successfull",token:token})

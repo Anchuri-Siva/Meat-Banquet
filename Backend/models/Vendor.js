@@ -4,7 +4,7 @@ const schema = mongoose.Schema({
 
     name:{type:String, trim:true, required:true},
     shopName:{type:String, trim:true, required:true},
-    email:{type:String, trim:true, required:true},
+    email:{type:String, trim:true, required:true,lowercase:true},
     password:{type:String, trim:true, required:true},
     phoneNumber:{type:String, trim:true, required:true},
     gstin:{type:String,unique:true},
@@ -20,7 +20,8 @@ const schema = mongoose.Schema({
         closingtime:{type:String, trim:true},
     },
     isActive:{type:Boolean, default:true},
-    isFssaiVerified:{type:Boolean, default:false,},
+    rating: { type: Number, default: 0 },
+    totalRatings: { type: Number, default: 0 },
     itemMenu:[],
 },{timestamps:true})
 
