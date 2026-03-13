@@ -24,7 +24,7 @@ app.get('/',(req,res)=>{
 })
 
 app.use('/api/user',user)
-app.use('/api/vendor',vendor)
+app.use('/api/vendors',vendor)
 app.use('/api/product',product)
 app.use('/api',order)
 

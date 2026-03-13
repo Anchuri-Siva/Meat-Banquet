@@ -4,6 +4,7 @@ const vendorRouter = express.Router()
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const Vendor = require('../models/Vendor') 
+const { authenticateVendor } = require('../middleware/authmiddleware')
 
 vendorRouter.post('/register',async (req, res)=>{
     try {
@@ -39,6 +40,44 @@ vendorRouter.post('/login',async (req,res)=>{
         res.status(200).json({message:"Login, successful",token:token})
     } catch (err) {
         res.status(500).json({error:err.message})
+    }
+})
+
+vendorRouter.get('/all', async (req,res)=>{
+    try {
+        const vendorsData = await Vendor.find()
+        if(vendorsData.length === 0){
+            return res.status(400).json({message:"No Vendor Found."})
+        }
+        res.status(200).json({message:"All vendors data", vendorsData})
+    } catch (error) {
+        res.status(500).json({err: error.message})
+    }
+})
+
+vendorRouter.get('/active', async (req,res)=>{
+    try {
+       const activeVendors = await Vendor.find({isActive:true}) 
+       if(activeVendors.length === 0){
+        return res.status(400).json({message:"Vendors are currently Unavailable"})
+       }
+       res.status(200).json({message:"Available Venodrs",activeVendors})
+    } catch (error) {
+        res.status(500).json({err: error.message})
+    }
+})
+
+vendorRouter.put('/status',authenticateVendor, async(req,res)=>{
+    try {
+        const vendorId = req.vendor.id
+        const {isActive} = req.body
+        const updateActiveStatus = await Vendor.findByIdAndUpdate(vendorId,{isActive},{new:true}).select("-password")
+        if(!updateActiveStatus){
+            return res.status(404).json({message:"Vendor not found"})
+        }
+        res.status(200).json({message:"Status Updated",updateActiveStatus})
+    } catch (error) {
+        res.status(500).json({err: error.message})
     }
 })
 

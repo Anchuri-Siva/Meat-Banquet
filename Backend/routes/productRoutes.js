@@ -40,6 +40,46 @@ productRoutes.get('/products/:vendorId', async (req,res)=>{
     }
 })
 
+productRoutes.get('/unique', async (req,res)=>{
+    try {
+        const uniqueProducts = await Product.aggregate([
+            {
+                $group:{
+                    _id: "$name",
+                    productId:{$first:"$_id"},
+                    name:{$first:"$name"},
+                    image:{$first:"$image"},
+                    unit:{$first:"$unit"},
+                    price:{$first:"$price"}
+
+                }
+            },
+            {
+                $project:{
+                    _id:0,
+                    productId:1,
+                    name:1,
+                    image:1,
+                    unit:1,
+                    price:1
+                }
+            },
+            {
+                $sort:{name:1}
+            }
+        ])
+        res.status(200).json({
+            message:"Unique Products fetched successfully",
+            Count:uniqueProducts.length,
+            products:uniqueProducts})
+    } catch (error) {
+        res.status(500).json({err:error.message})
+    }
+})
+
+
+
+
 module.exports = productRoutes
 
 
