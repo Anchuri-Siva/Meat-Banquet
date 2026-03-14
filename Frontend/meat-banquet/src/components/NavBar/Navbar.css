@@ -1,0 +1,171 @@
+.navbar{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 40px;
+    border-bottom:1px solid #eee;
+
+    background: linear-gradient(90deg, #fff9f2, #ffffff);
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+
+/* LEFT */
+
+.nav-left{
+    display:flex;
+    align-items:center;
+}
+
+
+.logo{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:600;
+    text-decoration:none;
+    color:#5A0F0F;
+}
+.banquet {
+    color: #D28A3C;
+}
+
+/* CENTER */
+
+.nav-center{
+    flex:1;
+    display:flex;
+    justify-content:center;
+}
+
+.search{
+    display:flex;
+    width:60%;
+    max-width:500px;
+}
+
+.search input{
+    flex:1;
+    padding:10px 14px;
+    border:1px solid #ddd;
+    border-radius:6px 0 0 6px;
+}
+
+.search button{
+    padding:10px 16px;
+    border:none;
+    background:#7A1E1E;
+    color:white;
+    border-radius:0 6px 6px 0;
+}
+
+/* RIGHT */
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:18px;
+}
+
+.icon{
+    font-size:22px;
+    margin-left:10px;
+}
+
+.nav-right a{
+    text-decoration:none;
+    color:#333;
+}
+
+.icon{
+    font-size:22px;
+}
+.login-link{
+    font-weight:500;
+    padding:6px 10px;
+    font-size:20px;
+}
+
+.signup-link{
+    background:#D28A3C;
+    color:white;
+    padding:8px 14px;
+    border-radius:6px;
+    font-weight:500;
+    font-size:20px;
+}
+
+.signup-link:hover{
+    background:#b8732f;
+}
+.login-link:hover{
+    color: #D28A3C;
+}
+
+/* MOBILE */
+@media (max-width:768px){
+
+    .navbar{
+        flex-wrap:wrap;
+        padding:10px 16px;
+        gap:8px;
+    }
+
+    .nav-left{
+        flex:1;
+    }
+
+    .nav-right{
+        gap:12px;
+    }
+
+    .nav-center{
+        width:100%;
+        order:3;
+        margin-top:6px;
+    }
+
+    .search{
+        width:100%;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .navbar{
+        padding:10px 12px;
+    }
+
+    .logo{
+        font-size:18px;
+    }
+
+    .nav-right{
+        gap:8px;
+    }
+
+    .login-link{
+        padding:6px 10px;
+        font-size:14px;
+    }
+
+    .signup-link{
+        padding:6px 10px;
+        font-size:14px;
+    }
+
+}
+
+@media (max-width:360px){
+    .login-link{
+        display:none;
+    }
+}
+

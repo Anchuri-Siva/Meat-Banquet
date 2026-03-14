@@ -1,8 +1,17 @@
+import Navbar from "../../components/NavBar/Navbar"
+
 
 function HomePage(){
+
     return(
         <>
-            <h1>Home Page</h1>
+        <header>
+            <Navbar/>
+        </header>
+
+        <main>
+            <h1>Body</h1>
+        </main>
         </>
 
 
