@@ -8,13 +8,13 @@ const { authenticateVendor } = require('../middleware/authmiddleware')
 
 vendorRouter.post('/register',async (req, res)=>{
     try {
-        const {name,shopName,email,phoneNumber,password}= req.body
+        const {name,shopName,email,phoneNumber,password,shopImage,description}= req.body
         const vendorExits = await Vendor.findOne({email})
         if(vendorExits){
             return res.status(400).json({message:"Email already registered. Please login."})
         }
         const hash = await bcrypt.hash(password,13)
-        const vendor = new Vendor({name,shopName,email,phoneNumber,password:hash})
+        const vendor = new Vendor({name,shopName,email,phoneNumber,password:hash,shopImage,description})
         const saveVendor = await vendor.save()
         const token = jwt.sign({id:saveVendor._id,role:"vendor"},process.env.Jwt_Vendor_Secret,{expiresIn:'7d'})
         res.status(200).json({message:"Registration is successful",token:token})

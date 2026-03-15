@@ -1,0 +1,35 @@
+.body{
+    background:#f5f5f5;
+}
+main{
+    padding-left:15px;
+    padding-right:15px;
+}
+.text{
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    font-size:22px;
+    margin-bottom:25px;
+}
+a{
+    text-decoration: none;
+}
+.card-img-top{
+    height:180px;
+    object-fit:cover;
+}
+
+@media (max-width:576px){
+    .card-img-top{
+        height:140px;
+    }
+    .text{
+        font-size:20px;
+    }
+}
+
+
+
+
+
+

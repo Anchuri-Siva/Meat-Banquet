@@ -6,9 +6,11 @@ const schema = mongoose.Schema({
     shopName:{type:String, trim:true, required:true},
     email:{type:String, trim:true, required:true,lowercase:true},
     password:{type:String, trim:true, required:true},
-    phoneNumber:{type:String, trim:true, required:true},
-    gstin:{type:String,unique:true},
-    fssai:{type:String,unique:true},
+    phoneNumber:{type:String, trim:true, required:true,minlength:10,maxlength:10},
+    shopImage:{type:String},
+    description:{type:String, trim:true},
+    gstin:{type:String,unique:true,sparse:true},
+    fssai:{type:String,unique:true,sparse:true},
     address:{
         street:{type:String, trim:true},
         area:{type:String, trim:true},
@@ -16,8 +18,8 @@ const schema = mongoose.Schema({
         pincode:{type:String, trim:true}
     },
     timings:{
-        opentime:{type:String, trim:true},
-        closingtime:{type:String, trim:true},
+        openTime:{type:String, trim:true},
+        closeTime:{type:String, trim:true},
     },
     isActive:{type:Boolean, default:true},
     rating: { type: Number, default: 0 },
