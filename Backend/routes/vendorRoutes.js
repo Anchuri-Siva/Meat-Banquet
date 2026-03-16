@@ -4,6 +4,7 @@ const vendorRouter = express.Router()
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const Vendor = require('../models/Vendor') 
+const Product = require('../models/Product')
 const { authenticateVendor } = require('../middleware/authmiddleware')
 
 vendorRouter.post('/register',async (req, res)=>{
@@ -78,6 +79,24 @@ vendorRouter.put('/status',authenticateVendor, async(req,res)=>{
         res.status(200).json({message:"Status Updated",updateActiveStatus})
     } catch (error) {
         res.status(500).json({err: error.message})
+    }
+})
+vendorRouter.get('/products/:productId', async (req,res)=>{
+    try {
+        const {productId} = req.params
+        const product = await Product.findById(productId)
+        if(!product){
+            return res.status(404).json({message:"Product not found"})
+        }
+        const products = await Product.find({name: product.name})
+
+        const vendorId = products.map(p=>p.vendorId)
+        const vendors = await Vendor.find({_id:{$in:vendorId},isActive:true})
+        
+
+        res.status(200).json({message:"Vendors list",vendors:vendors})
+    } catch (error) {
+        res.status(500).json({message:error.message})
     }
 })
 

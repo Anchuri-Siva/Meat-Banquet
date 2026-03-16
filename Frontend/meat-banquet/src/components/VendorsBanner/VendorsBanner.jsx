@@ -32,7 +32,7 @@ function VendorsBanner() {
                     <h2 className="mb-4 text-center text">Active Vendors At this moment.</h2>
                     <div className="row g-3">
                         {activeVendors.map((vendor) => (
-                            <div key={vendor.vendorId} className="col-12 col-sm-6 col-md-4 col-lg-3">
+                            <div key={vendor._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
                                 <div className="card h-100 shadow-sm">
                                     <img 
                                         src={vendor.shopImage} 

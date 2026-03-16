@@ -13,6 +13,7 @@ const schema = mongoose.Schema({
         enum:['kg', 'litre', 'piece', 'pack']
     },
     preparationTime:Number,
+    description:{type:String,trim:true},
     isAvailable:{type:Boolean,default:true}
 
 },{timestamps:true})

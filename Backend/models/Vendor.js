@@ -17,14 +17,27 @@ const schema = mongoose.Schema({
         city:{type:String, trim:true},
         pincode:{type:String, trim:true}
     },
+    location:{
+    type:{
+    type:String,
+    enum:["Point"],
+    default:"Point"
+    },
+    coordinates:{
+    type:[Number] // [longitude, latitude]
+    }
+    },
     timings:{
-        openTime:{type:String, trim:true},
-        closeTime:{type:String, trim:true},
+    openTime:{type:String, trim:true},
+    closeTime:{type:String, trim:true},
     },
     isActive:{type:Boolean, default:true},
     rating: { type: Number, default: 0 },
     totalRatings: { type: Number, default: 0 },
-    itemMenu:[],
+    itemMenu:[{
+        type:mongoose.Schema.Types.ObjectId,
+        ref: "Product"
+    }],
 },{timestamps:true})
 
 

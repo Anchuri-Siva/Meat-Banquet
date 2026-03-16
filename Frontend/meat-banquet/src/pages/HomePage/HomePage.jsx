@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import Navbar from "../../components/NavBar/Navbar"
 import VendorsBanner from "../../components/VendorsBanner/VendorsBanner"
 import Axios from 'axios'
+import { Link } from "react-router-dom"
 
 function HomePage(){
 
@@ -13,7 +14,6 @@ function HomePage(){
             try {
                 const response = await Axios.get(import.meta.env.VITE_Unique_Products_Url)
                 setProducts(response.data.products)
-                console.log(response.data)
                 
             } catch (error) {
                 console.log(error)
@@ -51,10 +51,12 @@ function HomePage(){
                                     <div className="card-body">
                                         <h5 className="card-title">{product.name}</h5>
                                         <p className="card-text text-muted">₹{product.price}/{product.unit}</p>
+                                        <Link to={`/product/${product.productId}`}>
                                         <button className="btn btn-sm w-100" 
                                             style={{background:'#7A1E1E', color:'white'}}>
                                             Order Now
                                         </button>
+                                        </Link>
                                     </div>
                                 </div>
                             </div>
@@ -65,7 +67,7 @@ function HomePage(){
                 
             }
         </main>
-        <div className="active-vendors">
+        <div className="active-serving-vendors">
             <VendorsBanner/>
         </div>
         </>
