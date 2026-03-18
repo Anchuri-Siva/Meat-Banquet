@@ -72,12 +72,14 @@ margin-top:20px;
 background:#D28A3C;
 color:white;
 border:none;
-padding:14px 24px;
+padding:18px;
 border-radius:8px;
 font-weight:600;
 cursor:pointer;
 transition:0.2s;
 width:200px;
+
+align-self: center;
 }
 
 .add-cart:hover{
@@ -96,6 +98,8 @@ border-radius:6px;
 color:#444;
 font-size:14px;
 }
+
+
 
 /* VENDOR SECTION */
 
@@ -129,6 +133,12 @@ transition:0.2s;
 background:#5c1515;
 }
 
+.order-now:disabled {
+  background: #ccc;        /* grey look */
+  color: #666;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
 /* MOBILE RESPONSIVE */
 
 @media (max-width:768px){
@@ -155,3 +165,13 @@ width:100%;
 }
 
 }
+
+@media (max-width:320px){
+    .add-cart{
+        width:100%;
+        align-self: stretch; 
+    }
+}
+
+
+

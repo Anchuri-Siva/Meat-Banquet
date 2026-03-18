@@ -46,7 +46,7 @@ vendorRouter.post('/login',async (req,res)=>{
 
 vendorRouter.get('/all', async (req,res)=>{
     try {
-        const vendorsData = await Vendor.find()
+        const vendorsData = await Vendor.find().lean();
         if(vendorsData.length === 0){
             return res.status(400).json({message:"No Vendor Found."})
         }
@@ -58,7 +58,7 @@ vendorRouter.get('/all', async (req,res)=>{
 
 vendorRouter.get('/active', async (req,res)=>{
     try {
-       const activeVendors = await Vendor.find({isActive:true}) 
+       const activeVendors = await Vendor.find({isActive:true}).lean(); 
        if(activeVendors.length === 0){
         return res.status(400).json({message:"Vendors are currently Unavailable"})
        }
@@ -84,19 +84,33 @@ vendorRouter.put('/status',authenticateVendor, async(req,res)=>{
 vendorRouter.get('/products/:productId', async (req,res)=>{
     try {
         const {productId} = req.params
-        const product = await Product.findById(productId)
+        const product = await Product.findById(productId).lean();
         if(!product){
             return res.status(404).json({message:"Product not found"})
         }
-        const products = await Product.find({name: product.name})
-
-        const vendorId = products.map(p=>p.vendorId)
-        const vendors = await Vendor.find({_id:{$in:vendorId},isActive:true})
-        
-
-        res.status(200).json({message:"Vendors list",vendors:vendors})
+        const products = await Product.find({name: new RegExp(`^${product.name}$`, 'i'),isAvailable: true}).populate({path:'vendorId',match:{isActive:true}})
+        const filteredProducts = products.filter(p=>p.vendorId?.isActive)
+        const lowestPrice = Math.min(...filteredProducts.map(p=>p.price))
+        res.status(200).json({
+            message: "Vendors with product info",
+            products: filteredProducts,
+            lowestPrice
+        })
     } catch (error) {
         res.status(500).json({message:error.message})
+    }
+})
+
+vendorRouter.get('/:vendorId', async(req,res)=>{
+    try {
+        const {vendorId} = req.params
+        const vendor = await Vendor.findById(vendorId).select('-password').populate('itemMenu').lean();
+        if(!vendor ){
+            return res.status(404).json({message:'Vendor Not Found'})
+        }
+        res.status(200).json({message:'Vendor data recived successfully', vendor})
+    } catch (error) {
+        res.status(500).json({message:error.massage})
     }
 })
 

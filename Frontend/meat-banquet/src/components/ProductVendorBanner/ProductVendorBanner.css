@@ -19,6 +19,27 @@ a{
     object-fit:cover;
 }
 
+.card {
+  transition: all 0.12s ease-in-out;
+  border: 2px solid transparent;
+}
+
+.card:hover {
+  transform: scale(1.03);
+}
+
+.card.selected {
+  border: 2px solid #7A1E1E;
+  box-shadow: 0 0 10px rgba(122,30,30,0.5);
+  transform: scale(1.02);
+}
+
+
+.card:active {
+  transform: scale(0.97);
+}
+
+
 @media (max-width:576px){
     .card-img-top{
         height:140px;

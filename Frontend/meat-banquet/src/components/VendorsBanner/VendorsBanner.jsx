@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import Axios from 'axios'
 import './VendorBanner.css'
-
+import {Link} from 'react-router-dom'
 function VendorsBanner() {
     
     const [activeVendors, setActiveVendors] = useState([])
@@ -33,22 +33,26 @@ function VendorsBanner() {
                     <div className="row g-3">
                         {activeVendors.map((vendor) => (
                             <div key={vendor._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div className="card h-100 shadow-sm">
-                                    <img 
-                                        src={vendor.shopImage} 
-                                        alt={vendor.name}
-                                        className="card-img-top"
-                                        style={{height: '180px', objectFit: 'cover'}}
-                                    />
-                                    <div className="card-body">
-                                        <h5 className="card-title">{vendor.shopName}</h5>
-                                        <p className="card-text">{vendor.description}</p>
-                                        <button className="btn btn-sm w-100" 
-                                            style={{background:'#7A1E1E', color:'white'}}>
-                                            View More
-                                        </button>
+                                <Link to={`/vendor/${vendor._id}`}>
+                                    <div className="card h-100 shadow-sm">
+                                        <img 
+                                            src={vendor.shopImage} 
+                                            alt={vendor.name}
+                                            className="card-img-top"
+                                            style={{height: '180px', objectFit: 'cover'}}
+                                        />
+                                        <div className="card-body">
+                                            <h5 className="card-title">{vendor.shopName}</h5>
+                                            <p className="card-text">{vendor.description}</p>
+                                            
+                                            <button className="btn btn-sm w-100" 
+                                                style={{background:'#7A1E1E', color:'white'}}>
+                                                View More
+                                            </button>
+                                        </div>
+                                        
                                     </div>
-                                </div>
+                                </Link>
                             </div>
                         ))}
                     </div>

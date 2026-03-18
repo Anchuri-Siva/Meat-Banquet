@@ -37,9 +37,12 @@ productRoutes.get('/allproducts', async (req,res) =>{
         res.status(500).json({error:err.message})
     }
 })
-productRoutes.get('/unique', async (req,res)=>{
+productRoutes.get('/lowest', async (req,res)=>{
     try {
-        const uniqueProducts = await Product.aggregate([
+        const products = await Product.aggregate([
+            {
+                $match:{isAvailable:true}
+            },
             {
                 $group:{
                     _id: "$name",
@@ -47,7 +50,8 @@ productRoutes.get('/unique', async (req,res)=>{
                     name:{$first:"$name"},
                     image:{$first:"$image"},
                     unit:{$first:"$unit"},
-                    price:{$first:"$price"}
+                    lowestPrice:{$min:"$price"},
+                    
 
                 }
             },
@@ -58,7 +62,7 @@ productRoutes.get('/unique', async (req,res)=>{
                     name:1,
                     image:1,
                     unit:1,
-                    price:1
+                    lowestPrice:1
                 }
             },
             {
@@ -66,9 +70,9 @@ productRoutes.get('/unique', async (req,res)=>{
             }
         ])
         res.status(200).json({
-            message:"Unique Products fetched successfully",
-            Count:uniqueProducts.length,
-            products:uniqueProducts})
+            message:"Produts with lowest price.",
+            Count:products.length,
+            products:products})
     } catch (error) {
         res.status(500).json({err:error.message})
     }

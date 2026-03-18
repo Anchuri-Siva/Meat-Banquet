@@ -9,7 +9,12 @@ function DedicatedPage() {
 
   const { id } = useParams()
   const [product,setProduct] = useState(null)
-  
+  const [selectedVendor, setSelectedVendor] = useState(null)  
+
+  const handleSelectedVendor = (vendor)=>{
+    setSelectedVendor(vendor)
+    
+  }
 
   useEffect(()=>{
 
@@ -78,9 +83,9 @@ function DedicatedPage() {
             </p>
         </div>
         <div>
-            <ProductVendorsBanner productId={id}/>
+            <ProductVendorsBanner productId={id} onVendorSelect = {handleSelectedVendor} selectedVendorId = {selectedVendor}/>
         </div>
-        <button className="order-now">
+        <button className="order-now" disabled={!selectedVendor}>
             Proceed To Order
         </button>
         </div>

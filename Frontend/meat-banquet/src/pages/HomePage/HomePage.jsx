@@ -12,7 +12,7 @@ function HomePage(){
     useEffect(()=>{
         const fetchProducts = async () => {
             try {
-                const response = await Axios.get(import.meta.env.VITE_Unique_Products_Url)
+                const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
                 setProducts(response.data.products)
                 
             } catch (error) {
@@ -39,8 +39,9 @@ function HomePage(){
                 <>
                     <h2 className="mb-4 text-center text">Buy Fresh Meat From Trusted Local Vendors Near You.</h2>
                     <div className="row g-3">
-                        {products.map((product) => (
+                        {products?.map((product) => (
                             <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
+                                <Link to={`/product/${product.productId}`}>
                                 <div className="card h-100 shadow-sm">
                                     <img 
                                         src={product.image} 
@@ -50,15 +51,18 @@ function HomePage(){
                                     />
                                     <div className="card-body">
                                         <h5 className="card-title">{product.name}</h5>
-                                        <p className="card-text text-muted">₹{product.price}/{product.unit}</p>
-                                        <Link to={`/product/${product.productId}`}>
+                                        <p className="card-text text-muted">
+                                            Starting from ₹{product.lowestPrice}/{product.unit}
+                                        </p>
+                                        
                                         <button className="btn btn-sm w-100" 
                                             style={{background:'#7A1E1E', color:'white'}}>
-                                            Order Now
+                                            View Vendors
                                         </button>
-                                        </Link>
+                                       
                                     </div>
                                 </div>
+                                </Link>
                             </div>
                         ))}
                     </div>

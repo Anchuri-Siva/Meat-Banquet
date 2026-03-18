@@ -1,18 +1,20 @@
 import {useEffect,useState} from 'react'
 import Axios from 'axios'
 import './ProductVendorBanner.css'
+import {Link} from 'react-router-dom'
 
-
-function ProductVendorsBanner({productId}) {
+function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId}) {
     
     const [activeServingVendors, setActiveServingVendors] = useState([])
+    const [lowestPrice, setLowestPrice] = useState(0)
     const [loading, setLoading] = useState(true)
 
     useEffect( ()=>{
         const fetchVendors = async () =>{
             try {
-            const responsive = await Axios.get(`${import.meta.env.VITE_Vendors_ProductId_Url}/${productId}`)
-            setActiveServingVendors(responsive.data.vendors || [])
+            const respons = await Axios.get(`${import.meta.env.VITE_Vendors_ProductId_Url}/${productId}`)
+            setActiveServingVendors(respons.data.products || [])
+            setLowestPrice(respons.data.lowestPrice)
             } catch (error) {
             console.log(error)
             } finally {
@@ -22,6 +24,16 @@ function ProductVendorsBanner({productId}) {
         fetchVendors()
         
     },[productId])
+    useEffect(() => {
+            if (!selectedVendorId && activeServingVendors.length > 0) {
+
+                const lowestVendor = activeServingVendors.reduce((min, curr) =>
+                    curr.price < min.price ? curr : min
+                )
+
+                onVendorSelect(lowestVendor.vendorId._id)
+            }
+        }, [activeServingVendors,selectedVendorId])
     if (!loading && activeServingVendors?.length === 0) {
         return (
             <main className="container mt-4">
@@ -43,21 +55,36 @@ function ProductVendorsBanner({productId}) {
                     <h2 className="mb-4 text-center text">Active Vendors that are serving this product at this moment.</h2>
                     <div className="row g-3">
                         {activeServingVendors?.map((vendor) => (
-                            <div key={vendor._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div className="card h-100 shadow-sm">
+                            <div key={vendor.vendorId._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
+                                <div className={`card h-100 shadow-sm ${vendor.vendorId._id === selectedVendorId ? 'selected':''}`}  onClick={()=>{onVendorSelect(vendor.vendorId._id)}} style={{cursor:'pointer'}}>
                                     <img 
-                                        src={vendor.shopImage} 
-                                        alt={vendor.name}
+                                        src={vendor.vendorId?.shopImage} 
+                                        alt={vendor.vendorId?.shopName}
                                         className="card-img-top"
                                         style={{height: '180px', objectFit: 'cover'}}
                                     />
                                     <div className="card-body">
-                                        <h5 className="card-title">{vendor.shopName}</h5>
-                                        <p className="card-text">{vendor.description}</p>
+                                        <h5 className="card-title">{vendor.vendorId.shopName}</h5>
+                                        <p className="card-text">
+                                                ₹{vendor.price}
+
+                                        {vendor.price === lowestPrice && (
+                                            <span style={{color:'green'}}> Best</span>
+                                        )}
+
+                                        {vendor.price > lowestPrice && (
+                                            <span style={{color:'#888'}}>
+                                            +₹{vendor.price - lowestPrice}
+                                            </span>
+                                        )}
+                                        </p>
+                                        <Link to={`/vendor/${vendor.vendorId?._id}`}>
                                         <button className="btn btn-sm w-100" 
-                                            style={{background:'#7A1E1E', color:'white'}}>
+                                            style={{background:'#7A1E1E', color:'white'}}
+                                            onClick={(e)=>{e.stopPropagation()}}>
                                             View More
                                         </button>
+                                        </Link>
                                     </div>
                                 </div>
                             </div>

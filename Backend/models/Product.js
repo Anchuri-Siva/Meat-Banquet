@@ -5,7 +5,7 @@ const schema = mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:'Vendor'
     },
-    name:{type:String,trim:true,required:true},
+    name:{type:String,trim:true,required:true,index:true},
     image:String,
     price:{type:Number,required:true},
     unit:{
@@ -14,7 +14,12 @@ const schema = mongoose.Schema({
     },
     preparationTime:Number,
     description:{type:String,trim:true},
-    isAvailable:{type:Boolean,default:true}
+    isAvailable:{type:Boolean,default:true},
+    category:{
+        type:String,
+        default:'General'
+    }
+
 
 },{timestamps:true})
 
