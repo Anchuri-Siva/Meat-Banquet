@@ -5,6 +5,7 @@ import {Routes,Route} from 'react-router-dom'
 import HomePage from './pages/HomePage/HomePage'
 import DedicatedPage from './pages/DedicatedPage/DedicatedPage'
 import VendorDedicatedPage from './pages/VendorDedicatedPage/VendorDedicatedPage'
+import Cart from './pages/Cart/Cart'
 function App() {
 
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route path='/' element={<HomePage/>}/>
           <Route path='/product/:id' element={<DedicatedPage/>}></Route>
           <Route path='/vendor/:id' element={<VendorDedicatedPage/>}/>
+          <Route path='/cart' element={<Cart/>}/>
         </Routes>
     </>
   )

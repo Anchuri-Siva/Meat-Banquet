@@ -4,13 +4,13 @@ import Navbar from '../../components/NavBar/Navbar'
 import './VendorDedicatedPage.css'
 import Logo from '../../assets/logo.png'
 import { useParams } from 'react-router-dom'
-
+import {useCart} from '../../context/CartContext'
 function VendorDedicatedPage() {
 
   const [vendor,setVendor] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const {id} = useParams()
-
+  const {addToCart} = useCart()
 
   useEffect(()=>{
 
@@ -95,7 +95,11 @@ function VendorDedicatedPage() {
                                         <h5 className="card-title">{product.name}</h5>
                                         <p className="card-text text-muted">₹{product.price}/{product.unit}</p>
                                         
-                                        <button className="add-cart btn btn-sm w-100 " disabled={!product.isAvailable}>
+                                        <button className="add-cart btn btn-sm w-100 " disabled={!product.isAvailable} onClick={()=>addToCart(product, {
+                                            _id: vendor._id,
+                                            name: vendor.name,
+                                            shopName: vendor.shopName
+                                          }, 1)}>
                                           {product.isAvailable?"Add to Cart": "Out of Stock"}
                                         </button>
 

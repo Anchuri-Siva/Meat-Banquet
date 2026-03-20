@@ -3,18 +3,27 @@ import Axios from 'axios'
 import './ProductVendorBanner.css'
 import {Link} from 'react-router-dom'
 
-function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId}) {
+function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setHasVendors}) {
     
     const [activeServingVendors, setActiveServingVendors] = useState([])
     const [lowestPrice, setLowestPrice] = useState(0)
     const [loading, setLoading] = useState(true)
+    
 
     useEffect( ()=>{
         const fetchVendors = async () =>{
             try {
             const respons = await Axios.get(`${import.meta.env.VITE_Vendors_ProductId_Url}/${productId}`)
-            setActiveServingVendors(respons.data.products || [])
+            const vendor = respons.data.products || []
+            setActiveServingVendors(vendor)
             setLowestPrice(respons.data.lowestPrice)
+            if(vendor.length===0 ){
+                setHasVendors(false)
+            }else{
+                setHasVendors(true)
+            }
+                
+
             } catch (error) {
             console.log(error)
             } finally {
@@ -37,8 +46,8 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId}) {
     if (!loading && activeServingVendors?.length === 0) {
         return (
             <main className="container mt-4">
-                <h3 className="text-center">
-                    🚫 No vendors are currently serving this product. Please check again later
+                <h3 className="text-center" style={{color: 'red', marginTop: '10px'}}>
+                    🚫Currently no vendors available. You can add to cart and order later.
                 </h3>
             </main>
         )

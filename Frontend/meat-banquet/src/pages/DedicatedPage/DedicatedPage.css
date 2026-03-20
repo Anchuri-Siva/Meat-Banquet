@@ -139,6 +139,51 @@ background:#5c1515;
   cursor: not-allowed;
   opacity: 0.7;
 }
+/* cart-actions */
+.cart-actions {
+  margin-top: 20px;
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+
+/* QUANTITY SECTION */
+
+.quantity-section {
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quantity-section label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #444;
+}
+
+.quantity-dropdown {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 150px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* TOTAL PRICE */
+
+.total-price {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+
+
 /* MOBILE RESPONSIVE */
 
 @media (max-width:768px){
@@ -159,6 +204,13 @@ font-size:26px;
 .add-cart{
 width:100%;
 }
+.quantity-dropdown {
+    width: 100%;
+  }
+
+  .total-price {
+    font-size: 18px;
+  }
 
 .order-now{
 width:100%;

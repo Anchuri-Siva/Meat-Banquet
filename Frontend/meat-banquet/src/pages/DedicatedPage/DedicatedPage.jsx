@@ -5,11 +5,15 @@ import { useParams } from 'react-router-dom'
 import './DedicatedPage.css'
 import ProductVendorsBanner from '../../components/ProductVendorBanner/ProductVendorsBanner'
 import Logo from '../../assets/logo.png'
+import { useCart } from '../../context/CartContext'
 function DedicatedPage() {
 
   const { id } = useParams()
   const [product,setProduct] = useState(null)
   const [selectedVendor, setSelectedVendor] = useState(null)  
+  const [selectedQuantity, setSelectedQuantity] = useState(1)
+  const {addToCart} = useCart()
+  const [hasVendors, setHasVendors] = useState(true)
 
   const handleSelectedVendor = (vendor)=>{
     setSelectedVendor(vendor)
@@ -35,6 +39,10 @@ function DedicatedPage() {
     getProduct()
 
   },[id])
+  useEffect(() => {
+    setSelectedVendor(null)
+  }, [id])
+  const totalPrice = product ? product.price * selectedQuantity : 0
 
   return (
     <>
@@ -46,7 +54,7 @@ function DedicatedPage() {
 
           {/* LEFT SIDE IMAGE */}
           <div className="product-image">
-            <img src={Logo} alt={product.name}/>
+            <img src={product.image || Logo} alt={product.name}/>
           </div>
 
 
@@ -67,12 +75,41 @@ function DedicatedPage() {
               Preparation Time: {product.preparationTime} min
             </p>
 
+            <div className="cart-actions">
+                    <button 
+                      className="add-cart"
+                      onClick={() => {
+                        addToCart(product, selectedVendor || null, selectedQuantity)}}
+                    >
+                      Add To Cart
+                    </button>
 
-            {/* Add to cart */}
-            <button className="add-cart">
-              Add To Cart
-            </button>
+                    <div className="quantity-section">
+                      <label>Select Quantity:</label>
+                      <select
+                        value={selectedQuantity}
+                        onChange={(e) => setSelectedQuantity(Number(e.target.value))}
+                        className="quantity-dropdown"
+                      >
+                        <option value={0.5}>500g</option>
+                        <option value={1}>1 kg</option>
+                        <option value={1.5}>1.5 kg</option>
+                        <option value={2}>2 kg</option>
+                        <option value={2.5}>2.5 kg</option>
+                        <option value={3}>3 kg</option>
+                        <option value={3.5}>3.5 kg</option>
+                        <option value={4}>4 kg</option>
+                      </select>
+                    </div>
+                  </div>
+            
+            <p>
+                ₹{product.price} × {selectedQuantity} kg
+              </p>
 
+            <h3 className="total-price">
+                Total: ₹{totalPrice}
+              </h3>
           </div>
           <div className="order-note">
 
@@ -83,9 +120,9 @@ function DedicatedPage() {
             </p>
         </div>
         <div>
-            <ProductVendorsBanner productId={id} onVendorSelect = {handleSelectedVendor} selectedVendorId = {selectedVendor}/>
+            <ProductVendorsBanner productId={id} onVendorSelect = {handleSelectedVendor} selectedVendorId = {selectedVendor} setHasVendors = {setHasVendors}/>
         </div>
-        <button className="order-now" disabled={!selectedVendor}>
+        <button className="order-now" disabled={!selectedVendor || !hasVendors}>
             Proceed To Order
         </button>
         </div>
