@@ -114,6 +114,69 @@ vendorRouter.get('/:vendorId', async(req,res)=>{
     }
 })
 
+vendorRouter.post('/common', async (req, res) => {
+
+    try {
+
+        const { productNames } = req.body
+
+        if (!productNames || productNames.length === 0) {
+            return res.status(400).json({
+                message: "Product names required"
+            })
+        }
+
+        const products = await Product.aggregate([
+            {
+                $match: {
+                    name: {
+                        $in: productNames.map(name =>
+                            new RegExp(`^${name}$`, "i")
+                        )
+                    },
+                    isAvailable: true
+                }
+            },
+            {
+                $group: {
+                    _id: "$vendorId",
+                    products: { $addToSet: "$name" }
+                }
+            },
+            {
+                $match: {
+                    "products.0": { $exists: true }
+                }
+            }
+        ])
+
+        const vendors = await Vendor.find({
+            _id: {
+                $in: products
+                    .filter(v =>
+                        productNames.every(p =>
+                            v.products.includes(p)
+                        )
+                    )
+                    .map(v => v._id)
+            },
+            isActive: true
+        }).select("-password")
+
+        res.status(200).json({
+            message: "Common vendors",
+            vendors
+        })
+
+    } catch (error) {
+
+        res.status(500).json({
+            message: error.message
+        })
+
+    }
+
+})
 module.exports = vendorRouter
 
 

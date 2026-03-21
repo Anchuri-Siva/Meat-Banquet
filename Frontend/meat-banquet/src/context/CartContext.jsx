@@ -9,39 +9,134 @@ export const CartProvider = ({children})=>{
         const cartSaved = localStorage.getItem("cart")
         return cartSaved? JSON.parse(cartSaved):[]
     })
-
     useEffect(()=>{
         localStorage.setItem("cart", JSON.stringify(cart))
     },[cart])
-    const addToCart = (product,vendor,quantity) =>{
-        setCart(prevCart=>{
-            const existingCart = prevCart.find((item)=>item.productId === product._id && item.vendorId === (vendor?._id||null))
+    const addToCart = async (product, vendor = null, quantity = 1) => {
 
-            if(existingCart){
-                return prevCart.map(
-                    item=>item.productId === product._id  && item.vendorId === (vendor?._id||null)? {...item, quantity: item.quantity + (quantity||1)}:item
+    const selectedVendor = cart.find(item => item.vendorId)
+
+    // Edge Case 3 logic
+    if (!vendor && selectedVendor) {
+
+        try {
+
+            const response = await fetch(
+                import.meta.env.VITE_Common_Vendors_Url,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        productNames: [
+                                ...new Set([
+                                    ...cart.map(item => item.name),
+                                    product.name
+                                ])
+                                ]
+                    })
+                }
+            )
+
+            const data = await response.json()
+
+            const compatibleVendor = data.vendors?.find(
+                v => v._id === selectedVendor.vendorId
+            )
+
+            if (!compatibleVendor) {
+
+                alert(
+                    `This vendor (${selectedVendor.vendorShopName}) is not serving ${product.name} right now`
                 )
-            } else{
-                return [
-                    ...prevCart,{
-                        productId:product._id,
-                        name:product.name,
-                        price:product.price,
-                        image:product.image,
-                        vendorId:vendor?._id|| null,
-                        vendorName:vendor?.name||null,
-                        vendorShopName:vendor?.shopName||null,
-                        quantity: quantity || 1,
-                        unit:'kg'
-                    }
-                ]
+
+                return
             }
-        })
+
+            vendor = {
+                _id: selectedVendor.vendorId,
+                name: selectedVendor.vendorName,
+                shopName: selectedVendor.vendorShopName
+            }
+
+        } catch (error) {
+
+            console.log(error)
+
+        }
+
     }
 
-    const removeFromCart = (productId,vendorId)=>{
+
+    setCart(prevCart => {
+
+        const existingCart = prevCart.find(
+            item =>item.productId === product._id)
+
+        if (existingCart) {
+
+            return prevCart.map(item => {
+
+                if (item.productId === product._id) {
+
+                    return {
+                        ...item,
+                        vendorId: vendor?._id || item.vendorId,
+                        vendorName: vendor?.name || item.vendorName,
+                        vendorShopName: vendor?.shopName || item.vendorShopName,
+                        quantity: item.quantity + (quantity || 1)
+                    }
+
+                }
+
+                return item
+
+            })
+
+        }
+
+        return [
+
+            ...prevCart,
+
+            {
+                productId: product._id,
+                name: product.name,
+                price: product.price,
+                image: product.image,
+
+                vendorId: vendor?._id || null,
+                vendorName: vendor?.name || null,
+                vendorShopName: vendor?.shopName || null,
+
+                quantity,
+                unit: "kg"
+            }
+
+        ]
+
+    })
+
+}
+
+    const updateVendor = (productId, vendor) =>{
         setCart(prevCart=>
-            prevCart.filter(item =>!(item.productId === productId && item.vendorId === vendorId))
+            prevCart.map(item=>
+                item.productId === productId?
+                {
+                    ...item,
+                    vendorId:vendor._id,
+                    vendorName:vendor.name,
+                    vendorShopName:vendor.shopName
+                }:item
+            )
+        )
+    }
+
+    const removeFromCart = (productId)=>{
+        setCart(prevCart=>
+            prevCart.filter(item =>item.productId !== productId )
         )
     }
     const clearCart = ()=>{
@@ -58,6 +153,7 @@ export const CartProvider = ({children})=>{
                 addToCart,
                 removeFromCart,
                 clearCart,
+                updateVendor,
                 totalAmount
             }
         }>
@@ -66,4 +162,4 @@ export const CartProvider = ({children})=>{
     )
 }
 
-export const useCart =()=> useContext(CartContext)
+export const useCart =()=> useContext(CartContext) 

@@ -34,6 +34,7 @@ const schema = mongoose.Schema({
     isActive:{type:Boolean, default:true},
     rating: { type: Number, default: 0 },
     totalRatings: { type: Number, default: 0 },
+    returnPolicy: { type: Boolean, default: true },
     itemMenu:[{
         type:mongoose.Schema.Types.ObjectId,
         ref: "Product"

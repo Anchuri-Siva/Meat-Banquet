@@ -1,10 +1,16 @@
-import React from 'react'
+import React,{useState} from 'react'
 import './Cart.css'
 import { useCart } from '../../context/CartContext'
 import Navbar from '../../components/NavBar/Navbar'
+import CartVendorsBanner from '../../components/CartVendorBanner/CartVendorBanner'
+import CartMultiVendorsBanner from '../../components/CartMultiVendorBanner/CartMultiVendorBanner'
 function Cart() {
 
-  const { cart, removeFromCart, clearCart, addToCart, totalAmount } = useCart()
+  const { cart, removeFromCart, clearCart, addToCart, updateVendor,totalAmount } = useCart()
+  const [showVendorBanner, setShowVendorBanner] = useState(false)
+  const productNames = cart.map(item => item.name)
+  const uniqueVendorIds = [...new Set(cart.map(item => item.vendorId).filter(Boolean))]
+  const multipleVendorsSelected = uniqueVendorIds.length > 1
 
   const increaseQty = (item) => {
     addToCart(
@@ -52,7 +58,7 @@ function Cart() {
             </button>
 
             {cart.map(item => (
-              <div key={item.productId + (item.vendorId||"novendor")} className="cart-item">
+              <div key={item.productId} className="cart-item">
 
                 <img 
                   src={item.image} 
@@ -63,7 +69,15 @@ function Cart() {
                 <div className="cart-info">
                   <h3>{item.name}</h3>
                   <p className="vendor">
-                    {item.vendorShopName ? `From: ${item.vendorShopName}` : "Select vendor at checkout"}
+                    {item.vendorShopName && `From: ${item.vendorShopName}`}
+                    {item.vendorId && (
+                          <button
+                            className="change-vendor-btn"
+                            onClick={() => setShowVendorBanner(true)}
+                          >
+                            Change Vendor
+                          </button>
+                        )}
                   </p>
 
                   <p>
@@ -89,7 +103,7 @@ function Cart() {
 
                 <button 
                   className="remove-btn"
-                  onClick={() => removeFromCart(item.productId, item.vendorId)}
+                  onClick={() => removeFromCart(item.productId)}
                 >
                   Remove
                 </button>
@@ -97,11 +111,66 @@ function Cart() {
               </div>
             ))}
 
+            {showVendorBanner && cart.length === 1 && (
+                <CartVendorsBanner
+                  productId={cart[0].productId}
+                  selectedVendorId={cart[0].vendorId}
+                  onVendorSelect={(vendorId,vendorName,vendorShopName) => {
+                    updateVendor(cart[0].productId, {
+                      _id: vendorId,
+                      name: vendorName,
+                      shopName: vendorShopName
+                    })
+                  }}
+                  setHasVendors={() => {}}
+                  onClose={()=>{setShowVendorBanner(false)}}
+                />
+            )}
+
+            {showVendorBanner && cart.length > 1 && (
+              <CartMultiVendorsBanner
+                ProductNames={productNames}
+                selectedVendorId={cart[0].vendorId}
+                onVendorSelect={(vendorId, vendorName, vendorShopName) => {
+                  cart.forEach(item => {
+                    updateVendor(item.productId, {
+                      _id: vendorId,
+                      name: vendorName,
+                      shopName: vendorShopName
+                    })
+                  })
+                }}
+
+                onClose={() => setShowVendorBanner(false)}
+
+              />
+
+            )}
+
+            {(cart.some(item => !item.vendorId)|| multipleVendorsSelected) && !showVendorBanner && (
+              <>
+                <p className="vendor-warning">
+                  {
+                    multipleVendorsSelected
+                      ? "Items from different vendors are selected. Please choose one vendor who serves all products using the Select Vendor option."
+                      : "Please select a vendor to continue with your order."
+                  }
+                </p>
+                <button
+                  className="select-vendor-btn"
+                  onClick={() => setShowVendorBanner(true)}
+                >
+                  Select Vendor To Proceed
+                </button>
+              </>
+              )}
+
+
             {/* 🔥 TOTAL + ORDER */}
             <div className="cart-summary">
               <h2>Total: ₹{totalAmount}</h2>
 
-              <button className="order-btn">
+              <button className="order-btn" disabled={!cart.every(item=>item.vendorId)||multipleVendorsSelected}>
                 Proceed To Order
               </button>
             </div>

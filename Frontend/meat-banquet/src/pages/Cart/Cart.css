@@ -132,6 +132,17 @@
   cursor: pointer;
 }
 
+.order-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  color: #666;
+  opacity: 0.8;
+}
+
+.order-btn:disabled:hover {
+  background: #ccc;
+}
+
 /* SUMMARY */
 .cart-summary {
   margin-top: 20px;
@@ -142,6 +153,9 @@
 .vendor {
   font-size: 13px;
   color: #666;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 /* RETURN POLICY */
@@ -150,6 +164,50 @@
   color: #999;
 }
 
+.change-vendor-btn {
+  margin-left: 10px;
+  padding: 4px 10px;
+  font-size: 12px;
+  border: none;
+  border-radius: 5px;
+  background: #7A1E1E;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.change-vendor-btn:hover {
+  background: #5e1616;
+}
+
+.select-vendor-btn {
+  margin-top: 15px;
+  padding: 12px 20px;
+  background: #7A1E1E;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  display: block;
+  margin-left: auto;
+}
+
+.select-vendor-btn:hover {
+  background: #5e1616;
+}
+
+.vendor-warning {
+  margin-top: 20px;
+  margin-bottom: 8px;
+  padding: 10px 15px;
+  font-size: 15px;
+  color: #7A1E1E;
+  background: #fff5f5;
+  border-left: 4px solid #7A1E1E;
+  border-radius: 6px;
+  text-align: right;
+}
 /* MOBILE */
 
 @media (max-width: 768px) {
