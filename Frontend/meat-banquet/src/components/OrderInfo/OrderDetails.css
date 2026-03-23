@@ -1,0 +1,70 @@
+.orders-title{
+text-align:center;
+margin-top:40px;
+font-size:28px;
+font-weight:700;
+}
+
+
+.order-card{
+max-width:600px;
+margin:25px auto;
+padding:20px;
+background:white;
+border-radius:12px;
+box-shadow:0 4px 18px rgba(0,0,0,0.08);
+transition:0.3s ease;
+}
+
+
+.order-card:hover{
+transform:translateY(-4px);
+box-shadow:0 6px 25px rgba(0,0,0,0.12);
+}
+
+
+.order-card p{
+margin:8px 0;
+font-size:15px;
+}
+
+
+
+/* STATUS COLORS */
+
+.status{
+font-weight:600;
+}
+
+
+.status.placed{
+color:#fa8c16;
+}
+
+
+.status.preparing{
+color:#1890ff;
+}
+
+
+.status.out{
+color:#722ed1;
+}
+
+
+.status.delivered{
+color:#52c41a;
+}
+
+
+.status.cancelled{
+color:#ff4d4f;
+}
+
+
+.no-orders{
+text-align:center;
+margin-top:40px;
+font-size:18px;
+color:#888;
+}

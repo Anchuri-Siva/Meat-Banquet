@@ -1,4 +1,5 @@
 import React,{useState} from 'react'
+import {Link} from 'react-router-dom'
 import './Cart.css'
 import { useCart } from '../../context/CartContext'
 import Navbar from '../../components/NavBar/Navbar'
@@ -169,10 +170,11 @@ function Cart() {
             {/* 🔥 TOTAL + ORDER */}
             <div className="cart-summary">
               <h2>Total: ₹{totalAmount}</h2>
-
+              <Link to={'/checkout'}>
               <button className="order-btn" disabled={!cart.every(item=>item.vendorId)||multipleVendorsSelected}>
                 Proceed To Order
               </button>
+              </Link>
             </div>
           </>
         )}

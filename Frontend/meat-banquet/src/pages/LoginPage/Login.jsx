@@ -1,23 +1,26 @@
 import './Login.css'
 import React, { useState } from 'react'
 import Axios from 'axios'
-import {useNavigate,Link} from 'react-router-dom'
+import {useNavigate,Link, useLocation} from 'react-router-dom'
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [showPassword, setShowPassword] = useState(false)
-    const [formData,setFormData] = useState({
+  const [formData,setFormData] = useState({
       email:'',
       password:''
     })
-  
+  const redirectTo = location.state?.redirectTo||'/'
+
+
     const handleSubmit = async (e)=>{
       e.preventDefault()
       try {
         const response = await Axios.post(import.meta.env.VITE_Login_Url,formData)
         localStorage.setItem("token",response.data.token)
         alert("Login successfully")
-        navigate('/')
+        navigate(redirectTo)
       } catch (error) {
         alert(error.response?.data?.message || "Login Failed")
       }

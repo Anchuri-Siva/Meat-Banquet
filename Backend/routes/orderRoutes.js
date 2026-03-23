@@ -62,9 +62,9 @@ productRouter.put('/orders/:id/status',authenticateVendor, async(req,res)=>{
 productRouter.get('/order/myorder',authenticateUser, async(req,res)=>{
     try {
         const userId = req.user.id
-        const myorders = await Order.find({userId:userId})
+        const myorders = await Order.find({userId:userId}).populate("items.productId","name").populate("vendorId","shopName").sort({createdAt:-1})
         if(!myorders || myorders.length === 0){
-            return res.status(400).json({message:"No order Yet"})
+            return res.status(200).json({message:"No order Yet"})
         }
         res.status(200).json({message:"Your Orders details",myorders})
     } catch (error) {

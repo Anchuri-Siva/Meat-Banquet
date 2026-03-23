@@ -5,14 +5,26 @@ const schema = mongoose.Schema({
     email:{type:String,unique:true,required:true,lowercase:true},
     password:{type:String, trim:true, required:true},
     phoneNumber:{type:String, trim:true},
+
     address:{
         street:String,
         area:String,
         city:String,
         pincode:String
     },
+    profileHistory:[
+        {phoneNumber:{type:String, trim:true},
+        address:{
+            street:String,
+            area:String,
+            city:String,
+            pincode:String
+        },
+        updatedAt:Date
+    }
+    ],
     cartItems:[],
-    favirote:{
+    favorite:{
         stores: [],
         items: []
     }

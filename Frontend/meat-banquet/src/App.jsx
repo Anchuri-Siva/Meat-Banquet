@@ -6,6 +6,8 @@ import HomePage from './pages/HomePage/HomePage'
 import DedicatedPage from './pages/DedicatedPage/DedicatedPage'
 import VendorDedicatedPage from './pages/VendorDedicatedPage/VendorDedicatedPage'
 import Cart from './pages/Cart/Cart'
+import CheckOut from './pages/CheckOutPage/CheckOut'
+import ProfilePage from './pages/Profile/ProfilePage'
 function App() {
 
   return (
@@ -17,6 +19,8 @@ function App() {
           <Route path='/product/:id' element={<DedicatedPage/>}></Route>
           <Route path='/vendor/:id' element={<VendorDedicatedPage/>}/>
           <Route path='/cart' element={<Cart/>}/>
+          <Route path ='/checkout' element={<CheckOut/>}/>
+          <Route path="/profile" element ={<ProfilePage/>}/>
         </Routes>
     </>
   )

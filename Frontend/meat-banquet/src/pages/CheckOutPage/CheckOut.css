@@ -1,0 +1,90 @@
+.checkout-container {
+    max-width: 700px;
+    margin: auto;
+    padding: 20px;
+
+}
+/* CARD STYLE */
+.checkout-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* ORDER ITEM */
+.order-item {
+    border-bottom: 1px solid #eee;
+    padding: 10px 0;
+}
+/* ADDRESS FORM */
+.address-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.address-form input {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+/* BILL SUMMARY */
+.bill-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+}
+.total {
+    font-weight: bold;
+    font-size: 18px;
+}
+/* BUTTON */
+
+.place-order-btn {
+    width: 100%;
+    padding: 14px;
+    background: #ff4d4f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+.place-order-btn:hover {
+    background: #e63946;
+}
+/* DISABLED BUTTON */
+.disabled-btn {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+.disabled-btn:hover {
+    background: #ccc;
+}
+
+.address-options{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+
+}
+
+.address-options button{
+    padding:8px 14px;
+    border:none;
+    background:#eee;
+    cursor:pointer;
+    border-radius:6px;
+
+}
+
+.address-options button:hover{
+    background:#ddd;
+}
