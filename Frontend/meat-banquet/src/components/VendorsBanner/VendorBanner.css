@@ -16,7 +16,7 @@ a{
 }
 .card-img-top{
     height:180px;
-    object-fit:cover;
+    object-fit:contain;
 }
 
 @media (max-width:576px){

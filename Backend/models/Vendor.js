@@ -17,20 +17,19 @@ const schema = mongoose.Schema({
         city:{type:String, trim:true},
         pincode:{type:String, trim:true}
     },
-    location:{
-    type:{
-    type:String,
-    enum:["Point"],
-    default:"Point"
+    location:{ type:{
+        type:String,
+        enum:["Point"],
+        default:"Point"
     },
     coordinates:{
-    type:[Number] // [longitude, latitude]
-    }
+            type:[Number] // [longitude, latitude]
+        }
     },
     timings:{
-    openTime:{type:String, trim:true},
-    closeTime:{type:String, trim:true},
-    },
+        openTime:{type:String, trim:true},
+        closeTime:{type:String, trim:true},
+        },
     isActive:{type:Boolean, default:true},
     rating: { type: Number, default: 0 },
     totalRatings: { type: Number, default: 0 },
@@ -39,6 +38,21 @@ const schema = mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref: "Product"
     }],
+    status:{
+        type:String,
+        enum:["pending","approved","rejected"],
+        default:"pending"
+    },
+
+    isVerified:{
+        type:Boolean,
+        default:false
+    },
+
+    approvedBy:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Admin"
+    }
 },{timestamps:true})
 
 

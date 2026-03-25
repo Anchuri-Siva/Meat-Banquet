@@ -8,6 +8,12 @@ import VendorDedicatedPage from './pages/VendorDedicatedPage/VendorDedicatedPage
 import Cart from './pages/Cart/Cart'
 import CheckOut from './pages/CheckOutPage/CheckOut'
 import ProfilePage from './pages/Profile/ProfilePage'
+import VendorRegistrationPage from './pages/VendorRegistration/VendorRegistrationPage'
+import VendorLoginPage from './pages/VendorLogin/VendorLoginPage'
+import VendorProtectedRoute from './components/VendorProtectedRoute/VendorProtectedRoute'
+import VendorDashboard from './pages/VendorDashboard/VendorDashboard'
+
+
 function App() {
 
   return (
@@ -21,6 +27,13 @@ function App() {
           <Route path='/cart' element={<Cart/>}/>
           <Route path ='/checkout' element={<CheckOut/>}/>
           <Route path="/profile" element ={<ProfilePage/>}/>
+          <Route path="/vendor/register" element={<VendorRegistrationPage/>}/>
+          <Route path="/vendor/login" element={<VendorLoginPage/>}/>
+          <Route path="/vendor/dashboard" element={
+                                        <VendorProtectedRoute>
+                                          <VendorDashboard />
+                                        </VendorProtectedRoute>
+                                      }/>
         </Routes>
     </>
   )

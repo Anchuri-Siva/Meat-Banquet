@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react'
 import Axios from 'axios'
 import Navbar from '../../components/NavBar/Navbar'
 import './VendorDedicatedPage.css'
-import Logo from '../../assets/logo.png'
 import { useParams } from 'react-router-dom'
 import {useCart} from '../../context/CartContext'
+import Logo from '../../assets/logo.png'
 function VendorDedicatedPage() {
 
   const [vendor,setVendor] = useState(null)
@@ -40,19 +40,20 @@ function VendorDedicatedPage() {
       <Navbar/>
 
       {vendor && (
+        <>
 
-        <div className="vendor-page" key={vendor._id}>
+        <div className="vendor-dedicated-page" key={vendor._id}>
 
           {/* LEFT SIDE IMAGE */}
           <div className="vendor-image">
-            <img src={vendor.image || Logo} alt={vendor.name}/>
+            <img src={vendor.shopImage} alt={vendor.name}/>
           </div>
 
 
           {/* RIGHT SIDE DETAILS */}
           <div className="vendor-info">
             <div>
-                <h1>{vendor.shopName}</h1>
+                <h1>{vendor.shopName || Logo}</h1>
                 <h5>Owner: {vendor.name}</h5>
             </div>
             <div>
@@ -60,6 +61,7 @@ function VendorDedicatedPage() {
                 <p className="description">
                 {vendor.description}
                 </p>
+                <span className="vendor-badge">Trusted Vendor</span>
             </div>
 
 
@@ -69,18 +71,21 @@ function VendorDedicatedPage() {
 
 
           </div>
+        </div>
+          
           {/* <div className="order-note">
 
             <p>
               Select your favorite items and proceed to checkout when ready.
             </p>
         </div> */}
-          <main className=" vendor-menu container mt-4 body">
+        
+          <main className=" vendor-menu">
             { 
                 (isLoading)?(<h2>Loading...</h2>):
                 <>
                     <div className="row g-3 ">
-                      <h3 style={{marginTop:'20px'}}>Menu</h3>
+                      <h3 className='menu-heading'>Menu</h3>
                         {vendor.itemMenu?.map((product) => (
                             <div key={product._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
                               
@@ -121,7 +126,7 @@ function VendorDedicatedPage() {
                 
             }
         </main>
-        </div>
+        </>
 
       )}
       

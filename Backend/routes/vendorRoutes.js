@@ -6,26 +6,60 @@ const jwt = require('jsonwebtoken')
 const Vendor = require('../models/Vendor') 
 const Product = require('../models/Product')
 const { authenticateVendor } = require('../middleware/authmiddleware')
+const upload = require("../middleware/upload")
 
-vendorRouter.post('/register',async (req, res)=>{
+vendorRouter.post( "/register",upload.single("shopImage"),async (req, res) => {
     try {
-        const {name,shopName,email,phoneNumber,password,shopImage,description}= req.body
-        const vendorExits = await Vendor.findOne({email})
-        if(vendorExits){
-            return res.status(400).json({message:"Email already registered. Please login."})
-        }
-        const hash = await bcrypt.hash(password,13)
-        const vendor = new Vendor({name,shopName,email,phoneNumber,password:hash,shopImage,description})
-        const saveVendor = await vendor.save()
-        const token = jwt.sign({id:saveVendor._id,role:"vendor"},process.env.Jwt_Vendor_Secret,{expiresIn:'7d'})
-        res.status(200).json({message:"Registration is successful",token:token})
-            
-    } catch (err) {
-        res.status(500).json({error:err.message})
-    }
-    
-})
 
+      const {
+        name,
+        shopName,
+        email,
+        phoneNumber,
+        password,
+        description
+      } = req.body
+      const shopImage = req.file?.path
+      const vendorExists = await Vendor.findOne({ email })
+      if (vendorExists) {
+        return res.status(400).json({
+          message: "Email already registered. Please login."
+        })
+      }
+
+      const hash = await bcrypt.hash(password, 13)
+
+      const vendor = new Vendor({
+        name,
+        shopName,
+        email,
+        phoneNumber,
+        password: hash,
+        shopImage,
+        description,
+        status: "pending"
+      })
+
+      await vendor.save()
+      // create JWT token
+      const token = jwt.sign(
+        { id: vendor._id, role: "vendor" },process.env.Jwt_Vendor_Secret,{ expiresIn: "7d" }
+      )
+      res.status(201).json({
+        message: "Registration successful. Waiting for admin approval.",
+        token,
+        vendor: {
+          id: vendor._id,
+          status: vendor.status,
+          shopName: vendor.shopName
+        }
+      })
+    } catch (err) {
+      res.status(500).json({
+        error: err.message
+      })
+    }
+})
 vendorRouter.post('/login',async (req,res)=>{
     try {
         const {email,password} = req.body
@@ -35,10 +69,25 @@ vendorRouter.post('/login',async (req,res)=>{
         }
         const match = await bcrypt.compare(password,vendor.password)
         if(!match){
-            return res.status(400).json({message:"Invaild Password"})
+            return res.status(400).json({message:"Invalid Password"})
         }
+        
+
         const token = jwt.sign({id:vendor._id,role:"vendor"},process.env.Jwt_Vendor_Secret,{expiresIn:'7d'})
-        res.status(200).json({message:"Login, successful",token:token})
+        console.log("TOKEN PAYLOAD:", {
+                                    id: vendor._id,
+                                    role: "vendor"
+                                    })
+
+        res.status(200).json({
+            message:"Login successful",
+            token,
+            vendor:{
+                id:vendor._id,
+                status:vendor.status,
+                shopName:vendor.shopName
+            }
+        })
     } catch (err) {
         res.status(500).json({error:err.message})
     }
@@ -101,18 +150,6 @@ vendorRouter.get('/products/:productId', async (req,res)=>{
     }
 })
 
-vendorRouter.get('/:vendorId', async(req,res)=>{
-    try {
-        const {vendorId} = req.params
-        const vendor = await Vendor.findById(vendorId).select('-password').populate('itemMenu').lean();
-        if(!vendor ){
-            return res.status(404).json({message:'Vendor Not Found'})
-        }
-        res.status(200).json({message:'Vendor data recived successfully', vendor})
-    } catch (error) {
-        res.status(500).json({message:error.massage})
-    }
-})
 
 vendorRouter.post('/common', async (req, res) => {
 
@@ -177,6 +214,59 @@ vendorRouter.post('/common', async (req, res) => {
     }
 
 })
+
+vendorRouter.get("/profile",authenticateVendor,async(req,res)=>{
+
+    try{
+
+        if(!req.vendor?.id){
+
+            return res.status(401).json({
+                message:"Invalid token payload"
+            })
+
+        }
+
+        const vendor =
+        await Vendor.findById(req.vendor.id)
+        .select("-password")
+
+        if(!vendor){
+
+            return res.status(404).json({
+                message:"Vendor not found"
+            })
+
+        }
+
+        res.status(200).json(vendor)
+
+    }
+    catch(error){
+
+        console.log(error)
+
+        res.status(500).json({
+            message:error.message
+        })
+
+    }
+
+})
+
+vendorRouter.get('/:vendorId', async(req,res)=>{
+    try {
+        const {vendorId} = req.params
+        const vendor = await Vendor.findById(vendorId).select('-password').populate('itemMenu').lean();
+        if(!vendor ){
+            return res.status(404).json({message:'Vendor Not Found'})
+        }
+        res.status(200).json({message:'Vendor data recived successfully', vendor})
+    } catch (error) {
+        res.status(500).json({message:error.massage})
+    }
+})
+
 module.exports = vendorRouter
 
 
