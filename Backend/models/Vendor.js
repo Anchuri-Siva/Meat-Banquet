@@ -11,11 +11,18 @@ const schema = mongoose.Schema({
     description:{type:String, trim:true},
     gstin:{type:String,unique:true,sparse:true},
     fssai:{type:String,unique:true,sparse:true},
-    address:{
-        street:{type:String, trim:true},
-        area:{type:String, trim:true},
-        city:{type:String, trim:true},
-        pincode:{type:String, trim:true}
+    shopAddress:{
+        street:{ type:String, trim:true },
+        area:{ type:String, trim:true },
+        city:{ type:String, trim:true },
+        pincode:{ type:String, trim:true }
+    },
+
+    homeAddress:{
+        street:{ type:String, trim:true },
+        area:{ type:String, trim:true },
+        city:{ type:String, trim:true },
+        pincode:{ type:String, trim:true }
     },
     location:{ type:{
         type:String,
@@ -52,7 +59,34 @@ const schema = mongoose.Schema({
     approvedBy:{
         type:mongoose.Schema.Types.ObjectId,
         ref:"Admin"
-    }
+    },
+    profileHistory:[
+
+        {
+            shopName:{type:String},
+            name:{type:String},
+            phoneNumber:{type:String},
+
+            shopAddress:{
+            street:{type:String},
+            area:{type:String},
+            city:{type:String},
+            pincode:{type:String}
+        },
+
+        description:{type:String},
+
+        shopImage:{type:String},
+
+        returnPolicy:{type:Boolean},
+
+        updatedAt:{
+            type:Date,
+            default:Date.now
+            }
+
+        }
+            ]
 },{timestamps:true})
 
 

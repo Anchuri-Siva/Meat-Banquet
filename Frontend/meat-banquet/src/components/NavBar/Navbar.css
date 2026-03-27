@@ -110,6 +110,22 @@
     color: #D28A3C;
 }
 
+.vendor-link{
+    font-weight:600;
+    color:#D28A3C;
+    padding:6px 10px;
+    border-radius:6px;
+    transition:0.2s ease;
+}
+
+
+/* hover effect */
+
+.vendor-link:hover{
+    background:#fff2e3;
+    color:#7A1E1E;
+}
+
 /* Laptop / Desktop screens */
 @media (min-width:992px){
 

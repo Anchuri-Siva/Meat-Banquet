@@ -17,7 +17,15 @@ vendorRouter.post( "/register",upload.single("shopImage"),async (req, res) => {
         email,
         phoneNumber,
         password,
-        description
+        description,
+        shopStreet,
+        shopArea,
+        shopCity,
+        shopPincode,
+        homeStreet,
+        homeArea,
+        homeCity,
+        homePincode
       } = req.body
       const shopImage = req.file?.path
       const vendorExists = await Vendor.findOne({ email })
@@ -37,8 +45,21 @@ vendorRouter.post( "/register",upload.single("shopImage"),async (req, res) => {
         password: hash,
         shopImage,
         description,
-        status: "pending"
-      })
+        status: "pending",
+        shopAddress:{
+            street:shopStreet,
+            area:shopArea,
+            city:shopCity,
+            pincode:shopPincode
+        },
+
+        homeAddress:{
+            street:homeStreet,
+            area:homeArea,
+            city:homeCity,
+            pincode:homePincode
+            }
+        })
 
       await vendor.save()
       // create JWT token
@@ -252,6 +273,49 @@ vendorRouter.get("/profile",authenticateVendor,async(req,res)=>{
 
     }
 
+})
+
+vendorRouter.put("/update-profile",authenticateVendor,upload.single("shopImage"),async(req,res)=>{
+    try {
+        const vendorId=req.vendor.id
+        const vendor=await Vendor.findById(vendorId)
+        if(!vendor){
+            return res.status(404).json({message:"Vendor not found"})
+        }
+
+        vendor.profileHistory.push({
+            shopName:vendor.shopName,
+            name:vendor.name,
+            phoneNumber:vendor.phoneNumber,
+            shopAddress:{
+                street:vendor.shopAddress?.street,
+                area:vendor.shopAddress?.area,
+                city:vendor.shopAddress?.city,
+                pincode:vendor.shopAddress?.pincode
+            },
+            description:vendor.description,
+            shopImage:vendor.shopImage,
+            returnPolicy:vendor.returnPolicy
+        })
+        const{shopName,name,phoneNumber,description,shopAddress}=req.body
+        if(shopName)vendor.shopName=shopName
+        if(name)vendor.name=name
+        if(phoneNumber)vendor.phoneNumber=phoneNumber
+        if(description!==undefined)vendor.description=description
+        if(shopAddress){
+            vendor.shopAddress.street=shopAddress.street??vendor.shopAddress.street
+            vendor.shopAddress.area=shopAddress.area??vendor.shopAddress.area
+            vendor.shopAddress.city=shopAddress.city??vendor.shopAddress.city
+            vendor.shopAddress.pincode=shopAddress.pincode??vendor.shopAddress.pincode
+        }
+        if(req.file){
+        vendor.shopImage=req.file.path
+        }
+        await vendor.save()
+        res.status(200).json({message:"Profile updated successfully",vendor})
+    }catch(error){
+    res.status(500).json({message:error.message})
+    }
 })
 
 vendorRouter.get('/:vendorId', async(req,res)=>{

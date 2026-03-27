@@ -1,0 +1,219 @@
+.profile-container {
+  max-width: 950px;
+  margin: auto;
+}
+
+.profile-card {
+  display: flex;
+  gap: 35px;
+  background: white;
+  padding: 35px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.profile-left {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+}
+
+.profile-image {
+  width: 240px;
+  height: 240px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.profile-image-wrapper {
+  position: relative;
+}
+
+.image-edit-btn {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: black;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.image-edit-btn:hover {
+  opacity: 1;
+}
+
+
+
+.profile-right {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-right label {
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.profile-right input,
+.profile-right textarea {
+  margin-top: 6px;
+  padding: 9px;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.profile-right input:focus,
+.profile-right textarea:focus {
+  outline: none;
+  border-color: #ff4d4d;
+}
+
+.address-heading {
+  margin-top: 24px;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.return-policy {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-weight: 600;
+}
+
+.policy-yes {
+  background: #ffe5e5;
+  color: #cc0000;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.policy-no {
+  background: #f2f2f2;
+  color: #555;
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+.edit-btn {
+  margin-top: 25px;
+  height: 48px;
+  padding: 0;
+  border: none;
+  background: black;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* ── Button row ── */
+.profile-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin-top: 20px;
+  width: 100%;
+  align-items: center;       /* vertically center both buttons in the row */
+}
+
+.profile-buttons button {
+  flex: 1 1 0;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;          /* hard cap so nothing can push it taller */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease, opacity 0.3s ease;
+  border: none;
+  padding: 0;
+  margin: 0;                 /* kill any browser default margin */
+  line-height: 1;            /* prevent line-height from inflating height */
+  vertical-align: middle;    /* normalize inline baseline quirks */
+  appearance: none;          /* strip all browser default button styles */
+  -webkit-appearance: none;
+}
+
+/* ── Save button ── */
+.save-btn {
+  background: #27ae60;
+  color: white;
+}
+
+.save-btn:hover:not(:disabled) {
+  background: #1e8449;
+}
+
+/* Disabled state: washed-out green so it's clearly inactive */
+.save-btn:disabled {
+  background: #a8d5b5;
+  color: #e8f5ec;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* ── Cancel button ── */
+.cancel-btn {
+  background: #e74c3c;
+  color: white;
+}
+
+.cancel-btn:hover {
+  background: #c0392b;
+}
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  .profile-card {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+  }
+
+  .profile-image {
+    width: 200px;
+    height: 200px;
+  }
+
+  .profile-container {
+    padding: 12px;
+  }
+
+  .profile-right {
+    width: 100%;
+  }
+
+  .profile-right label {
+    margin-top: 10px;
+  }
+
+  /* Stack buttons vertically on mobile */
+  .profile-buttons {
+    flex-direction: column;
+  }
+
+  .profile-buttons button {
+    width: 100%;
+    height: 48px;      /* explicit height repeated so both get it on mobile too */
+    min-height: 48px;
+    flex: none;        /* don't let flex shrink/grow on the column axis */
+  }
+}

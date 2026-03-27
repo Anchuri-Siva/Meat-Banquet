@@ -2,6 +2,7 @@ import { useState, useRef } from "react"
 import "./VendorRegistrationPage.css"
 import Axios from "axios"
 import { Link, useNavigate } from "react-router-dom"
+import Navbar from "../../components/NavBar/Navbar"
 
 function VendorRegistrationPage() {
 
@@ -18,7 +19,17 @@ function VendorRegistrationPage() {
     phoneNumber:"",
     password:"",
     shopImage:null,
-    description:""
+    description:"",
+    shopStreet:"",
+    shopArea:"",
+    shopCity:"",
+    shopPincode:"",
+
+    homeStreet:"",
+    homeArea:"",
+    homeCity:"",
+    homePincode:""
+    
   })
 
   const handleSubmit = async (e)=>{
@@ -89,6 +100,8 @@ function VendorRegistrationPage() {
   }
 
   return (
+    <>
+    <Navbar/>
 
     <div >
 
@@ -238,6 +251,114 @@ function VendorRegistrationPage() {
 
         </div>
 
+        {/* ================= SHOP ADDRESS ================= */}
+
+          <h5 className="mt-4">Shop Address</h5>
+
+
+          {/* SHOP STREET */}
+
+          <div className="form-floating mb-3">
+
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Street"
+              required
+              value={formData.shopStreet}
+              onChange={(e)=>
+                setFormData({
+                  ...formData,
+                  shopStreet: e.target.value
+                })
+              }
+            />
+
+            <label>Street</label>
+
+          </div>
+
+
+
+          {/* SHOP AREA */}
+
+          <div className="form-floating mb-3">
+
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Area"
+              required
+              value={formData.shopArea}
+              onChange={(e)=>
+                setFormData({
+                  ...formData,
+                  shopArea: e.target.value
+                })
+              }
+            />
+
+            <label>Area</label>
+
+          </div>
+
+
+
+          {/* SHOP CITY */}
+
+          <div className="form-floating mb-3">
+
+            <input
+              type="text"
+              className="form-control"
+              placeholder="City"
+              required
+              value={formData.shopCity}
+              onChange={(e)=>
+                setFormData({
+                  ...formData,
+                  shopCity: e.target.value
+                })
+              }
+            />
+
+            <label>City</label>
+
+          </div>
+
+
+
+          {/* SHOP PINCODE */}
+
+          <div className="form-floating mb-3">
+
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Pincode"
+              required
+              maxLength="6"
+              value={formData.shopPincode}
+              onChange={(e)=>{
+
+                const value = e.target.value
+
+                if(/^\d*$/.test(value)){
+
+                  setFormData({
+                    ...formData,
+                    shopPincode: value
+                  })
+
+                }
+
+              }}
+            />
+
+            <label>Pincode</label>
+
+          </div>
+
 
         {/* SHOP IMAGE */}
 
@@ -310,6 +431,114 @@ function VendorRegistrationPage() {
 
         </div>
 
+        {/* ================= HOME ADDRESS ================= */}
+
+        <h5 className="mt-4">Home Address</h5>
+
+
+        {/* HOME STREET */}
+
+        <div className="form-floating mb-3">
+
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Street"
+            required
+            value={formData.homeStreet}
+            onChange={(e)=>
+              setFormData({
+                ...formData,
+                homeStreet: e.target.value
+              })
+            }
+          />
+
+          <label>Street</label>
+
+        </div>
+
+
+
+        {/* HOME AREA */}
+
+        <div className="form-floating mb-3">
+
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Area"
+            required
+            value={formData.homeArea}
+            onChange={(e)=>
+              setFormData({
+                ...formData,
+                homeArea: e.target.value
+              })
+            }
+          />
+
+          <label>Area</label>
+
+        </div>
+
+
+
+        {/* HOME CITY */}
+
+        <div className="form-floating mb-3">
+
+          <input
+            type="text"
+            className="form-control"
+            placeholder="City"
+            required
+            value={formData.homeCity}
+            onChange={(e)=>
+              setFormData({
+                ...formData,
+                homeCity: e.target.value
+              })
+            }
+          />
+
+          <label>City</label>
+
+        </div>
+
+
+
+        {/* HOME PINCODE */}
+
+        <div className="form-floating mb-3">
+
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Pincode"
+            required
+            maxLength="6"
+            value={formData.homePincode}
+            onChange={(e)=>{
+
+              const value = e.target.value
+
+              if(/^\d*$/.test(value)){
+
+                setFormData({
+                  ...formData,
+                  homePincode: value
+                })
+
+              }
+
+            }}
+          />
+
+          <label>Pincode</label>
+
+        </div>
+
 
         {/* TERMS */}
 
@@ -360,7 +589,7 @@ function VendorRegistrationPage() {
 
     </div>
     </div>
-
+  </>
   )
 
 }
