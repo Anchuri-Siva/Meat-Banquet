@@ -12,7 +12,7 @@ import VendorRegistrationPage from './pages/VendorRegistration/VendorRegistratio
 import VendorLoginPage from './pages/VendorLogin/VendorLoginPage'
 import VendorProtectedRoute from './components/VendorProtectedRoute/VendorProtectedRoute'
 import VendorDashboard from './pages/VendorDashboard/VendorDashboard'
-
+import EditProductPage from './components/DashBoardComponents/Edit-ProductPage'
 
 function App() {
 
@@ -34,7 +34,9 @@ function App() {
                                           <VendorDashboard />
                                         </VendorProtectedRoute>
                                       }/>
+          <Route path="/vendor/edit-product/:id" element={<EditProductPage />} />
         </Routes>
+        
     </>
   )
 }

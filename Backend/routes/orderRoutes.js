@@ -27,38 +27,6 @@ productRouter.post('/orders',authenticateUser, async (req,res)=>{
     }
     
 })
-
-productRouter.get('/orders/incoming',authenticateVendor, async (req,res)=>{
-    try {
-        const today = new Date()
-        today.setHours(0,0,0,0)
-        const vendorId = req.vendor.id
-        const status = req.query.status || 'placed'
-        const order = await Order.find({
-            vendorId:vendorId,
-            createdAt:{ $gte :today},
-            status:status
-        })
-        res.status(200).json({message:"Incoming orders",order})
-    } catch (error) {
-        res.status(500).json({message: error.message})
-    }
-})
-
-productRouter.put('/orders/:id/status',authenticateVendor, async(req,res)=>{
-    try {
-        const orderId = req.params.id
-        const {status} = req.body
-        const updateOrder = await Order.findByIdAndUpdate(orderId,{status},{new:true})
-        if(!updateOrder){
-            return res.status(404).json({message:"No order found"})
-        }
-        res.status(200).json({message:"Status is updated", order:updateOrder})
-    } catch (error) {
-        res.status(500).json({message:error.message})
-    }
-})
-
 productRouter.get('/order/myorder',authenticateUser, async(req,res)=>{
     try {
         const userId = req.user.id
@@ -73,6 +41,112 @@ productRouter.get('/order/myorder',authenticateUser, async(req,res)=>{
     
 })
 
+productRouter.get('/orders/incoming', authenticateVendor, async (req, res) => {
+    try {
+        const vendorId = req.vendor.id;
+
+        const orders = await Order.find({
+            vendorId: vendorId,
+            status: { $in: ['placed', 'preparing'] } // ✅ only active vendor orders
+        })
+        .populate("items.productId", "name price")
+        .sort({ createdAt: -1 });
+
+        res.status(200).json({
+            message: "Current orders",
+            orders
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
+
+productRouter.get('/orders/vendor/myorders', authenticateVendor, async (req, res) => {
+  try {
+    const vendorId = req.vendor.id
+
+    const orders = await Order.find({
+      vendorId,
+      status: { $in: ['out for delivery', 'delivered', 'cancelled'] }
+    })
+    .populate("items.productId", "name")
+    .sort({ createdAt: -1 })
+
+    res.status(200).json({ orders })
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+})
+
+productRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => {
+    try {
+        const orderId = req.params.id;
+        const { status } = req.body;
+
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({ message: "No order found" });
+        }
+
+        // ✅ Ensure vendor owns the order
+        if (order.vendorId.toString() !== req.vendor.id) {
+            return res.status(403).json({ message: "Unauthorized" });
+        }
+
+        // ✅ Valid transitions for vendor
+        const validTransitions = {
+            placed: ['preparing'],
+            preparing: ['out for delivery']
+        };
+
+        const allowedNextStatuses = validTransitions[order.status];
+
+        if (!allowedNextStatuses || !allowedNextStatuses.includes(status)) {
+            return res.status(400).json({
+                message: `Invalid status update from '${order.status}' to '${status}'`
+            });
+        }
+
+        order.status = status;
+        await order.save();
+
+        res.status(200).json({
+            message: "Status updated successfully",
+            order
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
+
+productRouter.put('/orders/:id/delivery-status', async (req, res) => {
+  try {
+    const { status } = req.body
+    const order = await Order.findById(req.params.id)
+
+    if (!order) return res.status(404).json({ message: "Not found" })
+
+    if (order.status !== 'out for delivery') {
+      return res.status(400).json({ message: "Invalid stage" })
+    }
+
+    if (!['delivered', 'cancelled'].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" })
+    }
+
+    order.status = status
+    await order.save()
+
+    res.json({ message: "Updated", order })
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
 module.exports = productRouter
 
 

@@ -27,7 +27,6 @@ app.use('/api/user',user)
 app.use('/api/vendors',vendor)
 app.use('/api/product',product)
 app.use('/api',order)
-
 app.listen(port,()=>{
     console.log(`The server is running at ${port}`)
 })

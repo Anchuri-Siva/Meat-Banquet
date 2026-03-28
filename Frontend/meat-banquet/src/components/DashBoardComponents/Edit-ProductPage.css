@@ -1,0 +1,168 @@
+.edit-product-page {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 50px;
+  padding: 40px;
+  max-width: 1100px;
+  margin: auto;
+  align-items: flex-start;
+}
+
+/* IMAGE */
+
+.edit-product-image {
+  flex: 1;
+  min-width: 320px;
+  display: flex;
+  justify-content: center;
+}
+
+.edit-product-image img {
+  width: 100%;
+  max-width: 420px;
+  height: 420px;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+}
+
+/* FORM CONTAINER */
+
+.edit-product-form {
+  flex: 1;
+  min-width: 340px;
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* TITLE */
+
+.edit-product-form h2 {
+  margin-bottom: 20px;
+  font-size: 26px;
+  font-weight: 700;
+  color: #222;
+}
+
+/* FORM STRUCTURE */
+
+.edit-product-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* FIELD GROUP */
+
+.edit-product-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* INPUTS */
+
+.edit-product-form input,
+.edit-product-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+/* INPUT FOCUS */
+
+.edit-product-form input:focus,
+.edit-product-form textarea:focus {
+  border-color: #198754;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(25, 135, 84, 0.15);
+}
+
+/* TEXTAREA */
+
+.edit-product-form textarea {
+  min-height: 110px;
+  resize: none;
+}
+
+/* FILE INPUT */
+
+.edit-product-form input[type="file"] {
+  padding: 8px;
+  background: #f8f9fa;
+  cursor: pointer;
+}
+
+/* BUTTON GROUP */
+
+.update-btn,
+.delete-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+/* UPDATE */
+
+.update-btn {
+  background: #198754;
+  color: white;
+}
+
+.update-btn:hover:not(:disabled) {
+  background: #157347;
+}
+
+.update-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* DELETE */
+
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #b02a37;
+}
+
+
+.cancel-btn {
+  margin-top: 10px;
+  background: #6c757d; /* neutral gray */
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cancel-btn:hover {
+  background: #5a6268;
+}
+/* MOBILE */
+
+@media (max-width: 768px) {
+  .edit-product-page {
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .edit-product-image img {
+    height: 280px;
+  }
+}

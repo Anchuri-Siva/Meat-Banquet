@@ -12,14 +12,30 @@ import MyProductsPage from "../DashboardPages/MyProductsPage";
 import CurrentOrdersPage from "../DashboardPages/CurrentOrdersPage";
 import MyOrdersPage from "../DashboardPages/MyOrdersPage";
 import MyEarningsPage from "../DashboardPages/MyEarningsPage";
+import { useLocation } from "react-router-dom"
+
 
 function VendorDashboard() {
+
+  const location = useLocation()
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search)
+    const page = params.get("page")
+
+    if (page) {
+      setActivePage(page)
+    }
+  }, [location.search])
 
   // ================= STATE =================
 
   const [vendor, setVendor] = useState(null);
   const [status, setStatus] = useState("loading");
-  const [activePage, setActivePage] = useState("profile");
+  const params = new URLSearchParams(location.search)
+  const initialPage = params.get("page") || "profile"
+
+  const [activePage, setActivePage] = useState(initialPage)
 
 
   // ================= FETCH VENDOR PROFILE =================
@@ -135,7 +151,6 @@ function VendorDashboard() {
 
         {/* Sidebar */}
         <VendorSidebar
-          setActivePage={setActivePage}
           vendor={vendor}
         />
 

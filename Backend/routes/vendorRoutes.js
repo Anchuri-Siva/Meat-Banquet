@@ -318,6 +318,43 @@ vendorRouter.put("/update-profile",authenticateVendor,upload.single("shopImage")
     }
 })
 
+vendorRouter.patch('/toggle-status', authenticateVendor, async (req, res) => {
+    try {
+        const vendorId = req.vendor.id
+
+        const vendor = await Vendor.findById(vendorId).select('-password')
+        if (!vendor) {
+            return res.status(404).json({ message: "Vendor not found" })
+        }
+
+        if (vendor.status !== "approved") {
+            return res.status(403).json({ message: "Only approved vendors can change availability" })
+        }
+
+        vendor.isActive = !vendor.isActive
+        await vendor.save()
+
+        res.status(200).json({
+            message: `Shop is now ${vendor.isActive ? "Open" : "Closed"}`,
+            isActive: vendor.isActive
+        })
+
+    } catch (error) {
+        res.status(500).json({ message: error.message })
+    }
+})
+vendorRouter.post('/logout', authenticateVendor, async (req, res) => {
+  try {
+    const vendorId = req.vendor.id
+
+    await Vendor.findByIdAndUpdate(vendorId, { isActive: false })
+
+    res.status(200).json({ message: "Logged out and shop closed successfully" })
+
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+})
 vendorRouter.get('/:vendorId', async(req,res)=>{
     try {
         const {vendorId} = req.params

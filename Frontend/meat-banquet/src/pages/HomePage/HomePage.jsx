@@ -14,6 +14,7 @@ function HomePage(){
             try {
                 const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
                 setProducts(response.data.products)
+                console.log(response.data.products)
                 
             } catch (error) {
                 console.log(error)
@@ -37,9 +38,10 @@ function HomePage(){
             { 
                 (loading)?(<h2>Loading...</h2>):
                 <>
-                    <h2 className="mb-4 text-center text">Buy Fresh Meat From Trusted Local Vendors Near You.</h2>
+                    <h2 className="mb-4 text-center text">Buy Fresh Meat From Trusted Local Vendors Near You For Market Price.</h2>
                     <div className="row g-3">
                         {products?.map((product) => (
+                            
                             <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
                                 <Link to={`/product/${product.productId}`}>
                                 <div className="card h-100 shadow-sm">
@@ -49,6 +51,7 @@ function HomePage(){
                                         className="card-img-top"
                                         style={{height: '180px', objectFit: 'cover'}}
                                     />
+                                    
                                     <div className="card-body">
                                         <h5 className="card-title">{product.name}</h5>
                                         <p className="card-text text-muted">

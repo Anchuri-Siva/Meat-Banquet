@@ -1,92 +1,67 @@
 import React from "react";
 import "./VendorDashboard.css";
+import { useNavigate } from "react-router-dom";
 
-function VendorSidebar({ setActivePage, vendor }) {
+function VendorSidebar({ vendor }) {
 
-  /* const isApproved = vendor.status === "approved"; */
+  const navigate = useNavigate()
   const isApproved = true
+
   return (
 
     <div className="vendor-sidebar">
 
       <ul>
 
-        {/* PROFILE */}
-
-        <li onClick={() => setActivePage("profile")}>
+        <li onClick={() => navigate("/vendor/dashboard?page=profile")}>
           Profile
         </li>
-
-
-        {/* ADD PRODUCTS */}
 
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-
             if (isApproved)
-              setActivePage("addProducts");
-
+              navigate("/vendor/dashboard?page=addProducts");
           }}
         >
           Add Products
         </li>
 
-
-        {/* MY PRODUCTS */}
-
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-
             if (isApproved)
-              setActivePage("myProducts");
-
+              navigate("/vendor/dashboard?page=myProducts");
           }}
         >
           My Products
         </li>
 
-
-        {/* CURRENT ORDERS */}
-
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-
             if (isApproved)
-              setActivePage("currentOrders");
-
+              navigate("/vendor/dashboard?page=currentOrders");
           }}
         >
           Current Orders
         </li>
 
-
-        {/* MY ORDERS */}
-
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-
             if (isApproved)
-              setActivePage("myOrders");
-
+              navigate("/vendor/dashboard?page=myOrders");
           }}
         >
           My Orders
         </li>
 
-
-        {/* EARNINGS */}
-
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-
             if (isApproved)
-              setActivePage("earnings");
-
+              navigate("/vendor/dashboard?page=earnings");
           }}
         >
           My Earnings
@@ -95,9 +70,7 @@ function VendorSidebar({ setActivePage, vendor }) {
       </ul>
 
     </div>
-
   );
-
 }
 
 export default VendorSidebar;
