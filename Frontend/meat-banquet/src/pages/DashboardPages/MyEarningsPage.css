@@ -1,0 +1,83 @@
+.earnings-container {
+  padding: 20px;
+}
+
+.earnings-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.no-data {
+  text-align: center;
+  color: gray;
+}
+
+/* CARD */
+.earning-card {
+  background: #fff;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+/* HEADER */
+.earning-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* BADGE */
+.settlement-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.settlement-badge.paid {
+  background: #d4edda;
+  color: #155724;
+}
+
+.settlement-badge.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+/* STATS */
+.earning-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+/* ORDER LIST */
+.order-list {
+  margin-top: 15px;
+}
+
+/* ORDER BOX */
+.order-box {
+  background: #f9f9f9;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.order-id span {
+  font-weight: bold;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.order-amount {
+  text-align: right;
+  font-weight: bold;
+  margin-top: 5px;
+}

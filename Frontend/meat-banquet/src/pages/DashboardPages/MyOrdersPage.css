@@ -1,0 +1,114 @@
+.myorders-container {
+  padding: 20px;
+}
+
+.myorders-title {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.no-orders {
+  text-align: center;
+  color: gray;
+}
+
+/* DATE GROUP */
+.date-group {
+  margin-bottom: 30px;
+}
+
+/* HEADER */
+.date-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+}
+
+/* BADGES (TOP COUNT) */
+.badge {
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.badge.delivered {
+  background: #d4edda;
+  color: #155724;
+}
+
+.badge.delivery {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.badge.cancelled {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* ORDER CARD */
+.order-card {
+  background: #fff;
+  padding: 15px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.order-id span {
+  font-weight: bold;
+}
+
+.items {
+  margin: 10px 0;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.order-total {
+  font-weight: bold;
+}
+
+.order-time {
+  font-size: 13px;
+  color: gray;
+}
+
+/* STATUS */
+.status-badge {
+  margin-top: 10px;
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.status-success {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-delivery {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-cancel {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-default {
+  background: #e2e3e5;
+}

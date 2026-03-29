@@ -25,7 +25,6 @@ const authenticateUser = (req,res,next)=>{
 
 const authenticateVendor = (req,res,next)=>{
     const token = req.headers.authorization?.split(' ')[1]
-    console.log("TOKEN RECEIVED:", token)
     if(!token){
         return res.status(401).json({message:"Token is missing"})
     }

@@ -128,7 +128,8 @@ export const CartProvider = ({children})=>{
                     ...item,
                     vendorId:vendor._id,
                     vendorName:vendor.name,
-                    vendorShopName:vendor.shopName
+                    vendorShopName:vendor.shopName,
+                    price: vendor.price 
                 }:item
             )
         )

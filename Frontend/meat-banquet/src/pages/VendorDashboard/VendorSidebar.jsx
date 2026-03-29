@@ -2,15 +2,13 @@ import React from "react";
 import "./VendorDashboard.css";
 import { useNavigate } from "react-router-dom";
 
-function VendorSidebar({ vendor }) {
+function VendorSidebar({ vendor, pendingCount, newOrderAlert }) {
 
-  const navigate = useNavigate()
-  const isApproved = true
+  const navigate = useNavigate();
+  const isApproved = true;
 
   return (
-
     <div className="vendor-sidebar">
-
       <ul>
 
         <li onClick={() => navigate("/vendor/dashboard?page=profile")}>
@@ -20,8 +18,7 @@ function VendorSidebar({ vendor }) {
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-            if (isApproved)
-              navigate("/vendor/dashboard?page=addProducts");
+            if (isApproved) navigate("/vendor/dashboard?page=addProducts");
           }}
         >
           Add Products
@@ -30,8 +27,7 @@ function VendorSidebar({ vendor }) {
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-            if (isApproved)
-              navigate("/vendor/dashboard?page=myProducts");
+            if (isApproved) navigate("/vendor/dashboard?page=myProducts");
           }}
         >
           My Products
@@ -40,18 +36,21 @@ function VendorSidebar({ vendor }) {
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-            if (isApproved)
-              navigate("/vendor/dashboard?page=currentOrders");
+            if (isApproved) navigate("/vendor/dashboard?page=currentOrders");
           }}
         >
           Current Orders
+          {pendingCount > 0 && (
+            <span className="badge">{pendingCount}</span>
+          )}
+
+          {newOrderAlert && <span className="new-dot"></span>}
         </li>
 
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-            if (isApproved)
-              navigate("/vendor/dashboard?page=myOrders");
+            if (isApproved) navigate("/vendor/dashboard?page=myOrders");
           }}
         >
           My Orders
@@ -60,15 +59,13 @@ function VendorSidebar({ vendor }) {
         <li
           className={!isApproved ? "disabled-menu" : ""}
           onClick={() => {
-            if (isApproved)
-              navigate("/vendor/dashboard?page=earnings");
+            if (isApproved) navigate("/vendor/dashboard?page=earnings");
           }}
         >
           My Earnings
         </li>
 
       </ul>
-
     </div>
   );
 }

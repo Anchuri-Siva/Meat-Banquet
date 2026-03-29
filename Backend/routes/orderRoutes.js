@@ -4,29 +4,54 @@ const Order = require('../models/Order')
 const Product = require('../models/Product')
 const {authenticateUser,authenticateVendor} = require('../middleware/authmiddleware')
 
-productRouter.post('/orders',authenticateUser, async (req,res)=>{
-    try {
-        const {vendorId,deliveryAddress,items} = req.body
-        const userId = req.user.id
-        const products = await Product.find({_id: { $in: items.map(item => item.productId) }})
+productRouter.post('/orders', authenticateUser, async (req, res) => {
+  try {
+    const { vendorId, deliveryAddress, items } = req.body;
+    const userId = req.user.id;
 
-        const allSameVendor = products.every(product => product.vendorId.toString() === vendorId)
+    const products = await Product.find({
+      _id: { $in: items.map(item => item.productId) }
+    });
 
-        if(!allSameVendor){
-            return res.status(400).json({ message: "All items must be from the same vendor" })
-        }
-        const deliveryCharges = 30
-        const totalAmount = items.reduce((total,item)=>{
-            return total + (item.price*item.quantity)
-        },0) + deliveryCharges
-        const order = new Order({userId,vendorId,deliveryAddress,items,totalAmount,status:'placed'})
-        const saveOrder = await order.save()
-        res.status(201).json({message:"Order placed successfully",order:saveOrder})
-    } catch (error) {
-        res.status(500).json({message: error.message})
+    const allSameVendor = products.every(
+      product => product.vendorId.toString() === vendorId
+    );
+
+    if (!allSameVendor) {
+      return res.status(400).json({ message: "All items must be from same vendor" });
     }
-    
-})
+
+    const deliveryCharges = 30;
+
+    const totalAmount =
+      items.reduce((total, item) => total + item.price * item.quantity, 0) +
+      deliveryCharges;
+
+    const order = new Order({
+      userId,
+      vendorId,
+      deliveryAddress,
+      items,
+      totalAmount,
+      status: "placed"
+    });
+
+    const savedOrder = await order.save();
+
+    // 🔔 SOCKET EMIT
+    const io = req.app.get("io");
+
+    // 🔥 send only to that vendor
+    io.to(vendorId.toString()).emit("newOrder", savedOrder);
+
+    res.status(201).json({
+      message: "Order placed successfully",
+      order: savedOrder
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 productRouter.get('/order/myorder',authenticateUser, async(req,res)=>{
     try {
         const userId = req.user.id
@@ -80,47 +105,127 @@ productRouter.get('/orders/vendor/myorders', authenticateVendor, async (req, res
   }
 })
 
-productRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => {
-    try {
-        const orderId = req.params.id;
-        const { status } = req.body;
+// GET Vendor Orders (History + Delivery tracking)
+productRouter.get("/vendor/orders/history", authenticateVendor, async (req, res) => {
+  try {
+    const vendorId = req.vendor.id;
 
-        const order = await Order.findById(orderId);
+    const orders = await Order.find({
+      vendorId,
+      status: {
+        $in: ["out for delivery", "delivered", "cancelled"]
+      }
+    })
+    .populate("items.productId", "name")
+    .sort({ createdAt: -1 });
 
-        if (!order) {
-            return res.status(404).json({ message: "No order found" });
-        }
+    // 🔥 ADD THIS
+    const updatedOrders = orders.map(order => {
+      const itemsTotal = order.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
 
-        // ✅ Ensure vendor owns the order
-        if (order.vendorId.toString() !== req.vendor.id) {
-            return res.status(403).json({ message: "Unauthorized" });
-        }
+      return {
+        ...order._doc,
+        itemsTotal
+      };
+    });
 
-        // ✅ Valid transitions for vendor
-        const validTransitions = {
-            placed: ['preparing'],
-            preparing: ['out for delivery']
+    res.json({ orders: updatedOrders });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server Error" });
+  }
+});
+
+// GET Vendor Earnings
+productRouter.get("/vendor/earnings", authenticateVendor, async (req, res) => {
+  try {
+    const vendorId = req.vendor.id;
+
+    const orders = await Order.find({
+      vendorId,
+      status: "delivered"
+    }).populate("items.productId", "name");
+
+    const grouped = {};
+
+    orders.forEach(order => {
+      const date = new Date(order.createdAt).toLocaleDateString();
+
+      // 🔥 CALCULATE ITEMS TOTAL
+      const itemsTotal = order.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      );
+
+      if (!grouped[date]) {
+        grouped[date] = {
+          totalAmount: 0,
+          totalOrders: 0,
+          settlementStatus: order.settlementStatus,
+          orders: []
         };
+      }
 
-        const allowedNextStatuses = validTransitions[order.status];
+      // 🔥 USE itemsTotal INSTEAD
+      grouped[date].totalAmount += itemsTotal;
+      grouped[date].totalOrders += 1;
 
-        if (!allowedNextStatuses || !allowedNextStatuses.includes(status)) {
-            return res.status(400).json({
-                message: `Invalid status update from '${order.status}' to '${status}'`
-            });
-        }
+      // 🔥 ALSO SEND itemsTotal PER ORDER
+      grouped[date].orders.push({
+        ...order._doc,
+        itemsTotal
+      });
+    });
 
-        order.status = status;
-        await order.save();
+    res.json({ earnings: grouped });
 
-        res.status(200).json({
-            message: "Status updated successfully",
-            order
-        });
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
-    } catch (error) {
-        res.status(500).json({ message: error.message });
+productRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => {
+  try {
+    const orderId = req.params.id;
+    const { status } = req.body;
+
+    const order = await Order.findById(orderId);
+
+    if (!order) {
+      return res.status(404).json({ message: "No order found" });
     }
+
+    if (order.vendorId.toString() !== req.vendor.id) {
+      return res.status(403).json({ message: "Unauthorized" });
+    }
+
+    const validTransitions = {
+      placed: ["preparing"],
+      preparing: ["out for delivery"]
+    };
+
+    if (!validTransitions[order.status]?.includes(status)) {
+      return res.status(400).json({ message: "Invalid status update" });
+    }
+
+    order.status = status;
+    await order.save();
+
+    // 🔔 SOCKET EMIT
+    const io = req.app.get("io");
+    io.to(order.vendorId.toString()).emit("orderUpdated", order);
+
+    res.status(200).json({
+      message: "Status updated successfully",
+      order
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 });
 
 
@@ -142,7 +247,13 @@ productRouter.put('/orders/:id/delivery-status', async (req, res) => {
     order.status = status
     await order.save()
 
+    // 🔔 SOCKET EMIT (MISSING BEFORE)
+    const io = req.app.get("io");
+    io.to(order.vendorId.toString()).emit("orderUpdated", order);
+
     res.json({ message: "Updated", order })
+
+ 
   } catch (err) {
     res.status(500).json({ message: err.message })
   }

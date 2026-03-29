@@ -38,7 +38,12 @@ function HomePage(){
             { 
                 (loading)?(<h2>Loading...</h2>):
                 <>
-                    <h2 className="mb-4 text-center text">Buy Fresh Meat From Trusted Local Vendors Near You For Market Price.</h2>
+                    <div className="hero-text">
+                        <h1>
+                            Fresh Meat <span>From Trusted Local Vendors</span>
+                        </h1>
+                        <p>Best quality. Market price. Delivered fresh to your doorstep.</p>
+                    </div>
                     <div className="row g-3">
                         {products?.map((product) => (
                             

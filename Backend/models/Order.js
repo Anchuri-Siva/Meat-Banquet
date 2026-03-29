@@ -29,6 +29,11 @@ const schema = mongoose.Schema({
         enum:['placed', 'preparing', 'out for delivery', 'delivered', 'cancelled'],
         default:'placed'
     },
+    settlementStatus: {
+        type: String,
+        enum: ["pending", "paid"],
+        default: "pending"
+        },
     estimatedDeliveryTime:Number
 },{timestamps:true})
 

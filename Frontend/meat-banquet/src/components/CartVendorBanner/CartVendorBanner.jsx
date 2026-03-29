@@ -63,7 +63,7 @@ function CartVendorsBanner({productId, onVendorSelect, selectedVendorId, setHasV
                     <div className="row g-3">
                         {activeServingVendors?.map((vendor) => (
                             <div key={vendor.vendorId._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div className={`card h-100 shadow-sm ${vendor.vendorId._id === selectedVendorId ? 'selected':''}`}  onClick={()=>{onVendorSelect(vendor.vendorId._id,vendor.vendorId.name,vendor.vendorId.shopName),onClose()}} style={{cursor:'pointer'}}>
+                                <div className={`card h-100 shadow-sm ${vendor.vendorId._id === selectedVendorId ? 'selected':''}`}  onClick={()=>{onVendorSelect(vendor.vendorId._id,vendor.vendorId.name,vendor.vendorId.shopName,vendor.price ),onClose()}} style={{cursor:'pointer'}}>
                                     <img 
                                         src={vendor.vendorId?.shopImage} 
                                         alt={vendor.vendorId?.shopName}

@@ -217,6 +217,34 @@
   border: 1px solid #7a1e1e;
 }
 
+.new-dot {
+  width: 8px;
+  height: 8px;
+  background: red;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 6px;
+}
+
+.order-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #222;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  z-index: 1000;
+}
+
+.toast-close {
+  margin-left: 10px;
+  background: transparent;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
 @keyframes vendor-toast-in {
   from {
     opacity: 0;
@@ -227,6 +255,42 @@
     top: 80px;
   }
 }
+
+/* ORDER COUNT BADGE IN SIDEBAR */
+
+.order-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #7a1e1e;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  padding: 0 5px;
+  margin-left: 8px;
+  line-height: 1;
+  vertical-align: middle;
+  animation: badge-pop 0.3s ease;
+}
+
+.badge {
+  background: red;
+  color: white;
+  border-radius: 50%;
+  padding: 4px 8px;
+  margin-left: 8px;
+  font-size: 12px;
+}
+@keyframes badge-pop {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.2); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+
 
 
 /* TABLET */
@@ -258,6 +322,12 @@
     font-size: 12px;
     padding: 8px 16px;
     top: 70px;
+  }
+   .order-count-badge {
+    font-size: 10px;
+    min-width: 17px;
+    height: 17px;
+    margin-left: 5px;
   }
 
   /* REMOVE ABSOLUTE ON MOBILE */
