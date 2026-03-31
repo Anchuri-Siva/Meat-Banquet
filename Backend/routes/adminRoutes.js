@@ -5,10 +5,127 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const Admin = require('../models/Admin')
 const Vendor = require('../models/Vendor.js')
+const Order = require('../models/Order')
+const {verifyAdmin} = require('../middleware/authmiddleware')
+
+// ✅ ADMIN REGISTER (use once manually or restrict later)
+adminRouter.post('/signup', async (req,res)=>{
+    try {
+        const {name,email,password} = req.body
+
+        const adminExists = await Admin.findOne({email})
+        if(adminExists){
+            return res.status(400).json({message:"Admin already exists"})
+        }
+
+        const hash = await bcrypt.hash(password,12)
+
+        const admin = new Admin({
+            name,
+            email,
+            password:hash
+        })
+
+        const savedAdmin = await admin.save()
+
+        const adminToken = jwt.sign(
+            {id:savedAdmin._id, role:"admin"},
+            process.env.Jwt_Admin_Secret,
+            {expiresIn:"7d"}
+        )
+
+        res.status(201).json({
+            message:"Admin created",
+            adminToken
+        })
+
+    } catch (err) {
+        res.status(500).json({message:err.message})
+    }
+})
 
 
+// ✅ ADMIN LOGIN
+adminRouter.post('/login', async (req,res)=>{
+    try {
+        const {email,password} = req.body
 
-adminRouter.get("/vendors/pending", async(req,res)=>{
+        const admin = await Admin.findOne({email})
+        if(!admin){
+            return res.status(400).json({message:"Admin not found"})
+        }
+
+        const match = await bcrypt.compare(password, admin.password)
+        if(!match){
+            return res.status(400).json({message:"Invalid password"})
+        }
+
+        admin.lastLogin = new Date()
+        await admin.save()
+
+        const token = jwt.sign(
+            {id:admin._id, role:"admin"},
+            process.env.Jwt_Admin_Secret,
+            {expiresIn:"7d"}
+        )
+
+        res.status(200).json({
+            message:"Admin login successful",
+            token
+        })
+
+    } catch (err) {
+        res.status(500).json({message:err.message})
+    }
+})
+
+
+// ✅ CURRENT ORDERS (NOT DELIVERED / CANCELLED)
+adminRouter.get("/orders/current", verifyAdmin, async (req, res) => {
+  try {
+
+    const orders = await Order.find({
+      status: { $nin: ["delivered", "cancelled"] }
+    })
+      .populate("userId", "name phoneNumber")
+      .populate("vendorId", "name shopName phoneNumber shopAddress")
+      .populate("items.productId", "name")
+      .sort({ createdAt: -1 }); // 🔥 latest first
+
+    res.status(200).json({
+      orders
+    });
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
+  try {
+
+    const { status } = req.body;
+
+    const order = await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" });
+    }
+
+    order.status = status;
+
+    await order.save();
+
+    res.json({
+      message: "Order status updated"
+    });
+
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+adminRouter.get("/vendors/pending", verifyAdmin, async(req,res)=>{
 
     const vendors = await Vendor.find({status:"pending"})
 
@@ -16,7 +133,7 @@ adminRouter.get("/vendors/pending", async(req,res)=>{
     })
 
 
-adminRouter.patch("/vendor/:id/approve", async(req,res)=>{
+adminRouter.patch("/vendor/:id/approve", verifyAdmin, async(req,res)=>{
 
  try{
 
@@ -39,3 +156,7 @@ adminRouter.patch("/vendor/:id/approve", async(req,res)=>{
     }
 
 })
+
+
+
+module.exports = adminRouter

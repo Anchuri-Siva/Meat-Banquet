@@ -86,33 +86,44 @@ function CheckOut() {
 
   }
 
-  const createOrder = async ()=>{
-    try {
-      const token  = localStorage.getItem("token")
-      const orderData = {
-        vendorId:cart[0]?.vendorId,
-        deliveryAddress:address,
-        items: cart.map(item => ({
+  const createOrder = async () => {
+  try {
+    const token = localStorage.getItem("token")
+
+    const orderData = {
+      vendorId: cart[0]?.vendorId,
+      deliveryAddress: address,
+
+      packagingCharge: packagingCharge, // 🔥 IMPORTANT
+
+      items: cart.map(item => ({
         productId: item.productId,
         quantity: item.quantity,
         price: item.price
       }))
-      }
-      const response = await Axios.post(import.meta.env.VITE_Place_Order_Url,orderData,{headers:{Authorization:`Bearer ${token}`}})
-      alert(response.data.message)
-      localStorage.setItem("lastUsedAddress", JSON.stringify(address))
-      localStorage.removeItem("checkoutAddress")
-      clearCart()
-      navigate("/profile")    
-    } catch (error) {
-      console.log(error.response?.data?.message || error.message)
-      console.log("FULL ERROR:", error)
-      console.log("SERVER ERROR:", error.response)
-      console.log("SERVER MESSAGE:", error.response?.data)
-      alert(error.response?.data?.message ||"Order failed. Try again.")
     }
-  }
 
+    const response = await Axios.post(
+      import.meta.env.VITE_Place_Order_Url,
+      orderData,
+      {
+        headers: { Authorization: `Bearer ${token}` }
+      }
+    )
+
+    alert(response.data.message)
+
+    localStorage.setItem("lastUsedAddress", JSON.stringify(address))
+    localStorage.removeItem("checkoutAddress")
+
+    clearCart()
+    navigate("/profile")
+
+  } catch (error) {
+    console.log(error.response?.data?.message || error.message)
+    alert(error.response?.data?.message || "Order failed. Try again.")
+  }
+}
 
   return (
     <>

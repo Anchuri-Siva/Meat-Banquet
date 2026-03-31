@@ -13,6 +13,9 @@ import VendorLoginPage from './pages/VendorLogin/VendorLoginPage'
 import VendorProtectedRoute from './components/VendorProtectedRoute/VendorProtectedRoute'
 import VendorDashboard from './pages/VendorDashboard/VendorDashboard'
 import EditProductPage from './components/DashBoardComponents/Edit-ProductPage'
+import AdminProtectedRoute from './components/AdminProtectedRoute/AdminProtectedRoute'
+import AdminDashboard from './pages/AdminDashborad/AdminDashboard'
+import AdminLoginPage from './pages/AdminLogin/AdminLoginPage'
 
 function App() {
 
@@ -35,6 +38,12 @@ function App() {
                                         </VendorProtectedRoute>
                                       }/>
           <Route path="/vendor/edit-product/:id" element={<EditProductPage />} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/dashboard" element={
+                                        <AdminProtectedRoute>
+                                          <AdminDashboard />
+                                        </AdminProtectedRoute>
+                                      }/>
         </Routes>
         
     </>

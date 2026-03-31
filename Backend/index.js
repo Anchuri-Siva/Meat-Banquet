@@ -4,33 +4,42 @@ const app = express()
 const http = require('http')
 const { Server } = require('socket.io')
 const mongoose = require('mongoose')
+const cors = require('cors')
+
 const port = 5000
+
+// ROUTES
 const user = require('./routes/userRoutes')
 const vendor = require('./routes/vendorRoutes')
 const product = require('./routes/productRoutes')
 const order = require('./routes/orderRoutes')
-const cors = require('cors')
+const admin = require('./routes/adminRoutes')
 
-// CREATE HTTP SERVER — socket.io needs this instead of app.listen
+// CREATE SERVER
 const server = http.createServer(app)
 
-// SOCKET.IO SETUP
+// CORS CONFIG
+const corsOptions = {
+  origin: ["http://localhost:5173"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+  credentials: true
+}
+
+app.use(cors(corsOptions))
+
+// SOCKET.IO
 const io = new Server(server, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
-  }
+  cors: corsOptions
 })
 
-// MAKE io ACCESSIBLE IN ALL ROUTES
 app.set('io', io)
 
+// SOCKET CONNECTION
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id)
 
-  // VENDOR JOINS THEIR OWN ROOM USING THEIR VENDOR ID
   socket.on('joinVendorRoom', (vendorId) => {
-    socket.join(vendorId)
+    socket.join(vendorId.toString())
     console.log(`Vendor ${vendorId} joined room`)
   })
 
@@ -39,24 +48,31 @@ io.on('connection', (socket) => {
   })
 })
 
+// MIDDLEWARE
 app.use(express.json())
-app.use(cors())
 app.use(express.urlencoded({ extended: true }))
 
+// DB CONNECT
 mongoose.connect(process.env.url)
-  .then(() => { console.log("DataBase is Connected...") })
-  .catch((error) => { console.log("DB Connection Failed:", error.message) })
+  .then(() => console.log("Database Connected"))
+  .catch((err) => console.log("DB Error:", err.message))
 
+// ROUTES
 app.get('/', (req, res) => {
-  res.status(200).send("This is the first api server")
+  res.send("API running...")
 })
 
 app.use('/api/user', user)
 app.use('/api/vendors', vendor)
 app.use('/api/product', product)
 app.use('/api', order)
+app.use('/api/admin', admin)
 
-// USE server.listen NOT app.listen
+// ERROR HANDLING
+process.on("uncaughtException", console.error)
+process.on("unhandledRejection", console.error)
+
+// START SERVER
 server.listen(port, () => {
-  console.log(`The server is running at ${port}`)
+  console.log(`Server running on ${port}`)
 })

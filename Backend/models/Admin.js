@@ -23,10 +23,24 @@ const adminSchema = new mongoose.Schema({
         default:"admin"
     },
 
+    isActive:{
+        type:Boolean,
+        default:true
+    },
+
+    lastLogin:{
+        type:Date
+    },
+
     permissions:{
         approveVendor:{type:Boolean, default:true},
         removeVendor:{type:Boolean, default:true},
-        manageProducts:{type:Boolean, default:true}
+        manageProducts:{type:Boolean, default:true},
+
+        // 🔥 NEW (IMPORTANT)
+        viewAllOrders:{type:Boolean, default:true},
+        manageEarnings:{type:Boolean, default:true},
+        blockUsers:{type:Boolean, default:true}
     }
 
 },{timestamps:true})

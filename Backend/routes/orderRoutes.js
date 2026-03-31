@@ -6,8 +6,12 @@ const {authenticateUser,authenticateVendor} = require('../middleware/authmiddlew
 
 productRouter.post('/orders', authenticateUser, async (req, res) => {
   try {
-    const { vendorId, deliveryAddress, items } = req.body;
+    const { vendorId, deliveryAddress, items, packagingCharge } = req.body;
     const userId = req.user.id;
+
+    if (!items || items.length === 0) {
+      return res.status(400).json({ message: "Cart is empty" });
+    }
 
     const products = await Product.find({
       _id: { $in: items.map(item => item.productId) }
@@ -23,16 +27,28 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
 
     const deliveryCharges = 30;
 
+    const itemsTotal = items.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    );
+
     const totalAmount =
-      items.reduce((total, item) => total + item.price * item.quantity, 0) +
-      deliveryCharges;
+      itemsTotal + deliveryCharges + (packagingCharge || 0);
 
     const order = new Order({
       userId,
       vendorId,
       deliveryAddress,
       items,
+
+      // 🔥 ADD THESE TWO (THIS IS THE FIX)
+      itemsTotal,
+      packagingCharge: packagingCharge || 0,
+
+      deliveryCharges,
       totalAmount,
+
+      estimatedDeliveryTime: 30,
       status: "placed"
     });
 
@@ -40,18 +56,18 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
 
     // 🔔 SOCKET EMIT
     const io = req.app.get("io");
-
-    // 🔥 send only to that vendor
     io.to(vendorId.toString()).emit("newOrder", savedOrder);
 
     res.status(201).json({
       message: "Order placed successfully",
       order: savedOrder
     });
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
+
 productRouter.get('/order/myorder',authenticateUser, async(req,res)=>{
     try {
         const userId = req.user.id
