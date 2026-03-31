@@ -126,3 +126,13 @@
 .btn.danger {
   background: #ef4444;
 }
+.sound-warning {
+  background: #fff3cd;
+  color: #856404;
+  padding: 12px 18px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-weight: 500;
+  border: 1px solid #ffeeba;
+}
+

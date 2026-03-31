@@ -101,6 +101,141 @@ adminRouter.get("/orders/current", verifyAdmin, async (req, res) => {
   }
 });
 
+// ✅ ALL ORDERS HISTORY (DELIVERED + CANCELLED)
+adminRouter.get("/orders/history", verifyAdmin, async (req, res) => {
+
+  try {
+
+    const orders = await Order.find({
+      status: { $in: ["delivered", "cancelled"] }
+    })
+      .populate("userId", "name")
+      .populate("vendorId", "name shopName")
+      .populate("items.productId", "name")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      orders
+    });
+
+  } catch (err) {
+
+    res.status(500).json({
+      message: err.message
+    });
+
+  }
+
+});
+
+adminRouter.get("/revenue", verifyAdmin, async (req, res) => {
+    try {
+      const orders = await Order.find({ status: "delivered" })
+        .populate("userId", "_id")
+        .populate("vendorId", "_id")
+        .populate("items.productId", "name")
+        .sort({ createdAt: -1 });
+
+      res.status(200).json({
+        success: true,
+        orders,
+      });
+
+    } catch (err) {
+      console.log("Revenue error:", err.message);
+      res.status(500).json({ message: "Server error" });
+    }
+  });
+
+adminRouter.get("/vendor-settlements", verifyAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      status: "delivered"
+    })
+      .populate("vendorId", "name shopName")
+      .populate("items.productId", "name")
+      .sort({ createdAt: -1 });
+
+    const result = {};
+
+    orders.forEach((order) => {
+      const date = new Date(order.createdAt).toLocaleDateString();
+      const vendorId = order.vendorId._id.toString();
+
+      if (!result[date]) result[date] = {};
+
+      if (!result[date][vendorId]) {
+        result[date][vendorId] = {
+          vendor: order.vendorId,
+          totalVendorAmount: 0,
+          totalCommission: 0,
+          totalOrders: 0,
+          settlementStatus: order.settlementStatus,
+          orders: [],
+        };
+      }
+
+      const itemsTotal = order.itemsTotal || 0;
+
+      const commission = Math.round(itemsTotal * 0.08); // 8% commission
+      const vendorAmount = Math.round(itemsTotal - commission); // Vendor gets 92%
+
+      result[date][vendorId].orders.push({
+        ...order._doc,
+        commission,
+        vendorAmount,
+      });
+
+      result[date][vendorId].totalVendorAmount += vendorAmount;
+      result[date][vendorId].totalCommission += commission;
+      result[date][vendorId].totalOrders += 1;
+    });
+
+    res.json({ success: true, data: result });
+
+  } catch (err) {
+    console.log("Settlement error:", err.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+adminRouter.post("/mark-settlement-paid", verifyAdmin, async (req, res) => {
+  try {
+    const { vendorId, date } = req.body;
+
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date(date);
+    end.setHours(23, 59, 59, 999);
+
+    await Order.updateMany(
+      {
+        vendorId,
+        status: "delivered",
+        createdAt: { $gte: start, $lte: end }
+      },
+      {
+        settlementStatus: "paid"
+      }
+    );
+
+    res.json({ success: true, message: "Settlement updated" });
+
+  } catch (err) {
+    console.log("Update settlement error:", err.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+adminRouter.get("/vendors/pending", verifyAdmin, async(req,res)=>{
+
+    const vendors = await Vendor.find({status:"pending"})
+
+    res.json(vendors)
+    })
+
+
 adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
   try {
 
@@ -124,13 +259,6 @@ adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
-
-adminRouter.get("/vendors/pending", verifyAdmin, async(req,res)=>{
-
-    const vendors = await Vendor.find({status:"pending"})
-
-    res.json(vendors)
-    })
 
 
 adminRouter.patch("/vendor/:id/approve", verifyAdmin, async(req,res)=>{

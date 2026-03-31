@@ -36,6 +36,12 @@ function AdminSidebar({ activePage, setActivePage }) {
         >
           💰 Revenue
         </li>
+        <li 
+          className={activePage === "settlements" ? "active-menu" : ""}
+          onClick={() => handleNav("settlements")}
+        >
+          💼 Vendor Settlements
+        </li>
 
         <li
           className={activePage === "earnings" ? "active-menu" : ""}

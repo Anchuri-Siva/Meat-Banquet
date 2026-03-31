@@ -1,0 +1,29 @@
+.revenue-container {
+  padding: 20px;
+}
+
+.date-section {
+  margin-bottom: 30px;
+}
+
+.date-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f5f5f5;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.summary span {
+  margin-left: 15px;
+  font-weight: bold;
+}
+
+.order-card {
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  background: white;
+}

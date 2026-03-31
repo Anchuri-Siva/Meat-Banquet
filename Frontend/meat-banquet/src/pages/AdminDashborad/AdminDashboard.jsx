@@ -11,7 +11,7 @@ import MyEarnings from "../AdminPages/MyEarnings";
 import VendorManagement from "../AdminPages/VendorManagement";
 import AddVendor from "../AdminPages/AddVendor";
 import Customers from "../AdminPages/Customers";
-
+import VendorSettlements from "../AdminPages/VendorSettlements";
 
 import "./AdminDashboard.css";
 
@@ -29,6 +29,7 @@ function AdminDashboard() {
       case "currentOrders": return <CurrentOrders />;
       case "allOrders": return <AllOrders />;
       case "revenue": return <Revenue />;
+      case "settlements": return <VendorSettlements />;
       case "earnings": return <MyEarnings />;
       case "vendors": return <VendorManagement />;
       case "newVendor": return <AddVendor />;

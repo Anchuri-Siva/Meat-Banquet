@@ -4,12 +4,10 @@ import "./CurrnetOrdersPage.css";
 
 function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
 
-  useEffect(() => {
-    fetchOrders();
-  }, [refreshTrigger]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // ─── FETCH ORDERS ───────────────────────────────────────────
   const fetchOrders = async () => {
     try {
       setLoading(true);
@@ -26,11 +24,8 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
       const fetchedOrders = res.data.orders || [];
       setOrders(fetchedOrders);
 
-      // update pending count globally
-      const pending = fetchedOrders.filter(
-        (o) => o.status === "placed"
-      ).length;
-
+      // UPDATE SIDEBAR BADGE COUNT
+      const pending = fetchedOrders.filter(o => o.status === "placed").length;
       if (onCountUpdate) onCountUpdate(pending);
 
     } catch (err) {
@@ -40,10 +35,17 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
     }
   };
 
+  // ─── INITIAL FETCH ───────────────────────────────────────────
   useEffect(() => {
     fetchOrders();
   }, []);
 
+  // ─── REFRESH TRIGGER (from socket in dashboard) ──────────────
+  useEffect(() => {
+    fetchOrders();
+  }, [refreshTrigger]);
+
+  // ─── UPDATE ORDER STATUS ─────────────────────────────────────
   const updateStatus = async (id, status) => {
     try {
       await axios.put(
@@ -56,7 +58,6 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
         }
       );
 
-      // refresh orders after update
       fetchOrders();
 
     } catch (err) {
@@ -64,24 +65,32 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
     }
   };
 
+  // ─── RENDER ──────────────────────────────────────────────────
   return (
     <div className="orders-container">
 
       <h2 className="orders-title">Current Orders</h2>
 
-      {loading && <p className="no-orders">Loading orders...</p>}
+      {/* LOADING STATE */}
+      {loading && (
+        <p className="no-orders">Loading orders...</p>
+      )}
 
+      {/* EMPTY STATE */}
       {!loading && orders.length === 0 && (
         <p className="no-orders">No active orders right now</p>
       )}
 
+      {/* ORDER CARDS */}
       {!loading && orders.map((order) => (
         <div className="order-card" key={order._id}>
 
+          {/* ORDER ID */}
           <p className="order-id">
             Order ID: <span>{order._id}</span>
           </p>
 
+          {/* ITEMS LIST */}
           <div className="items">
             {order.items.map((item, index) => (
               <div key={index} className="item-row">
@@ -95,32 +104,30 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
             ))}
           </div>
 
+          {/* TOTAL */}
           <p className="order-total">
-            Items Total: ₹
-            {order.items.reduce(
-              (sum, item) => sum + item.price * item.quantity,
-              0
+            Items Total: ₹{order.items.reduce(
+              (sum, item) => sum + item.price * item.quantity, 0
             )}
           </p>
 
+          {/* TIME */}
           <p className="order-time">
             {new Date(order.createdAt).toLocaleString()}
           </p>
 
-          <span
-            className={`order-status status-${order.status.replace(/\s+/g, "-")}`}
-          >
+          {/* STATUS BADGE */}
+          <span className={`order-status status-${order.status.replace(/\s+/g, "-")}`}>
             {order.status}
           </span>
 
+          {/* ACTION BUTTONS */}
           <div className="order-actions">
 
             {order.status === "placed" && (
               <button
                 className="order-btn btn-accept"
-                onClick={() =>
-                  updateStatus(order._id, "preparing")
-                }
+                onClick={() => updateStatus(order._id, "preparing")}
               >
                 ✅ Accept Order
               </button>
@@ -129,9 +136,7 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
             {order.status === "preparing" && (
               <button
                 className="order-btn btn-delivery"
-                onClick={() =>
-                  updateStatus(order._id, "out for delivery")
-                }
+                onClick={() => updateStatus(order._id, "out for delivery")}
               >
                 🚚 Send to Delivery
               </button>

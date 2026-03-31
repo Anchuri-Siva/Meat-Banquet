@@ -58,6 +58,9 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
     const io = req.app.get("io");
     io.to(vendorId.toString()).emit("newOrder", savedOrder);
 
+    // Admin notification ✅
+    io.to("admin").emit("newOrder", savedOrder);
+
     res.status(201).json({
       message: "Order placed successfully",
       order: savedOrder
