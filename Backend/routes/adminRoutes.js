@@ -6,7 +6,10 @@ const jwt = require('jsonwebtoken')
 const Admin = require('../models/Admin')
 const Vendor = require('../models/Vendor.js')
 const Order = require('../models/Order')
+const Product = require('../models/Product')
+const User = require('../models/User')
 const {verifyAdmin} = require('../middleware/authmiddleware')
+const upload = require("../middleware/upload")
 
 // ✅ ADMIN REGISTER (use once manually or restrict later)
 adminRouter.post('/signup', async (req,res)=>{
@@ -228,12 +231,412 @@ adminRouter.post("/mark-settlement-paid", verifyAdmin, async (req, res) => {
   }
 });
 
-adminRouter.get("/vendors/pending", verifyAdmin, async(req,res)=>{
-
-    const vendors = await Vendor.find({status:"pending"})
-
-    res.json(vendors)
+adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      status: "delivered"
     })
+      .populate("vendorId", "shopName")
+      .populate("items.productId", "name")
+      .sort({ createdAt: -1 });
+
+    const result = {};
+
+    orders.forEach((order) => {
+      const date = new Date(order.createdAt).toLocaleDateString();
+      const vendorId = order.vendorId._id.toString();
+
+      if (!result[date]) {
+        result[date] = {
+          totalOrders: 0,
+          totalCommission: 0,
+          totalDelivery: 0,
+          totalPackaging: 0,
+          totalRevenue: 0,
+          vendors: {}
+        };
+      }
+
+      if (!result[date].vendors[vendorId]) {
+        result[date].vendors[vendorId] = {
+          vendor: order.vendorId,
+          totalOrders: 0,
+          totalCommission: 0,
+          totalDelivery: 0,
+          totalPackaging: 0,
+          orders: []
+        };
+      }
+
+      const itemsTotal = order.itemsTotal || 0;
+      const commission = Math.round(itemsTotal * 0.08);
+      const delivery = order.deliveryCharges || 0;
+      const packaging = order.packagingCharge || 0;
+
+      // 🔹 ORDER PUSH
+      result[date].vendors[vendorId].orders.push({
+        ...order._doc,
+        commission,
+        delivery,
+        packaging
+      });
+
+      // 🔹 VENDOR TOTALS
+      result[date].vendors[vendorId].totalOrders += 1;
+      result[date].vendors[vendorId].totalCommission += commission;
+      result[date].vendors[vendorId].totalDelivery += delivery;
+      result[date].vendors[vendorId].totalPackaging += packaging;
+
+      // 🔹 DAY TOTALS
+      result[date].totalOrders += 1;
+      result[date].totalCommission += commission;
+      result[date].totalDelivery += delivery;
+      result[date].totalPackaging += packaging;
+    });
+
+    // 🔥 FINAL DAY REVENUE
+    Object.keys(result).forEach(date => {
+      result[date].totalRevenue =
+        result[date].totalCommission +
+        result[date].totalDelivery +
+        result[date].totalPackaging;
+    });
+
+    res.json({ success: true, data: result });
+
+  } catch (err) {
+    console.log("My earnings error:", err.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+adminRouter.get("/vendors/pending", verifyAdmin, async (req, res) => {
+  try {
+    const { status } = req.query;
+
+    const query = status ? { status } : {};
+
+    const vendors = await Vendor.find(query)
+      .populate("itemMenu")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, data: vendors });
+
+  } catch (err) {
+    console.log(err.message);
+    res.status(500).json({ message: "Error fetching vendors" });
+  }
+});
+
+// ✅ ADMIN ADD VENDOR (DIRECT APPROVAL)
+adminRouter.post("/vendor/add",verifyAdmin,upload.single("shopImage"),async (req, res) => {
+    try {
+      const {
+        name,
+        shopName,
+        email,
+        password,
+        phoneNumber,
+        description,
+
+        shopStreet,
+        shopArea,
+        shopCity,
+        shopPincode,
+
+        homeStreet,
+        homeArea,
+        homeCity,
+        homePincode
+      } = req.body;
+
+      // 🔴 Check existing vendor
+      const existing = await Vendor.findOne({ email });
+      if (existing) {
+        return res.status(400).json({ message: "Vendor already exists" });
+      }
+
+      // 🔐 Hash password
+      const hashedPassword = await bcrypt.hash(password, 12);
+
+      // 🏪 Create vendor
+      const vendor = new Vendor({
+        name,
+        shopName,
+        email,
+        password: hashedPassword,
+        phoneNumber,
+        description,
+
+        shopImage: req.file?.path || "",
+
+        shopAddress: {
+          street: shopStreet,
+          area: shopArea,
+          city: shopCity,
+          pincode: shopPincode
+        },
+
+        homeAddress: {
+          street: homeStreet,
+          area: homeArea,
+          city: homeCity,
+          pincode: homePincode
+        },
+
+        // ✅ KEY PART
+        status: "approved",
+        isVerified: true,
+        approvedBy: req.admin._id
+      });
+
+      await vendor.save();
+
+      res.status(201).json({
+        success: true,
+        message: "Vendor added & approved successfully",
+        data: vendor
+      });
+
+    } catch (err) {
+      console.log(err.message);
+      res.status(500).json({ message: "Failed to add vendor" });
+    }
+  }
+);
+
+// GET RECENT USERS (10 at a time)
+adminRouter.get("/users", verifyAdmin, async (req, res) => {
+  try {
+    const page = Number(req.query.page) || 1
+    const limit = 10
+    const skip = (page - 1) * limit
+
+    const users = await User.find()
+      .sort({ createdAt: -1 }) // latest first
+      .skip(skip)
+      .limit(limit)
+
+    const total = await User.countDocuments()
+
+    res.json({
+      success: true,
+      data: users,
+      hasMore: skip + users.length < total
+    })
+
+  } catch (err) {
+    console.log(err.message)
+    res.status(500).json({ message: "Failed to fetch users" })
+  }
+})
+
+adminRouter.get("/user/search", verifyAdmin, async (req, res) => {
+  try {
+    const { email } = req.query
+
+    const user = await User.findOne({ email })
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found" })
+    }
+
+    res.json({ success: true, data: user })
+
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
+adminRouter.get("/order/:id", verifyAdmin, async (req, res) => {
+  try {
+
+    const order = await Order.findById(req.params.id)
+      .populate("items.productId")   // ✅ FIXED
+      .populate("vendorId")          // ✅ FIXED
+
+    if (!order) {
+      return res.status(404).json({ message: "Order not found" })
+    }
+
+    res.json({ success: true, data: order })
+
+  } catch (err) {
+    console.error("ORDER ERROR:", err) // 🔥 MUST HAVE
+    res.status(500).json({ message: "Failed to fetch order" })
+  }
+})
+adminRouter.put("/user/:id", verifyAdmin, async (req, res) => {
+  try {
+
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    )
+
+    res.json({ success: true, data: updated })
+
+  } catch (err) {
+    res.status(500).json({ message: "Update failed" })
+  }
+})
+adminRouter.patch("/user/block/:id", verifyAdmin, async (req, res) => {
+  try {
+
+    const { reason } = req.body
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        isBlocked: true,
+        blockedReason: reason || "Violation"
+      },
+      { new: true }
+    )
+
+    res.json({ success: true, data: user })
+
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+adminRouter.patch("/user/unblock/:id", verifyAdmin, async (req, res) => {
+  try {
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      {
+        isBlocked: false,
+        blockedReason: ""
+      },
+      { new: true }
+    )
+
+    res.json({ success: true, data: user })
+
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+// USER ORDER HISTORY
+adminRouter.get("/user/:id/orders", verifyAdmin, async (req, res) => {
+  try {
+
+    const orders = await Order.find({ userId: req.params.id })
+      .populate("items.productId", "name price")
+      .populate("vendorId", "shopName")
+      .sort({ createdAt: -1 })
+
+    res.json({ success: true, data: orders })
+
+  } catch (err) {
+    console.log(err.message)
+    res.status(500).json({ message: "Failed to fetch orders" })
+  }
+})
+
+adminRouter.put("/vendor/:id", verifyAdmin, upload.single("shopImage"), async (req, res) => {
+  try {
+    const vendorId = req.params.id;
+
+    const updateData = { ...req.body, approvedBy: req.admin._id };
+
+    // IF NEW IMAGE UPLOADED — cloudinary gives the path
+    if (req.file?.path) {
+      updateData.shopImage = req.file.path;
+    }
+
+    const updated = await Vendor.findByIdAndUpdate(
+      vendorId,
+      updateData,
+      { new: true }
+    );
+
+    res.json({ success: true, data: updated });
+
+  } catch (err) {
+    console.log(err.message);
+    res.status(500).json({ message: "Update failed" });
+  }
+});
+// UPDATE PRODUCT WITH IMAGE
+adminRouter.put("/product/:id", verifyAdmin, upload.single("image"), async (req, res) => {
+  try {
+    const productId = req.params.id
+    const updateData = { ...req.body }
+
+    if (req.file?.path) {
+      updateData.image = req.file.path
+    }
+
+    const updated = await Product.findByIdAndUpdate(
+      productId,
+      updateData,
+      { new: true }
+    )
+
+    res.json({ success: true, data: updated })
+
+  } catch (err) {
+    console.log(err.message)
+    res.status(500).json({ message: "Product update failed" })
+  }
+})
+
+// ADD PRODUCT TO VENDOR
+adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), async (req, res) => {
+  try {
+    const vendorId = req.params.id
+
+    const vendor = await Vendor.findById(vendorId)
+    if (!vendor) return res.status(404).json({ message: "Vendor not found" })
+
+    const { name, price, unit, description, category, preparationTime } = req.body
+
+    const product = new Product({
+      vendorId,
+      name,
+      price: Number(price),
+      unit,
+      description,
+      category: category || "General",
+      preparationTime: Number(preparationTime) || 0,
+      image: req.file?.path || "",
+      isAvailable: true
+    })
+
+    const saved = await product.save()
+
+    vendor.itemMenu.push(saved._id)
+    await vendor.save()
+
+    res.status(201).json({ success: true, data: saved })
+
+  } catch (err) {
+    console.log(err.message)
+    res.status(500).json({ message: "Add product failed" })
+  }
+})
+
+// DELETE PRODUCT FROM VENDOR
+adminRouter.delete("/vendor/:vendorId/product/:productId", verifyAdmin, async (req, res) => {
+  try {
+    const { vendorId, productId } = req.params
+
+    await Product.findByIdAndDelete(productId)
+
+    await Vendor.findByIdAndUpdate(vendorId, {
+      $pull: { itemMenu: productId }
+    })
+
+    res.json({ success: true, message: "Product deleted" })
+
+  } catch (err) {
+    console.log(err.message)
+    res.status(500).json({ message: "Delete failed" })
+  }
+})
 
 
 adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
@@ -261,29 +664,6 @@ adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
 });
 
 
-adminRouter.patch("/vendor/:id/approve", verifyAdmin, async(req,res)=>{
-
- try{
-
-    const vendor = await Vendor.findById(req.params.id)
-
-    vendor.status = "approved"
-    vendor.isVerified = true
-    vendor.approvedBy = null
-
-    await vendor.save()
-
-    res.json({
-        message:"Vendor approved successfully"
-    })
-
-    }catch(err){
-
-    res.status(500).json({error:err.message})
-
-    }
-
-})
 
 
 

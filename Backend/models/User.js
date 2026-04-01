@@ -12,6 +12,14 @@ const schema = mongoose.Schema({
         city:String,
         pincode:String
     },
+    isBlocked: {
+        type: Boolean,
+        default: false
+    },
+    blockedReason: {
+        type: String,
+        default: ""
+    },
     profileHistory:[
         {phoneNumber:{type:String, trim:true},
         address:{

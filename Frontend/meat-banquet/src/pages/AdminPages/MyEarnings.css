@@ -1,0 +1,263 @@
+.earnings-container {
+  padding: 25px;
+  background: #f6f8fb;
+  min-height: 100vh;
+}
+
+.page-title {
+  margin-bottom: 20px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.loading,
+.empty {
+  text-align: center;
+  margin-top: 40px;
+  color: #777;
+}
+
+/* DAY CARD */
+.day-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* HEADER */
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.day-summary {
+  text-align: right;
+}
+
+.day-summary h4 {
+  margin: 2px 0;
+}
+
+.revenue {
+  font-size: 20px;
+  font-weight: bold;
+  color: #2e7d32;
+}
+
+/* DAY STATS */
+.day-stats {
+  display: flex;
+  gap: 20px;
+  margin: 15px 0;
+}
+
+.day-stats div {
+  background: #f1f4f9;
+  padding: 10px 15px;
+  border-radius: 8px;
+  flex: 1;
+}
+
+.day-stats span {
+  font-size: 12px;
+  color: #666;
+}
+
+/* VENDOR CARD */
+.vendor-card {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #fafafa;
+  border: 1px solid #eee;
+}
+
+/* VENDOR HEADER */
+.vendor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.vendor-revenue {
+  font-size: 18px;
+  font-weight: bold;
+  color: #1565c0;
+}
+
+/* DEFAULT (DESKTOP) */
+.vendor-summary {
+  display: flex;
+  gap: 15px;
+  margin: 10px 0;
+}
+
+.vendor-summary div {
+  background: #ffffff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #eee;
+  flex: 1;
+}
+
+.vendor-summary span {
+  font-size: 12px;
+  color: #666;
+}
+
+
+/* 📱 MOBILE FIX */
+@media (max-width: 768px) {
+  .vendor-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 👈 2 per row */
+    gap: 10px;
+  }
+
+  .vendor-summary div {
+    text-align: center;
+    padding: 10px;
+  }
+
+  .vendor-summary h4 {
+    font-size: 14px;
+  }
+
+  .vendor-summary span {
+    font-size: 11px;
+  }
+}
+
+/* ORDERS */
+.orders-list {
+  margin-top: 10px;
+}
+
+.order-box {
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 10px;
+  border: 1px dashed #ddd;
+}
+
+.order-header {
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.item-name {
+  font-size: 14px;
+  color: #444;
+}
+
+/* AMOUNTS */
+.amounts {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.commission {
+  font-weight: 600;
+  color: #d84315;
+}
+
+/* ================= MOBILE (≤768px) ================= */
+@media (max-width: 768px) {
+
+  .earnings-container {
+    padding: 12px;
+  }
+
+  .earnings-title {
+    font-size: 18px;
+  }
+
+  /* CARD */
+  .earning-card {
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  /* HEADER STACK */
+  .earning-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  /* BADGE ALIGN */
+  .settlement-badge {
+    align-self: flex-end;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  /* STATS STACK */
+  .earning-stats {
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .earning-stats div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+  }
+
+  /* ORDER BOX */
+  .order-box {
+    padding: 8px;
+  }
+
+  /* ITEM ROW STACK */
+  .item-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 13px;
+  }
+
+  /* ORDER AMOUNT */
+  .order-amount {
+    text-align: left;
+    font-size: 14px;
+    margin-top: 6px;
+  }
+
+  /* ORDER ID */
+  .order-id {
+    font-size: 13px;
+  }
+}
+
+/* ================= EXTRA SMALL (≤480px) ================= */
+@media (max-width: 480px) {
+
+  .earnings-title {
+    font-size: 16px;
+  }
+
+  .earning-card {
+    padding: 10px;
+  }
+
+  .order-box {
+    padding: 6px;
+  }
+
+  .item-row {
+    font-size: 12px;
+  }
+
+  .order-amount {
+    font-size: 13px;
+  }
+}
