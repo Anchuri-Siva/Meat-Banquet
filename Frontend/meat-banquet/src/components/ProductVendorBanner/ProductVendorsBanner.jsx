@@ -8,6 +8,20 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setH
     const [activeServingVendors, setActiveServingVendors] = useState([])
     const [lowestPrice, setLowestPrice] = useState(0)
     const [loading, setLoading] = useState(true)
+
+    useEffect(() => {
+        if (activeServingVendors.length > 0 && !selectedVendorId) {
+            const lowestVendor = activeServingVendors.reduce((min, curr) =>
+            curr.price < min.price ? curr : min
+            )
+
+            onVendorSelect({
+            _id: lowestVendor.vendorId._id,
+            shopName: lowestVendor.vendorId.shopName,
+            price: lowestVendor.price
+            })
+        }
+        }, [activeServingVendors])
     
 
     useEffect( ()=>{
@@ -40,7 +54,11 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setH
                     curr.price < min.price ? curr : min
                 )
 
-                onVendorSelect(lowestVendor.vendorId._id)
+                onVendorSelect({
+                                _id: lowestVendor.vendorId._id,
+                                shopName: lowestVendor.vendorId.shopName,
+                                price: lowestVendor.price
+                                })
             }
         }, [activeServingVendors,selectedVendorId])
     if (!loading && activeServingVendors?.length === 0) {
@@ -65,7 +83,11 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setH
                     <div className="row g-3">
                         {activeServingVendors?.map((vendor) => (
                             <div key={vendor.vendorId._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div className={`card h-100 shadow-sm ${vendor.vendorId._id === selectedVendorId ? 'selected':''}`}  onClick={()=>{onVendorSelect(vendor.vendorId._id)}} style={{cursor:'pointer'}}>
+                                <div className={`card h-100 shadow-sm ${vendor.vendorId._id === selectedVendorId ? 'selected':''}`}  onClick={()=>{onVendorSelect({
+                                        _id: vendor.vendorId._id,
+                                        shopName: vendor.vendorId.shopName,
+                                        price: vendor.price
+                                    })}} style={{cursor:'pointer'}}>
                                     <img 
                                         src={vendor.vendorId?.shopImage} 
                                         alt={vendor.vendorId?.shopName}

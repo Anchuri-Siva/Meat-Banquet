@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Axios from 'axios'
 import Navbar from '../../components/NavBar/Navbar'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import './DedicatedPage.css'
 import ProductVendorsBanner from '../../components/ProductVendorBanner/ProductVendorsBanner'
 import Logo from '../../assets/logo.png'
@@ -12,8 +12,9 @@ function DedicatedPage() {
   const [product,setProduct] = useState(null)
   const [selectedVendor, setSelectedVendor] = useState(null)  
   const [selectedQuantity, setSelectedQuantity] = useState(1)
-  const {addToCart} = useCart()
+  const {addToCart,clearCart} = useCart()
   const [hasVendors, setHasVendors] = useState(true)
+  const navigate = useNavigate()
 
   const handleSelectedVendor = (vendor)=>{
     setSelectedVendor(vendor)
@@ -120,10 +121,25 @@ function DedicatedPage() {
             </p>
         </div>
         <div>
-            <ProductVendorsBanner productId={id} onVendorSelect = {handleSelectedVendor} selectedVendorId = {selectedVendor} setHasVendors = {setHasVendors}/>
+            <ProductVendorsBanner 
+              productId={id} 
+              onVendorSelect={handleSelectedVendor} 
+              selectedVendorId={selectedVendor?._id} 
+              setHasVendors={setHasVendors}
+            />
         </div>
-        <button className="order-now" disabled={!selectedVendor || !hasVendors}>
-            Proceed To Order
+        <button 
+          className="order-now" 
+          disabled={!selectedVendor || !hasVendors}
+          onClick={() => {
+              clearCart() // 🔥 REMOVE OLD ITEMS
+
+              addToCart(product, selectedVendor, selectedQuantity) // 🔥 ADD ONLY THIS PRODUCT
+
+              navigate('/checkout', { state: { from: 'buyNow' } })
+            }}
+        >
+          Buy Now
         </button>
         </div>
 

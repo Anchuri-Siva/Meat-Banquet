@@ -84,10 +84,6 @@ productRoutes.get('/lowest', async (req,res)=>{
         const products = await Product.aggregate([
 
             {
-                $match: { isAvailable: true }
-            },
-
-            {
                 $addFields: {
                     normalizedName: {
                         $toLower: { $trim: { input: "$name" } }

@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 function VendorSidebar({ vendor, pendingCount, newOrderAlert }) {
 
   const navigate = useNavigate();
-  const isApproved = true;
+  const isApproved = vendor?.status === "approved";// Check if vendor data is loaded and approved
 
   return (
     <div className="vendor-sidebar">

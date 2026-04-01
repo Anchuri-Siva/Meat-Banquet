@@ -25,27 +25,27 @@ function VendorsBanner() {
   return (
     <>
    
-        <main className=" container mt-4 body">
+        <main className="vendors-wrapper">
             { 
                 (loading)?(<h2>Loading...</h2>):
                 <>
-                    <h2 className="mb-4 text-center text">Active Vendors At this moment.</h2>
+                    <h2 className="vendors-title">Active Vendors At this moment.</h2>
                     <div className="row g-3">
                         {activeVendors.map((vendor) => (
                             <div key={vendor._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
                                 <Link to={`/vendor/${vendor._id}`}>
-                                    <div className="card h-100 shadow-sm">
+                                    <div className="vendor-card">
                                         <img 
                                             src={vendor.shopImage} 
                                             alt={vendor.name}
-                                            className="card-img-top"
+                                            className="vendor-img"
                                             style={{height: '180px', objectFit: 'cover'}}
                                         />
-                                        <div className="card-body">
-                                            <h5 className="card-title">{vendor.shopName}</h5>
-                                            <p className="card-text">{vendor.description}</p>
+                                        <div className="vendor-body">
+                                            <h5 className="vendor-title">{vendor.shopName}</h5>
+                                            <p className="vendor-desc">{vendor.description}</p>
                                             
-                                            <button className="btn btn-sm w-100" 
+                                            <button className="vendor-btn" 
                                                 style={{background:'#7A1E1E', color:'white'}}>
                                                 View More
                                             </button>

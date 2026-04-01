@@ -126,6 +126,22 @@
     color:#7A1E1E;
 }
 
+.cart-wrapper {
+  position: relative;
+}
+
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  background: red;
+  color: white;
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
 /* Laptop / Desktop screens */
 @media (min-width:992px){
 

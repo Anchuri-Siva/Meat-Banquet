@@ -7,6 +7,7 @@ function ProfilePage({ vendor }) {
   const [isEditing, setIsEditing] = useState(false);
   const [newImage, setNewImage] = useState(null);
   const [previewImage, setPreviewImage] = useState("");
+  const isApproved = vendor?.status === "approved";
 
   const [formData, setFormData] = useState({
     shopName: "",
@@ -105,6 +106,11 @@ const handleImageChange = (e) => {
   // SAVE PROFILE
 
 const handleSave=async()=>{
+
+  if (vendor.status !== "approved") {
+    alert("Your profile is not approved yet");
+    return;
+  }
 
   if(!formData.shopName.trim()){
     alert("Shop name cannot be empty")
@@ -355,47 +361,39 @@ const handleSave=async()=>{
 
           {/* BUTTONS */}
 
-          {
-
-            isEditing ?
-
+         {isApproved ? (
+            isEditing ? (
               <div className="profile-buttons">
 
                 <button
                   className="save-btn"
                   onClick={handleSave}
-                  disabled = {!isChanged}
+                  disabled={!isChanged}
                 >
-
                   Save Changes
-
                 </button>
-
 
                 <button
                   className="cancel-btn"
                   onClick={handleCancel}
                 >
-
                   Cancel
-
                 </button>
 
               </div>
-
-              :
-
+            ) : (
               <button
                 className="edit-btn"
                 onClick={() => setIsEditing(true)}
               >
-
                 Edit Profile
-
               </button>
-
-          }
-
+            )
+          ) : (
+            <div className="not-approved-msg">
+              Profile editing is disabled until admin approval
+            </div>
+          )}
         </div>
 
       </div>

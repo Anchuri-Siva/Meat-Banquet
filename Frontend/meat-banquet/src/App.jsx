@@ -16,7 +16,7 @@ import EditProductPage from './components/DashBoardComponents/Edit-ProductPage'
 import AdminProtectedRoute from './components/AdminProtectedRoute/AdminProtectedRoute'
 import AdminDashboard from './pages/AdminDashborad/AdminDashboard'
 import AdminLoginPage from './pages/AdminLogin/AdminLoginPage'
-
+import SearchResults from './components/NavBar/Searchbar'
 function App() {
 
   return (
@@ -44,6 +44,7 @@ function App() {
                                           <AdminDashboard />
                                         </AdminProtectedRoute>
                                       }/>
+          <Route path="/search" element={<SearchResults />} />
         </Routes>
         
     </>

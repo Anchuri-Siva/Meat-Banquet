@@ -3,6 +3,7 @@ import Navbar from "../../components/NavBar/Navbar"
 import VendorsBanner from "../../components/VendorsBanner/VendorsBanner"
 import Axios from 'axios'
 import { Link } from "react-router-dom"
+import './HomePage.css'
 
 function HomePage(){
 
@@ -14,7 +15,6 @@ function HomePage(){
             try {
                 const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
                 setProducts(response.data.products)
-                console.log(response.data.products)
                 
             } catch (error) {
                 console.log(error)
@@ -36,7 +36,7 @@ function HomePage(){
 
         <main className=" container mt-4 body">
             { 
-                (loading)?(<h2>Loading...</h2>):
+                (loading)?( <p className="loading-text">Finding fresh meat near you...</p>):
                 <>
                     <div className="hero-text">
                         <h1>

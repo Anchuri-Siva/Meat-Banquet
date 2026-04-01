@@ -355,6 +355,75 @@ vendorRouter.post('/logout', authenticateVendor, async (req, res) => {
     res.status(500).json({ message: error.message })
   }
 })
+
+// 🔍 GLOBAL SEARCH (products + vendors)
+vendorRouter.get('/search', async (req, res) => {
+  try {
+
+    const { q } = req.query
+
+    if (!q) {
+      return res.status(400).json({ message: "Search query required" })
+    }
+
+    // 🔹 PRODUCTS
+    const products = await Product.find({
+      name: { $regex: q, $options: "i" },
+      isAvailable: true
+    })
+    .limit(10)
+    .lean()
+
+    // 🔹 VENDORS (only approved + active)
+    const vendors = await Vendor.find({
+      shopName: { $regex: q, $options: "i" },
+      status: "approved",
+      isActive: true
+    })
+    .select("-password")
+    .limit(10)
+    .lean()
+
+    res.status(200).json({
+      message: "Search results",
+      products,
+      vendors
+    })
+
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+})
+
+// ⚡ LIVE SEARCH SUGGESTIONS
+vendorRouter.get('/search/suggestions', async (req, res) => {
+  try {
+
+    const { q } = req.query
+
+    if (!q) return res.json({ suggestions: [] })
+
+    const products = await Product.find({
+      name: { $regex: `^${q}`, $options: "i" }
+    }).limit(5)
+
+    const vendors = await Vendor.find({
+      shopName: { $regex: `^${q}`, $options: "i" },
+      status: "approved"
+    }).limit(5)
+
+    const suggestions = [
+      ...products.map(p => p.name),
+      ...vendors.map(v => v.shopName)
+    ]
+
+    res.json({ suggestions })
+
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
 vendorRouter.get('/:vendorId', async(req,res)=>{
     try {
         const {vendorId} = req.params

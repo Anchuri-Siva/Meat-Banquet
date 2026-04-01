@@ -1,90 +1,191 @@
+/* GLOBAL */
 .checkout-container {
-    max-width: 700px;
-    margin: auto;
-    padding: 20px;
-
+    max-width: 720px;
+    margin: 20px auto;
+    padding: 16px;
+    font-family: 'Poppins', sans-serif;
+    color: #222;
 }
-/* CARD STYLE */
+
+/* CARD */
 .checkout-card {
-    background: white;
-    padding: 20px;
-    margin-bottom: 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    background: #fff;
+    padding: 18px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
 }
 
-/* ORDER ITEM */
-.order-item {
-    border-bottom: 1px solid #eee;
-    padding: 10px 0;
+/* HEADINGS */
+.checkout-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
 }
+
+.checkout-card h3 {
+    font-size: 15px;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+
+/* 🔥 ORDER SUMMARY - BILL STYLE (ROW FORMAT) */
+.order-item {
+    border-bottom: 1px solid #f1f1f1;
+    padding: 12px 0;
+}
+
+.order-item:last-child {
+    border-bottom: none;
+}
+
+/* each row like bill */
+.order-item p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+/* label (left side) */
+.order-item p strong {
+    font-weight: 500;
+    color: #555;
+}
+
+/* value (right side) */
+.order-item p span,
+.order-item p {
+    color: #222;
+}
+
+/* highlight product name */
+.order-item p:first-child {
+    font-weight: 600;
+    color: #000;
+}
+
 /* ADDRESS FORM */
 .address-form {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
+
 .address-form input {
-    padding: 10px;
-    border-radius: 6px;
+    padding: 11px;
+    border-radius: 8px;
     border: 1px solid #ddd;
     font-size: 14px;
 }
 
-/* BILL SUMMARY */
+.address-form input:focus {
+    border-color: #ff4d4f;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255,77,79,0.15);
+}
+
+/* ADDRESS OPTIONS */
+.address-options {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.address-options button {
+    padding: 8px 12px;
+    border: none;
+    background: #f3f3f3;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.address-options button:hover {
+    background: #e5e5e5;
+}
+
+/* BILL */
 .bill-row {
     display: flex;
     justify-content: space-between;
     margin: 8px 0;
+    font-size: 14px;
 }
-.total {
-    font-weight: bold;
-    font-size: 18px;
-}
-/* BUTTON */
 
+.total {
+    font-size: 17px;
+    font-weight: 600;
+    color: #ff4d4f;
+}
+
+/* DIVIDER */
+.checkout-card hr {
+    border: none;
+    border-top: 1px dashed #ddd;
+    margin: 10px 0;
+}
+
+/* BUTTON */
 .place-order-btn {
     width: 100%;
     padding: 14px;
     background: #ff4d4f;
-    color: white;
+    color: #fff;
     border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.3s ease;
 }
-.place-order-btn:hover {
-    background: #e63946;
-}
-/* DISABLED BUTTON */
+
+/* DISABLED */
 .disabled-btn {
-    background: #ccc;
+    background: #ccc !important;
     cursor: not-allowed;
 }
 
-.disabled-btn:hover {
-    background: #ccc;
-}
+/* 🔥 MOBILE FIRST IMPROVEMENTS */
+@media (max-width: 600px) {
 
-.address-options{
-    display:flex;
-    gap:10px;
-    margin-bottom:15px;
-    flex-wrap:wrap;
+    .checkout-container {
+        padding: 12px;
+    }
 
-}
+    .checkout-card {
+        padding: 14px;
+        border-radius: 10px;
+    }
 
-.address-options button{
-    padding:8px 14px;
-    border:none;
-    background:#eee;
-    cursor:pointer;
-    border-radius:6px;
+    .checkout-card h2 {
+        font-size: 16px;
+    }
 
-}
+    .order-item {
+        font-size: 13px;
+    }
 
-.address-options button:hover{
-    background:#ddd;
+    .bill-row {
+        font-size: 13px;
+    }
+
+    .total {
+        font-size: 16px;
+    }
+
+    .place-order-btn {
+        position: sticky;
+        bottom: 10px;
+        font-size: 14px;
+        padding: 13px;
+        border-radius: 8px;
+    }
+
+    .address-options button {
+        font-size: 11px;
+        padding: 7px 10px;
+    }
 }
