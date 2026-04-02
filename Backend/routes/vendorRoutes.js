@@ -114,16 +114,24 @@ vendorRouter.post('/login',async (req,res)=>{
     }
 })
 
-vendorRouter.get('/all', async (req,res)=>{
-    try {
-        const vendorsData = await Vendor.find().lean();
-        if(vendorsData.length === 0){
-            return res.status(400).json({message:"No Vendor Found."})
-        }
-        res.status(200).json({message:"All vendors data", vendorsData})
-    } catch (error) {
-        res.status(500).json({err: error.message})
+vendorRouter.get('/all', async (req, res) => {
+  try {
+    const vendorsData = await Vendor.find({
+      status: "approved"
+    }).lean()
+
+    if (vendorsData.length === 0) {
+      return res.status(404).json({ message: "No vendors found" })
     }
+
+    res.status(200).json({
+      message: "Approved vendors",
+      vendorsData
+    })
+
+  } catch (error) {
+    res.status(500).json({ err: error.message })
+  }
 })
 
 vendorRouter.get('/active', async (req,res)=>{

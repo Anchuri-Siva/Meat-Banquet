@@ -553,7 +553,7 @@ function VendorRegistrationPage() {
 
           <label className="form-check-label">
 
-            I agree to Meat Banquet vendor policies
+            I agree to Meat Banquet vendor <Link to="/terms/vendor">Policies</Link>
 
           </label>
 

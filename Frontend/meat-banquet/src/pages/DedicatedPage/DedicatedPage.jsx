@@ -6,145 +6,198 @@ import './DedicatedPage.css'
 import ProductVendorsBanner from '../../components/ProductVendorBanner/ProductVendorsBanner'
 import Logo from '../../assets/logo.png'
 import { useCart } from '../../context/CartContext'
-function DedicatedPage() {
 
+function DedicatedPage() {
   const { id } = useParams()
-  const [product,setProduct] = useState(null)
-  const [selectedVendor, setSelectedVendor] = useState(null)  
+  const [product, setProduct] = useState(null)
+  const [selectedVendor, setSelectedVendor] = useState(null)
   const [selectedQuantity, setSelectedQuantity] = useState(1)
-  const {addToCart,clearCart} = useCart()
+  const { cart,addToCart, clearCart } = useCart()
   const [hasVendors, setHasVendors] = useState(true)
   const navigate = useNavigate()
 
-  const handleSelectedVendor = (vendor)=>{
-    setSelectedVendor(vendor)
-    
-  }
+  const handleSelectedVendor = (vendor) => setSelectedVendor(vendor)
 
-  useEffect(()=>{
-
-    const getProduct = async ()=>{
-      try{
-
+  useEffect(() => {
+    const getProduct = async () => {
+      try {
         const res = await Axios.get(
           `${import.meta.env.VITE_Product_Api_Url}/product/${id}`
         )
-
         setProduct(res.data.product)
-
-      }catch(err){
-        console.log(err)
+      } catch (err) {
+        console.error(err)
       }
     }
-
     getProduct()
+  }, [id])
 
-  },[id])
   useEffect(() => {
     setSelectedVendor(null)
   }, [id])
+
   const totalPrice = product ? product.price * selectedQuantity : 0
+
+  const quantityOptions = [
+    { value: 0.5, label: '500 g' },
+    { value: 1,   label: '1 kg' },
+    { value: 1.5, label: '1.5 kg' },
+    { value: 2,   label: '2 kg' },
+    { value: 2.5, label: '2.5 kg' },
+    { value: 3,   label: '3 kg' },
+    { value: 3.5, label: '3.5 kg' },
+    { value: 4,   label: '4 kg' },
+  ]
 
   return (
     <>
-      <Navbar/>
+      <Navbar />
 
       {product && (
+        <div className="dp-page">
 
-        <div className="product-page" key={product.productId}>
-
-          {/* LEFT SIDE IMAGE */}
-          <div className="product-image">
-            <img src={product.image || Logo} alt={product.name}/>
+          {/* ── HERO IMAGE ── */}
+          <div className="dp-hero">
+            <img src={product.image || Logo} alt={product.name} className="dp-hero-img" />
+            <div className="dp-hero-overlay" />
+            <span className="dp-badge">Fresh </span>
           </div>
 
+          {/* ── CONTENT CARD ── */}
+          <div className="dp-card">
 
-          {/* RIGHT SIDE DETAILS */}
-          <div className="product-info">
+            {/* NAME + META ROW */}
+            <div className="dp-header">
+              <div>
+                <h1 className="dp-name">{product.name}</h1>
+                <div className="dp-meta">
+                  <span className="dp-meta-chip">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    {product.preparationTime} min prep
+                  </span>
+                  <span className="dp-meta-chip dp-meta-chip--green">
+                    <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>
+                    In Stock
+                  </span>
+                </div>
+              </div>
+              <div className="dp-price-block">
+                <span className="dp-price">₹{product.price}</span>
+                <span className="dp-unit">/ {product.unit}</span>
+              </div>
+            </div>
 
-            <h1>{product.name}</h1>
+            {/* DESCRIPTION */}
+            <p className="dp-desc">{product.description}</p>
 
-            <p className="description">
-              {product.description}
-            </p>
+            <div className="dp-divider" />
 
-            <h2 className="price">
-              ₹{product.price} / {product.unit}
-            </h2>
+            {/* QUANTITY + ADD TO CART */}
+            <div className="dp-qty-section">
+              <p className="dp-section-label">Select Quantity</p>
+              <div className="dp-qty-chips">
+                {quantityOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    className={`dp-qty-chip ${selectedQuantity === opt.value ? 'dp-qty-chip--active' : ''}`}
+                    onClick={() => setSelectedQuantity(opt.value)}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <p className="time">
-              Preparation Time: {product.preparationTime} min
-            </p>
+            {/* PRICE SUMMARY */}
+            <div className="dp-price-summary">
+              <div className="dp-summary-row">
+                <span>Item price</span>
+                <span>₹{product.price} × {selectedQuantity} {selectedQuantity < 1 ? 'kg' : selectedQuantity === 1 ? 'kg' : 'kg'}</span>
+              </div>
+              <div className="dp-summary-row dp-summary-row--total">
+                <span>Total</span>
+                <span className="dp-total-val">₹{totalPrice}</span>
+              </div>
+            </div>
 
-            <div className="cart-actions">
-                    <button 
-                      className="add-cart"
-                      onClick={() => {
-                        addToCart(product, selectedVendor || null, selectedQuantity)}}
-                    >
-                      Add To Cart
-                    </button>
+            <button
+              className="dp-btn-cart"
+              onClick={() => {
+                const existingItem = cart.find(item => item.productId === product._id)
 
-                    <div className="quantity-section">
-                      <label>Select Quantity:</label>
-                      <select
-                        value={selectedQuantity}
-                        onChange={(e) => setSelectedQuantity(Number(e.target.value))}
-                        className="quantity-dropdown"
-                      >
-                        <option value={0.5}>500g</option>
-                        <option value={1}>1 kg</option>
-                        <option value={1.5}>1.5 kg</option>
-                        <option value={2}>2 kg</option>
-                        <option value={2.5}>2.5 kg</option>
-                        <option value={3}>3 kg</option>
-                        <option value={3.5}>3.5 kg</option>
-                        <option value={4}>4 kg</option>
-                      </select>
-                    </div>
-                  </div>
-            
-            <p>
-                ₹{product.price} × {selectedQuantity} kg
-              </p>
+                const existingQty = existingItem ? existingItem.quantity : 0
+                const totalQty = existingQty + selectedQuantity
+                const MAX_QTY = 4
 
-            <h3 className="total-price">
-                Total: ₹{totalPrice}
-              </h3>
+                // 🚫 If already at max
+                if (existingQty >= MAX_QTY) {
+                alert("You already have the maximum (4kg) of this item in your cart.")
+                return
+                }
+
+                // 🚫 If adding exceeds max
+                if (totalQty > MAX_QTY) {
+                const remaining = MAX_QTY - existingQty
+
+                alert(
+                  `You can only add ${remaining}kg more of this item. Your cart already has ${existingQty}kg.`
+                )
+                return
+
+                }
+
+                // ✅ Valid case
+                addToCart(product, selectedVendor || null, selectedQuantity)
+                }}
+
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+              Add to Cart
+            </button>
+
+            <div className="dp-divider" />
+
+            {/* VENDOR SECTION */}
+            <div className="dp-vendor-section">
+              <p className="dp-section-label">Choose a Vendor</p>
+              <p className="dp-vendor-hint">Select a nearby vendor to place your order</p>
+              <div className="dp-vendor-inner">
+                <ProductVendorsBanner
+                  productId={id}
+                  onVendorSelect={handleSelectedVendor}
+                  selectedVendorId={selectedVendor?._id}
+                  setHasVendors={setHasVendors}
+                />
+              </div>
+            </div>
+
           </div>
-          <div className="order-note">
 
-            <p>
-            If you want to order now, please select a vendor and click
-            <strong> Proceed to Order </strong>
-            to add your delivery address.
-            </p>
+          {/* ── STICKY BOTTOM BAR ── */}
+          <div className="dp-bottom-bar">
+            <div className="dp-bottom-summary">
+              <span className="dp-bottom-qty">{selectedQuantity < 1 ? '500g' : `${selectedQuantity}kg`}</span>
+              <span className="dp-bottom-total">₹{totalPrice}</span>
+            </div>
+            <button
+              className="dp-btn-buy"
+              disabled={!selectedVendor || !hasVendors}
+              onClick={() => {
+                clearCart()
+                addToCart(product, selectedVendor, selectedQuantity)
+                navigate('/checkout', { state: { from: 'buyNow' } })
+              }}
+            >
+              {!hasVendors
+                ? 'No vendors available'
+                : !selectedVendor
+                ? 'Select a vendor'
+                : 'Place Order →'}
+            </button>
+          </div>
+
         </div>
-        <div>
-            <ProductVendorsBanner 
-              productId={id} 
-              onVendorSelect={handleSelectedVendor} 
-              selectedVendorId={selectedVendor?._id} 
-              setHasVendors={setHasVendors}
-            />
-        </div>
-        <button 
-          className="order-now" 
-          disabled={!selectedVendor || !hasVendors}
-          onClick={() => {
-              clearCart() // 🔥 REMOVE OLD ITEMS
-
-              addToCart(product, selectedVendor, selectedQuantity) // 🔥 ADD ONLY THIS PRODUCT
-
-              navigate('/checkout', { state: { from: 'buyNow' } })
-            }}
-        >
-          Buy Now
-        </button>
-        </div>
-
       )}
-      
     </>
   )
 }

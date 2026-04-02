@@ -1,0 +1,104 @@
+/* PAGE */
+.terms-container {
+  min-height: 100vh;
+  background: #f7f7f7;
+  padding: 20px 12px;
+  display: flex;
+  justify-content: center;
+}
+
+/* CARD */
+.terms-card {
+  background: #ffffff;
+  max-width: 900px;
+  width: 100%;
+  padding: 24px 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* TITLE */
+.terms-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.terms-updated {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 16px;
+}
+.terms-card section {
+  margin-bottom: 18px;
+}
+
+.terms-card h2 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.terms-card p {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
+}
+
+.terms-card ul {
+  padding-left: 18px;
+}
+
+.terms-card ul li {
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+/* HR */
+hr {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 12px 0 18px;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .terms-card {
+    padding: 18px 14px;
+  }
+
+  .terms-title {
+    font-size: 17px;
+  }
+
+  .terms-card section h2 {
+    font-size: 14px;
+  }
+
+  .terms-card section p,
+  .terms-card ul li {
+    font-size: 12px;
+  }
+}
+
+/* DESKTOP */
+@media (min-width: 1024px) {
+  .terms-card {
+    padding: 30px 28px;
+  }
+
+  .terms-title {
+    font-size: 22px;
+  }
+
+  .terms-card section h2 {
+    font-size: 16px;
+  }
+
+  .terms-card section p,
+  .terms-card ul li {
+    font-size: 14px;
+  }
+}

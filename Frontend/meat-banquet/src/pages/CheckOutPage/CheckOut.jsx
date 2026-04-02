@@ -1,336 +1,256 @@
-import React, { useState,useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useCart } from '../../context/CartContext'
 import Navbar from '../../components/NavBar/Navbar'
 import './CheckOut.css'
 import { useNavigate } from 'react-router-dom'
 import Axios from 'axios'
-function CheckOut() {
 
+function CheckOut() {
   const navigate = useNavigate()
   const { cart, totalAmount, clearCart } = useCart()
 
-  const [address, setAddress] = useState(()=>{
-    const saveAddress = localStorage.getItem("checkoutAddress")
-    return saveAddress ? JSON.parse(saveAddress):
-    {
-      phoneNumber: "",
-      street: "",
-      area: "",
-      city: "",
-      pincode: ""
+  const [address, setAddress] = useState(() => {
+    const saved = localStorage.getItem("checkoutAddress")
+    return saved ? JSON.parse(saved) : {
+      phoneNumber: "", street: "", area: "", city: "", pincode: ""
     }
   })
 
-  const [profileAddress,setProfileAddress]=useState(null)
+  const [profileAddress, setProfileAddress] = useState(null)
 
   useEffect(() => {
-  localStorage.setItem("checkoutAddress", JSON.stringify(address))
+    localStorage.setItem("checkoutAddress", JSON.stringify(address))
   }, [address])
 
-  useEffect(()=>{
-        const fetchProfileAddress=async()=>{
-          try {
-                const token=localStorage.getItem("token")
-                if(!token) return
-                const response=await Axios.get(import.meta.env.VITE_User_Info_Url,{headers:{Authorization:`Bearer ${token}`}})
-                setProfileAddress({
-                  phoneNumber: response.data.phoneNumber || "",
-                  street: response.data.address?.street || "",
-                  area: response.data.address?.area || "",
-                  city: response.data.address?.city || "",
-                  pincode: response.data.address?.pincode || ""
-                })
-              } catch(error){
-                console.log("PROFILE FETCH ERROR:", error.response?.data || error.message)
-              }
+  useEffect(() => {
+    const fetchProfileAddress = async () => {
+      try {
+        const token = localStorage.getItem("token")
+        if (!token) return
+        const response = await Axios.get(import.meta.env.VITE_User_Info_Url, {
+          headers: { Authorization: `Bearer ${token}` }
+        })
+        setProfileAddress({
+          phoneNumber: response.data.phoneNumber || "",
+          street: response.data.address?.street || "",
+          area: response.data.address?.area || "",
+          city: response.data.address?.city || "",
+          pincode: response.data.address?.pincode || ""
+        })
+      } catch (error) {
+        console.log("PROFILE FETCH ERROR:", error.response?.data || error.message)
+      }
+    }
+    fetchProfileAddress()
+  }, [])
 
-        }
+  const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value })
 
-        fetchProfileAddress()
-
-  },[])
-
-  const handleChange = (e) => {
-    setAddress({
-      ...address,
-      [e.target.name]: e.target.value
-    })
-  }
-
-  const packagingCharge = cart.reduce((total, item) => {
-      const baseCharge = 10
-      const extraQtyCharge = (item.quantity - 1) * 5
-
-      return total + baseCharge + extraQtyCharge
-    }, 0)
+  const packagingCharge = cart.reduce((total, item) => total + 10 + (item.quantity - 1) * 5, 0)
   const deliveryCharge = 30
+  const finalAmount = totalAmount + packagingCharge + deliveryCharge
 
-  const finalAmount =
-    totalAmount + packagingCharge + deliveryCharge
+  const canPlaceOrder =
+    address.phoneNumber?.length === 10 &&
+    address.area !== "" &&
+    cart.length > 0 &&
+    cart[0].vendorId
 
-  const canPlaceOrder = address.phoneNumber?.length === 10 && address.area !== "" &&  cart.length > 0 &&cart[0].vendorId
-
-
-  const handlePlaceOrder = ()=>{
+  const handlePlaceOrder = () => {
     const token = localStorage.getItem("token")
-
-    
-    if(!token){
-      alert("Please login to plase order.")
-      navigate('/login', {
-      state: { redirectTo: "/checkout" }
-    })
-    return 
+    if (!token) {
+      alert("Please login to place order.")
+      navigate('/login', { state: { redirectTo: "/checkout" } })
+      return
     }
     createOrder()
-
   }
 
   const createOrder = async () => {
-  try {
-    const token = localStorage.getItem("token")
-
-    const orderData = {
-      vendorId: cart[0]?.vendorId,
-      deliveryAddress: address,
-
-      packagingCharge: packagingCharge, // 🔥 IMPORTANT
-
-      items: cart.map(item => ({
-        productId: item.productId,
-        quantity: item.quantity,
-        price: item.price
-      }))
-    }
-
-    const response = await Axios.post(
-      import.meta.env.VITE_Place_Order_Url,
-      orderData,
-      {
-        headers: { Authorization: `Bearer ${token}` }
+    try {
+      const token = localStorage.getItem("token")
+      const orderData = {
+        vendorId: cart[0]?.vendorId,
+        deliveryAddress: address,
+        packagingCharge,
+        items: cart.map(item => ({
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.price
+        }))
       }
-    )
-
-    alert(response.data.message)
-
-    localStorage.setItem("lastUsedAddress", JSON.stringify(address))
-    localStorage.removeItem("checkoutAddress")
-
-    clearCart()
-    navigate("/profile")
-
-  } catch (error) {
-    console.log(error.response?.data?.message || error.message)
-    alert(error.response?.data?.message || "Order failed. Try again.")
+      const response = await Axios.post(import.meta.env.VITE_Place_Order_Url, orderData, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      alert(response.data.message)
+      localStorage.setItem("lastUsedAddress", JSON.stringify(address))
+      localStorage.removeItem("checkoutAddress")
+      clearCart()
+      navigate("/profile")
+    } catch (error) {
+      alert(error.response?.data?.message || "Order failed. Try again.")
+    }
   }
-}
 
   return (
     <>
       <Navbar />
+      <div className="co-page">
 
-      <div className="checkout-container">
+        {/* ── ORDER SUMMARY ── */}
+        <section className="co-card">
+          <div className="co-card-header">
+            <span className="co-card-icon">🛒</span>
+            <h2>Order Summary</h2>
+          </div>
 
-        {/* ORDER SUMMARY */}
-
-        <div className="checkout-card">
-          <h2>Order Summary</h2>
-
-          {cart.map(item => (
-            <div
-              key={item.productId}
-              className="order-item"
-            >
-
-              <p><strong>Product:</strong> {item.name}</p>
-
-              <p>
-                <strong>Vendor:</strong>
-                {" "}
-                {item.vendorShopName || "Select Vendor"}
-              </p>
-
-              <p>
-                <strong>Quantity:</strong>
-                {" "}
-                {item.quantity} Kg
-              </p>
-
-              <p>
-                <strong>Price:</strong>
-                {" "}
-                ₹{item.price}/kg
-              </p>
-
+          {cart.map((item, idx) => (
+            <div key={item.productId} className="co-item-block">
+              {idx > 0 && <div className="co-item-divider" />}
+              <div className="co-row">
+                <span className="co-row-label">Product</span>
+                <span className="co-row-value co-row-value--bold">{item.name}</span>
+              </div>
+              <div className="co-row">
+                <span className="co-row-label">Vendor</span>
+                <span className="co-row-value">{item.vendorShopName || <span className="co-warn">No vendor selected</span>}</span>
+              </div>
+              <div className="co-row">
+                <span className="co-row-label">Quantity</span>
+                <span className="co-row-value">{item.quantity} kg</span>
+              </div>
+              <div className="co-row">
+                <span className="co-row-label">Rate</span>
+                <span className="co-row-value">₹{item.price}/kg</span>
+              </div>
+              <div className="co-row co-row--subtotal">
+                <span className="co-row-label">Subtotal</span>
+                <span className="co-row-value co-row-value--accent">₹{item.price * item.quantity}</span>
+              </div>
             </div>
           ))}
+        </section>
 
+        {/* ── ADDRESS OPTIONS ── */}
+        <div className="co-addr-chips">
+          <button className="co-chip" onClick={() => {
+            if (profileAddress) setAddress(prev => ({ ...prev, ...profileAddress }))
+            else alert("No saved profile address found")
+          }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile Address
+          </button>
+          <button className="co-chip" onClick={() => {
+            const saved = localStorage.getItem("lastUsedAddress")
+            if (saved) setAddress(JSON.parse(saved))
+            else alert("No previous address found")
+          }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Last Used
+          </button>
+          <button className="co-chip" onClick={() => setAddress({ phoneNumber: "", street: "", area: "", city: "", pincode: "" })}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New Address
+          </button>
         </div>
 
-        <div className="address-options">
-
-          <button
-              type="button"
-              onClick={()=>{
-                if(profileAddress){
-                  setAddress(prev => ({
-                              ...prev,
-                              ...profileAddress
-                            }))
-                }else{
-                  alert("No saved profile address found")
-                }
+        {/* ── DELIVERY ADDRESS ── */}
+        <section className="co-card">
+          <div className="co-card-header">
+            <span className="co-card-icon">📍</span>
+            <h2>Delivery Address</h2>
+          </div>
+          <div className="co-form">
+            <div className="co-field">
+              <label>Phone Number <span className="co-required">*</span></label>
+              <input
+                type="tel"
+                name="phoneNumber"
+                placeholder="10-digit mobile number"
+                value={address.phoneNumber || ""}
+                onChange={(e) => {
+                  const n = e.target.value.replace(/\D/g, "")
+                  setAddress({ ...address, phoneNumber: n })
                 }}
-            >
-              Use Profile Address
-          </button>
-          <button
-            type="button"
-            onClick={()=>{
-              const saved=localStorage.getItem("lastUsedAddress")
-              if(saved){                
-                  setAddress(JSON.parse(saved))
-                } else{
-                  alert("No previous checkout address found")
-                }
-          }}
-          >
-            Use Last Checkout Address
-          </button>
-          <button
-              type="button"
-              onClick={()=>setAddress({
-                phoneNumber:"",
-                street:"",
-                area:"",
-                city:"",
-                pincode:""
-                })}
-          >
-            Enter New Address
-          </button>
-
+                maxLength={10}
+              />
+            </div>
+            <div className="co-field">
+              <label>Street</label>
+              <input type="text" name="street" placeholder="House no., Street name" value={address.street || ""} onChange={handleChange} />
+            </div>
+            <div className="co-field">
+              <label>Area <span className="co-required">*</span></label>
+              <input type="text" name="area" placeholder="Colony / Area / Locality" value={address.area || ""} onChange={handleChange} />
+            </div>
+            <div className="co-field-row">
+              <div className="co-field">
+                <label>City</label>
+                <input type="text" name="city" placeholder="City" value={address.city || ""} onChange={handleChange} />
+              </div>
+              <div className="co-field">
+                <label>Pincode</label>
+                <input type="text" name="pincode" placeholder="Pincode" value={address.pincode || ""} onChange={handleChange} />
+              </div>
+            </div>
           </div>
+        </section>
 
-
-        {/* ADDRESS FORM */}
-
-        <div className="checkout-card">
-
-          <h2>Delivery Address</h2>
-
-          <form className="address-form">
-
-            <input
-              type="tel"
-              name="phoneNumber"
-              placeholder="Phone Number"
-              value={address.phoneNumber||""}
-              onChange={(e) => {
-                const numbersOnly = e.target.value.replace(/\D/g, "")
-                setAddress({
-                  ...address,
-                  phoneNumber: numbersOnly
-                })
-              }}
-              maxLength={10}
-            />
-
-            <input
-              type="text"
-              name="street"
-              placeholder="Street"
-              value={address.street || ""}
-              onChange={handleChange}
-            />
-
-            <input
-              type="text"
-              name="area"
-              placeholder="Area *"
-              value={address.area || ""}
-              onChange={handleChange}
-              required
-            />
-
-            <input
-              type="text"
-              name="city"
-              placeholder="City"
-              value={address.city || ""}
-              onChange={handleChange}
-            />
-
-            <input
-              type="text"
-              name="pincode"
-              placeholder="Pincode"
-              value={address.pincode || ""}
-              onChange={handleChange}
-            />
-
-          </form>
-
-        </div>
-
-
-        {/* BILL SUMMARY */}
-
-        <div className="checkout-card">
-
-          <h2>Bill Summary</h2>
-
-          <div className="bill-row">
-            <span>Item Total</span>
-            <span>₹{totalAmount}</span>
+        {/* ── BILL SUMMARY ── */}
+        <section className="co-card">
+          <div className="co-card-header">
+            <span className="co-card-icon">🧾</span>
+            <h2>Bill Summary</h2>
           </div>
-
-          <div className="bill-row">
-            <span>Packaging Charges</span>
-            <span>₹{packagingCharge}</span>
+          <div className="co-item-block">
+            <div className="co-row">
+              <span className="co-row-label">Item Total</span>
+              <span className="co-row-value">₹{totalAmount}</span>
+            </div>
+            <div className="co-row">
+              <span className="co-row-label">Packaging Charges</span>
+              <span className="co-row-value">₹{packagingCharge}</span>
+            </div>
+            <div className="co-row">
+              <span className="co-row-label">Delivery Charges</span>
+              <span className="co-row-value">₹{deliveryCharge}</span>
+            </div>
+            <div className="co-bill-dashed" />
+            <div className="co-row co-row--total">
+              <span>Total To Pay</span>
+              <span className="co-row-value--accent">₹{finalAmount}</span>
+            </div>
           </div>
+        </section>
 
-          <div className="bill-row">
-            <span>Delivery Charges</span>
-            <span>₹{deliveryCharge}</span>
+        {/* ── CANCELLATION POLICY ── */}
+        <section className="co-card co-card--muted">
+          <div className="co-card-header">
+            <span className="co-card-icon">ℹ️</span>
+            <h3>Cancellation Policy</h3>
           </div>
-
-          <hr />
-
-          <div className="bill-row total">
-            <span>Total To Pay</span>
-            <span>₹{finalAmount}</span>
-          </div>
-
-        </div>
-
-
-        {/* CANCELLATION POLICY */}
-
-        <div className="checkout-card">
-
-          <h3>Cancellation Policy</h3>
-
-          <p>
-            Cancellation rules depend on the vendor.
-            Please verify your order before confirming.
-            Payment should be made only after checking
-            your order at delivery.
+          <p className="co-policy-text">
+            Cancellation rules depend on the vendor. Please verify your order before confirming.
+            Payment should be made only after checking your order at delivery.
           </p>
+        </section>
 
+        {/* ── PLACE ORDER ── */}
+        <div className="co-footer">
+          <div className="co-footer-summary">
+            <span className="co-footer-label">Total</span>
+            <span className="co-footer-amount">₹{finalAmount}</span>
+          </div>
+          <button
+            className="co-place-btn"
+            disabled={!canPlaceOrder}
+            onClick={handlePlaceOrder}
+          >
+            {!canPlaceOrder ? 'Fill required fields' : 'Place Order →'}
+          </button>
         </div>
-
-
-        {/* PLACE ORDER BUTTON */}
-
-        <button className={`place-order-btn ${!canPlaceOrder ? "disabled-btn" : ""}`} onClick={handlePlaceOrder} disabled={!canPlaceOrder}>
-
-          Place Order
-
-        </button>
 
       </div>
-
     </>
   )
 }

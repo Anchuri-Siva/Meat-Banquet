@@ -14,111 +14,122 @@ export const CartProvider = ({children})=>{
     },[cart])
     const addToCart = async (product, vendor = null, quantity = 1) => {
 
-    const selectedVendor = cart.find(item => item.vendorId)
+        const selectedVendor = cart.find(item => item.vendorId)
 
-    // Edge Case 3 logic
-    if (!vendor && selectedVendor) {
+        // Edge Case 3 logic
+        if (!vendor && selectedVendor) {
 
-        try {
+            try {
 
-            const response = await fetch(
-                import.meta.env.VITE_Common_Vendors_Url,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        productNames: [
-                                ...new Set([
-                                    ...cart.map(item => item.name),
-                                    product.name
-                                ])
-                                ]
-                    })
-                }
-            )
-
-            const data = await response.json()
-
-            const compatibleVendor = data.vendors?.find(
-                v => v._id === selectedVendor.vendorId
-            )
-
-            if (!compatibleVendor) {
-
-                alert(
-                    `This vendor (${selectedVendor.vendorShopName}) is not serving ${product.name} right now`
+                const response = await fetch(
+                    import.meta.env.VITE_Common_Vendors_Url,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            productNames: [
+                                    ...new Set([
+                                        ...cart.map(item => item.name),
+                                        product.name
+                                    ])
+                                    ]
+                        })
+                    }
                 )
 
-                return
+                const data = await response.json()
+
+                const compatibleVendor = data.vendors?.find(
+                    v => v._id === selectedVendor.vendorId
+                )
+
+                if (!compatibleVendor) {
+
+                    alert(
+                        `This vendor (${selectedVendor.vendorShopName}) is not serving ${product.name} right now`
+                    )
+
+                    return
+                }
+
+                vendor = {
+                    _id: selectedVendor.vendorId,
+                    name: selectedVendor.vendorName,
+                    shopName: selectedVendor.vendorShopName
+                }
+
+            } catch (error) {
+
+                console.log(error)
+
             }
-
-            vendor = {
-                _id: selectedVendor.vendorId,
-                name: selectedVendor.vendorName,
-                shopName: selectedVendor.vendorShopName
-            }
-
-        } catch (error) {
-
-            console.log(error)
 
         }
 
-    }
 
+        setCart(prevCart => {
 
-    setCart(prevCart => {
+            const existingCart = prevCart.find(
+                item =>item.productId === product._id)
 
-        const existingCart = prevCart.find(
-            item =>item.productId === product._id)
+            const MAX_QTY = 4
 
-        if (existingCart) {
+            if (existingCart) {
 
-            return prevCart.map(item => {
+                return prevCart
+                    .map(item => {
 
-                if (item.productId === product._id) {
+                    if (item.productId === product._id) {
 
-                    return {
+                        const newQty = item.quantity + (quantity ?? 1)
+
+                        if (newQty > MAX_QTY) {
+                        alert("Maximum 4kg allowed per item")
+                        return item
+                        }
+
+                        if (newQty <= 0) {
+                        return null
+                        }
+
+                        return {
                         ...item,
                         vendorId: vendor?._id || item.vendorId,
                         vendorName: vendor?.name || item.vendorName,
                         vendorShopName: vendor?.shopName || item.vendorShopName,
-                        quantity: item.quantity + (quantity || 1)
+                        quantity: newQty
+                        }
                     }
 
+                    return item
+                    })
+                    .filter(Boolean)
+            }
+            return [
+
+                ...prevCart,
+
+                {
+                    productId: product._id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+
+                    vendorId: vendor?._id || null,
+                    vendorName: vendor?.name || null,
+                    vendorShopName: vendor?.shopName || null,
+
+                    quantity,
+                    unit: "kg"
                 }
 
-                return item
+            ]
 
-            })
+        })
 
         }
-
-        return [
-
-            ...prevCart,
-
-            {
-                productId: product._id,
-                name: product.name,
-                price: product.price,
-                image: product.image,
-
-                vendorId: vendor?._id || null,
-                vendorName: vendor?.name || null,
-                vendorShopName: vendor?.shopName || null,
-
-                quantity,
-                unit: "kg"
-            }
-
-        ]
-
-    })
-
-}
 
     const updateVendor = (productId, vendor) =>{
         setCart(prevCart=>

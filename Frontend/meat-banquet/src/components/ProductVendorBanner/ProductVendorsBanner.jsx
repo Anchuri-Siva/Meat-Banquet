@@ -9,20 +9,7 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setH
     const [lowestPrice, setLowestPrice] = useState(0)
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
-        if (activeServingVendors.length > 0 && !selectedVendorId) {
-            const lowestVendor = activeServingVendors.reduce((min, curr) =>
-            curr.price < min.price ? curr : min
-            )
 
-            onVendorSelect({
-            _id: lowestVendor.vendorId._id,
-            shopName: lowestVendor.vendorId.shopName,
-            price: lowestVendor.price
-            })
-        }
-        }, [activeServingVendors])
-    
 
     useEffect( ()=>{
         const fetchVendors = async () =>{
@@ -77,7 +64,7 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setH
    
         <main className=" container mt-4 body">
             { 
-                (loading)?(<h2>Loading...</h2>):
+                (loading)?(<h2 className="text-center">Loading vendors ...</h2>):
                 <>
                     <h2 className="mb-4 text-center text">Active Vendors that are serving this product at this moment.</h2>
                     <div className="row g-3">
@@ -100,7 +87,16 @@ function ProductVendorsBanner({productId, onVendorSelect, selectedVendorId, setH
                                                 ₹{vendor.price}
 
                                         {vendor.price === lowestPrice && (
-                                            <span style={{color:'green'}}> Best</span>
+                                            <span style={{
+                                                color: 'white',
+                                                background: 'green',
+                                                padding: '2px 6px',
+                                                borderRadius: '6px',
+                                                fontSize: '12px',
+                                                marginLeft: '6px'
+                                                }}>
+                                                BEST
+                                            </span>
                                         )}
 
                                         {vendor.price > lowestPrice && (

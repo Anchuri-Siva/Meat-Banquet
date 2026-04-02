@@ -1,0 +1,446 @@
+/* ============================================================
+   AboutPage — Meat Banquet
+   Same design language as CheckOut + DedicatedPage
+   Mobile-first · Nunito · Red + warm palette
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --red:       #E23744;
+  --red-light: #fef0f1;
+  --red-dark:  #c02535;
+  --green:     #1BA672;
+  --text:      #1C1C1C;
+  --sub:       #686B78;
+  --border:    #EBEBEB;
+  --bg:        #F4F4F5;
+  --card:      #FFFFFF;
+  --font:      'Nunito', sans-serif;
+}
+
+/* ── PAGE ── */
+.ab-page {
+  font-family: var(--font);
+  background: var(--bg);
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* ── HERO ── */
+.ab-hero {
+  background: var(--red);
+  /* subtle diagonal texture */
+  background-image:
+    linear-gradient(135deg, #c02535 0%, #E23744 50%, #f04455 100%);
+  padding: 48px 20px 52px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* decorative circles */
+.ab-hero::before,
+.ab-hero::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  pointer-events: none;
+}
+.ab-hero::before {
+  width: 280px; height: 280px;
+  top: -80px; right: -60px;
+}
+.ab-hero::after {
+  width: 180px; height: 180px;
+  bottom: -60px; left: -40px;
+}
+
+.ab-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.ab-logo {
+  width: 72px;
+  height: auto;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+
+.ab-title {
+  font-size: clamp(26px, 7vw, 38px);
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+
+.ab-tagline {
+  font-size: clamp(13px, 3.5vw, 16px);
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  line-height: 1.6;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.ab-br { display: none; }
+
+/* ── CONTENT WRAPPER ── */
+.ab-content {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 14px 48px;
+}
+
+/* ── SECTION ── */
+.ab-section {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 20px 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05), 0 4px 14px rgba(0,0,0,0.04);
+}
+
+.ab-section-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 6px;
+}
+
+.ab-section-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.ab-section-body {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.7;
+  font-weight: 500;
+}
+
+/* ── STEPS ── */
+.ab-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ab-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.ab-step:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.ab-step:first-child {
+  padding-top: 4px;
+}
+
+.ab-step-num {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  background: var(--red-light);
+  color: var(--red);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.3px;
+}
+
+.ab-step-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.ab-step-body {
+  font-size: 13px;
+  color: var(--sub);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* ── FEATURES ── */
+.ab-features {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ab-feature {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ab-feature-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.ab-feature-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ab-feature-body {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* ── FOOTER NOTE ── */
+.ab-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #fff8f0;
+  border: 1px solid #fde4cc;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 4px;
+}
+
+.ab-note-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ab-note p {
+  font-size: 13px;
+  color: #a0673a;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* ── TABLET 600px+ ── */
+@media (min-width: 600px) {
+  .ab-hero {
+    padding: 56px 24px 60px;
+  }
+
+  .ab-logo {
+    width: 84px;
+  }
+
+  .ab-br { display: inline; }
+
+  .ab-content {
+    padding: 28px 24px 56px;
+  }
+
+  .ab-section {
+    padding: 24px 22px;
+    border-radius: 16px;
+  }
+
+  .ab-section-title {
+    font-size: 18px;
+  }
+
+  .ab-features {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ab-feature {
+    padding: 18px 14px;
+  }
+}
+
+/* ── DESKTOP 900px+ ── */
+@media (min-width: 900px) {
+  .ab-hero {
+    padding: 64px 32px 72px;
+  }
+
+  .ab-logo {
+    width: 90px;
+    border-radius: 20px;
+  }
+
+  .ab-content {
+    padding: 32px 0 64px;
+  }
+
+  .ab-section {
+    padding: 28px 28px;
+    margin-bottom: 16px;
+  }
+
+  /* Steps go horizontal on desktop */
+  .ab-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .ab-step {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0 16px 0 0;
+    border-bottom: none;
+    border-right: 1px solid #f2f2f2;
+  }
+
+  .ab-step:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  .ab-step:first-child {
+    padding-top: 0;
+  }
+
+  .ab-step-num {
+    margin-bottom: 10px;
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .ab-step-title {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .ab-step-body {
+    font-size: 13px;
+  }
+
+  .ab-section-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .ab-feature {
+    padding: 20px 16px;
+  }
+
+  .ab-feature-title {
+    font-size: 14px;
+  }
+
+  .ab-feature-body {
+    font-size: 13px;
+  }
+}
+
+/* ── SMALL MOBILE 320px ── */
+@media (max-width: 360px) {
+  .ab-hero {
+    padding: 36px 14px 40px;
+  }
+
+  .ab-logo {
+    width: 60px;
+    border-radius: 12px;
+  }
+
+  .ab-title {
+    font-size: 24px;
+  }
+
+  .ab-tagline {
+    font-size: 13px;
+  }
+
+  .ab-content {
+    padding: 16px 10px 40px;
+  }
+
+  .ab-section {
+    padding: 16px 14px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+
+  .ab-section-title {
+    font-size: 15px;
+  }
+
+  .ab-section-body {
+    font-size: 13px;
+  }
+
+  .ab-step {
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .ab-step-num {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .ab-step-title {
+    font-size: 13px;
+  }
+
+  .ab-step-body {
+    font-size: 12px;
+  }
+
+  /* features stay 2-col but tighter */
+  .ab-features {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ab-feature {
+    padding: 12px 10px;
+  }
+
+  .ab-feature-icon {
+    font-size: 20px;
+  }
+
+  .ab-feature-title {
+    font-size: 12px;
+  }
+
+  .ab-feature-body {
+    font-size: 11px;
+  }
+
+  .ab-note {
+    padding: 13px 12px;
+    gap: 8px;
+  }
+
+  .ab-note p {
+    font-size: 12px;
+  }
+}

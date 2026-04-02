@@ -83,7 +83,7 @@ function Signup() {
             onChange={(e)=>{setIsChecked(e.target.checked)}}
           />
           <label className="form-check-label" htmlFor="exampleCheck1">
-            I agree to Meat Banquet Terms of service, Privacy Policy and Content Policies
+            I agree to Meat Banquet <Link to="/terms/user">Terms of service</Link>, <Link to="/terms/user">Privacy Policy</Link> and <Link to="/terms/user">Content Policies</Link>
           </label>
         </div>
         <button 

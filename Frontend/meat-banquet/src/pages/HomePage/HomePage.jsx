@@ -4,6 +4,7 @@ import VendorsBanner from "../../components/VendorsBanner/VendorsBanner"
 import Axios from 'axios'
 import { Link } from "react-router-dom"
 import './HomePage.css'
+import Footer from "../Footer/Footer"
 
 function HomePage(){
 
@@ -82,6 +83,7 @@ function HomePage(){
         <div className="active-serving-vendors">
             <VendorsBanner/>
         </div>
+        <Footer/>
         </>
 
 

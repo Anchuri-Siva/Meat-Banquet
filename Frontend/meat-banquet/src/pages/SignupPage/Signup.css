@@ -25,4 +25,32 @@ h1{
     padding: 10px;
     margin-top: 10px;
 }
+.sign-form .form-check-label {
+  color: #111;              /* strong visible text */
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.sign-form .form-check-label a {
+  color: #007bff;           /* highlight links */
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sign-form .form-check-label a:hover {
+  text-decoration: underline;
+}
+
+/* Fix checkbox alignment */
+.sign-form .form-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Make checkbox visible */
+.sign-form .form-check-input {
+  cursor: pointer;
+  transform: scale(1.1);
+}
 

@@ -72,11 +72,21 @@
 
 /* PASSWORD CHECKBOX */
 
-.form-check-label{
-  font-size:14px;
-  color:#555;
+.vendor-form .form-check-label {
+  font-size: 14px;
+  color: #111;   /* strong visible */
+  font-weight: 500;
 }
 
+.vendor-form .form-check-label a {
+  color: #D28A3C;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vendor-form .form-check-label a:hover {
+  text-decoration: underline;
+}
 
 /* TERMS CHECKBOX */
 

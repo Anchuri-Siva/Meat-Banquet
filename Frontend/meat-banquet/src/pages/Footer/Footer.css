@@ -1,0 +1,209 @@
+/* ============================================================
+   Footer — Meat Banquet
+   Matches project palette: Nunito · Red #E23744 · warm dark bg
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+/* ── FOOTER SHELL ── */
+.ft-footer {
+  font-family: 'Nunito', sans-serif;
+  background: #1C1C1C;
+  width: 100%;
+  overflow-x: hidden;
+  /* breathing room so page content above never collides */
+  margin-top: 48px;
+}
+
+/* ── INNER GRID ── */
+.ft-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── BRAND BLOCK ── */
+.ft-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ── LOGO ── */
+.ft-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 4px;
+  /* subtle glow so it pops on the dark bg */
+  box-shadow: 0 4px 16px rgba(226, 55, 68, 0.25);
+}
+
+.ft-brand-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -0.2px;
+}
+
+.ft-brand-tagline {
+  font-size: 13px;
+  color: #888;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* ── COLUMNS ── */
+.ft-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ft-col-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #E23744;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 2px;
+}
+
+.ft-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #aaa;
+  text-decoration: none;
+  transition: color 0.15s;
+  width: fit-content;
+}
+
+.ft-link:hover {
+  color: #fff;
+}
+
+/* ── BOTTOM BAR ── */
+.ft-bottom {
+  border-top: 1px solid #2a2a2a;
+  text-align: center;
+  padding: 14px 16px;
+}
+
+.ft-bottom p {
+  font-size: 12px;
+  color: #555;
+  font-weight: 500;
+}
+
+/* ── TABLET 480px+ ── */
+@media (min-width: 480px) {
+  .ft-inner {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 28px 32px;
+    padding: 36px 24px 28px;
+  }
+
+  .ft-brand {
+    flex: 1 1 100%;
+  }
+
+  .ft-col {
+    flex: 1 1 120px;
+  }
+}
+
+/* ── DESKTOP 768px+ ── */
+@media (min-width: 768px) {
+  .ft-footer {
+    margin-top: 64px;
+  }
+
+  .ft-inner {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: 40px 0 32px;
+    gap: 0;
+  }
+
+  .ft-brand {
+    flex: 1.4;
+    padding-right: 40px;
+  }
+
+  .ft-col {
+    flex: 1;
+  }
+
+  .ft-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+
+  .ft-brand-name {
+    font-size: 20px;
+  }
+
+  .ft-brand-tagline {
+    font-size: 14px;
+    max-width: 220px;
+  }
+
+  .ft-link {
+    font-size: 14px;
+  }
+
+  .ft-bottom {
+    padding: 16px 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+}
+
+/* ── SMALL MOBILE 360px & below ── */
+@media (max-width: 360px) {
+  .ft-footer {
+    margin-top: 36px;
+  }
+
+  .ft-inner {
+    padding: 24px 12px 18px;
+    gap: 20px;
+  }
+
+  .ft-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .ft-brand-name {
+    font-size: 16px;
+  }
+
+  .ft-brand-tagline {
+    font-size: 12px;
+  }
+
+  .ft-col-title {
+    font-size: 10px;
+  }
+
+  .ft-link {
+    font-size: 12px;
+  }
+
+  .ft-bottom {
+    padding: 12px 12px;
+  }
+
+  .ft-bottom p {
+    font-size: 11px;
+  }
+}

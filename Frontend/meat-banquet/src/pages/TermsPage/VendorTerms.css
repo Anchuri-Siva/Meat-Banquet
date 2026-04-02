@@ -1,0 +1,104 @@
+/* PAGE */
+.vterms-container {
+  min-height: 100vh;
+  background: #f7f7f7;
+  padding: 20px 12px;
+  display: flex;
+  justify-content: center;
+}
+
+/* CARD */
+.vterms-card {
+  background: #ffffff;
+  max-width: 900px;
+  width: 100%;
+  padding: 24px 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+/* TITLE */
+.vterms-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.vterms-updated {
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 16px;
+}
+
+.vterms-card section {
+  margin-bottom: 18px;
+}
+
+.vterms-card h2 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.vterms-card p {
+  font-size: 13px;
+  color: #333;
+  line-height: 1.6;
+}
+
+.vterms-card ul {
+  padding-left: 18px;
+}
+
+.vterms-card ul li {
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+/* HR */
+hr {
+  border: none;
+  border-top: 1px solid #eee;
+  margin: 12px 0 18px;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .vterms-card {
+    padding: 18px 14px;
+  }
+
+  .vterms-title {
+    font-size: 17px;
+  }
+
+  .vterms-card section h2 {
+    font-size: 14px;
+  }
+
+  .vterms-card section p,
+  .vterms-card ul li {
+    font-size: 12px;
+  }
+}
+
+/* DESKTOP */
+@media (min-width: 1024px) {
+  .vterms-card {
+    padding: 30px 28px;
+  }
+
+  .vterms-title {
+    font-size: 22px;
+  }
+
+  .vterms-card section h2 {
+    font-size: 16px;
+  }
+
+  .vterms-card section p,
+  .vterms-card ul li {
+    font-size: 14px;
+  }
+}

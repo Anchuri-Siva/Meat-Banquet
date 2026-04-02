@@ -17,6 +17,10 @@ import AdminProtectedRoute from './components/AdminProtectedRoute/AdminProtected
 import AdminDashboard from './pages/AdminDashborad/AdminDashboard'
 import AdminLoginPage from './pages/AdminLogin/AdminLoginPage'
 import SearchResults from './components/NavBar/Searchbar'
+import UserTerms from './pages/TermsPage/UserTerms'
+import VendorTerms from './pages/TermsPage/VendorTerms'
+import AllVendors from './pages/Footer/AllVendors'
+import AboutPage from './pages/Footer/AboutPage'
 function App() {
 
   return (
@@ -45,6 +49,10 @@ function App() {
                                         </AdminProtectedRoute>
                                       }/>
           <Route path="/search" element={<SearchResults />} />
+          <Route path="/terms/user" element={<UserTerms />} />
+          <Route path="/terms/vendor" element={<VendorTerms />} />
+          <Route path="/allvendors" element={<AllVendors />} />
+          <Route path="/aboutus" element={<AboutPage />} /> 
         </Routes>
         
     </>

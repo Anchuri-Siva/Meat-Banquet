@@ -17,6 +17,7 @@ function Cart() {
   const multipleVendorsSelected = uniqueVendorIds.length > 1
 
   const increaseQty = (item) => {
+     if (item.quantity + 0.5 > 4) return
     addToCart(
       { _id: item.productId, name: item.name, price: item.price, image: item.image },
       {
@@ -92,7 +93,7 @@ function Cart() {
                   <div className="qty-controls">
                     <button onClick={() => decreaseQty(item)} disabled={item.quantity <= 0.5}>-</button>
                     <span>{item.quantity} kg</span>
-                    <button onClick={() => increaseQty(item)} disabled={item.quantity >= 4}>+</button>
+                    <button onClick={() => increaseQty(item)} disabled={item.quantity + 0.5 > 4}>+</button>
                   </div>
 
                   <p className="price">

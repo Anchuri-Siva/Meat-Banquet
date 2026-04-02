@@ -26,6 +26,13 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
     }
 
     const deliveryCharges = 30;
+    for (const item of items) {
+      if (item.quantity > 4) {
+        return res.status(400).json({
+          message: `Max 4kg allowed per product (${item.name || item.productId})`
+        })
+      }
+    }
 
     const itemsTotal = items.reduce(
       (total, item) => total + item.price * item.quantity,
