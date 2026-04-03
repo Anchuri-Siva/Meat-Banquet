@@ -7,6 +7,9 @@ const Vendor = require('../models/Vendor')
 const Product = require('../models/Product')
 const { authenticateVendor } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
+const sendEmail = require("../utils/sendEmail")
+const crypto = require("crypto")
+const generateOTP = require("../utils/generateOtp")
 
 vendorRouter.post( "/register",upload.single("shopImage"),async (req, res) => {
     try {
@@ -111,6 +114,82 @@ vendorRouter.post('/login',async (req,res)=>{
         })
     } catch (err) {
         res.status(500).json({error:err.message})
+    }
+})
+
+vendorRouter.post("/forgot-password", async (req, res) => {
+    try {
+        const { email } = req.body
+
+        const vendor = await Vendor.findOne({ email })
+        if (!vendor) {
+            return res.status(404).json({ message: "Vendor not found" })
+        }
+
+        const otp = generateOTP()
+
+        vendor.otp = otp
+        vendor.otpExpire = Date.now() + 5 * 60 * 1000
+
+        await vendor.save()
+
+        const message = `
+            <div style="font-family: Arial; text-align:center;">
+                <h2>Password Reset</h2>
+                <p>Your OTP is:</p>
+                <h1 style="color:blue;">${otp}</h1>
+                <p>This OTP is valid for 5 minutes</p>
+            </div>
+        `
+
+        await sendEmail(vendor.email, "Vendor Password Reset OTP", message)
+
+        res.status(200).json({ message: "OTP sent to email" })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+vendorRouter.post("/verify-otp", async (req, res) => {
+    try {
+        const { email, otp } = req.body
+
+        const vendor = await Vendor.findOne({ email })
+
+        if (!vendor || vendor.otp !== otp || vendor.otpExpire < Date.now()) {
+            return res.status(400).json({ message: "Invalid or expired OTP" })
+        }
+
+        res.status(200).json({ message: "OTP verified" })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+vendorRouter.post("/reset-password", async (req, res) => {
+    try {
+        const { email, otp, password } = req.body
+
+        const vendor = await Vendor.findOne({ email })
+
+        if (!vendor || vendor.otp !== otp || vendor.otpExpire < Date.now()) {
+            return res.status(400).json({ message: "Invalid or expired OTP" })
+        }
+
+        const hash = await bcrypt.hash(password, 13)
+
+        vendor.password = hash
+        vendor.otp = undefined
+        vendor.otpExpire = undefined
+
+        await vendor.save()
+
+        res.status(200).json({ message: "Password reset successful" })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
     }
 })
 

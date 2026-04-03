@@ -21,6 +21,12 @@ import UserTerms from './pages/TermsPage/UserTerms'
 import VendorTerms from './pages/TermsPage/VendorTerms'
 import AllVendors from './pages/Footer/AllVendors'
 import AboutPage from './pages/Footer/AboutPage'
+import ForgotPassword from './pages/ForgotPassword/ForgotPassword'
+import ResetPassword from './pages/ForgotPassword/ResetPassword'
+import VerifyOtp from './pages/ForgotPassword/VerifyOtp'
+import VerifyOtpVendor from './pages/ForgotPasswordVendors/VerifyOtpVendor'
+import ResetPasswordVendor from './pages/ForgotPasswordVendors/ResetPasswordVendor' 
+import ForgotPasswordVendor from './pages/ForgotPasswordVendors/ForgotPasswordVendor'
 function App() {
 
   return (
@@ -53,6 +59,12 @@ function App() {
           <Route path="/terms/vendor" element={<VendorTerms />} />
           <Route path="/allvendors" element={<AllVendors />} />
           <Route path="/aboutus" element={<AboutPage />} /> 
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/verify-otp" element={<VerifyOtp />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/vendor/forgot-password" element={<ForgotPasswordVendor />} />
+          <Route path="/vendor/verify-otp" element={<VerifyOtpVendor />} />
+          <Route path="/vendor/reset-password" element={<ResetPasswordVendor />} />
         </Routes>
         
     </>

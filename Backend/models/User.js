@@ -35,7 +35,15 @@ const schema = mongoose.Schema({
     favorite:{
         stores: [],
         items: []
-    }
+    },
+    resetPasswordToken: {
+        type: String
+    },
+    resetPasswordExpire: {
+        type: Date
+    },
+    otp: String,
+    otpExpire: Date
 
 },{timestamps:true})
 

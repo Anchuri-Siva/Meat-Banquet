@@ -86,7 +86,15 @@ const schema = mongoose.Schema({
             }
 
         }
-            ]
+            ],
+    resetPasswordToken: {
+        type: String
+    },
+    resetPasswordExpire: {
+        type: Date
+    },
+    otp: String,
+    otpExpire: Date
 },{timestamps:true})
 
 

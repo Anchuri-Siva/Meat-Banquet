@@ -536,27 +536,82 @@ adminRouter.get("/user/:id/orders", verifyAdmin, async (req, res) => {
   }
 })
 
+// ✅ UPDATE VENDOR — handles FormData with nested JSON + boolean strings
 adminRouter.put("/vendor/:id", verifyAdmin, upload.single("shopImage"), async (req, res) => {
   try {
     const vendorId = req.params.id;
 
-    const updateData = { ...req.body, approvedBy: req.admin._id };
+    // Pull existing vendor so we can merge safely
+    const existing = await Vendor.findById(vendorId);
+    if (!existing) {
+      return res.status(404).json({ message: "Vendor not found" });
+    }
 
-    // IF NEW IMAGE UPLOADED — cloudinary gives the path
+    const body = req.body;
+
+    // ── FLAT STRING → BOOLEAN helper ─────────────────────────
+    const toBool = (val, fallback) => {
+      if (val === undefined || val === null || val === "") return fallback;
+      if (typeof val === "boolean") return val;
+      return val === "true" || val === "1" || val === true;
+    };
+
+    // ── PARSE NESTED JSON STRINGS ─────────────────────────────
+    let shopAddress  = existing.shopAddress?.toObject?.() ?? existing.shopAddress  ?? {};
+    let homeAddress  = existing.homeAddress?.toObject?.() ?? existing.homeAddress  ?? {};
+    let timings      = existing.timings?.toObject?.()     ?? existing.timings      ?? {};
+
+    if (body.shopAddress) {
+      try { shopAddress = { ...shopAddress, ...JSON.parse(body.shopAddress) }; }
+      catch { /* malformed JSON — keep existing */ }
+    }
+    if (body.homeAddress) {
+      try { homeAddress = { ...homeAddress, ...JSON.parse(body.homeAddress) }; }
+      catch { /* malformed JSON — keep existing */ }
+    }
+    if (body.timings) {
+      try { timings = { ...timings, ...JSON.parse(body.timings) }; }
+      catch { /* malformed JSON — keep existing */ }
+    }
+
+    // ── BUILD UPDATE OBJECT (only touch fields that were sent) ─
+    const updateData = {};
+
+    const flatStringFields = ["name", "shopName", "email", "phoneNumber", "description", "gstin", "fssai", "status", "returnPolicy"];
+    flatStringFields.forEach(key => {
+      if (body[key] !== undefined && body[key] !== null) {
+        updateData[key] = body[key];
+      }
+    });
+
+    // Booleans — FormData sends them as "true"/"false" strings
+    if (body.isActive    !== undefined) updateData.isActive    = toBool(body.isActive,    existing.isActive);
+    if (body.isVerified  !== undefined) updateData.isVerified  = toBool(body.isVerified,  existing.isVerified);
+    if (body.returnPolicy !== undefined) updateData.returnPolicy = toBool(body.returnPolicy, existing.returnPolicy);
+
+    // Nested objects
+    updateData.shopAddress = shopAddress;
+    updateData.homeAddress = homeAddress;
+    updateData.timings     = timings;
+
+    // Admin reference
+    updateData.approvedBy = req.admin._id;
+
+    // New shop image if uploaded
     if (req.file?.path) {
       updateData.shopImage = req.file.path;
     }
 
     const updated = await Vendor.findByIdAndUpdate(
       vendorId,
-      updateData,
+      { $set: updateData },   // $set ensures untouched fields are NOT wiped
       { new: true }
     );
 
     res.json({ success: true, data: updated });
 
   } catch (err) {
-    console.log(err.message);
+    console.log("Vendor update error:", err.message);
     res.status(500).json({ message: "Update failed" });
   }
 });

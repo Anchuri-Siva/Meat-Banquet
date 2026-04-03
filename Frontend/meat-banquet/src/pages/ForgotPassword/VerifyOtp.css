@@ -1,0 +1,149 @@
+/* 🌌 Page Wrapper */
+.otp-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #ff4d4d, #1a1a1a);
+  padding: 20px;
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* 📦 Card */
+.otp-container .otp-card {
+  background: #fff;
+  padding: 40px 30px;
+  border-radius: 16px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+  animation: otpFade 0.4s ease;
+}
+
+/* 🔥 Brand */
+.otp-container .otp-brand {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff4d4d;
+  margin-bottom: 6px;
+}
+
+/* 📝 Title */
+.otp-container h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+  color: #222;
+}
+
+/* ℹ️ Subtitle */
+.otp-container p {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+/* 🔢 OTP Inputs */
+.otp-container .otp-inputs {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.otp-container .otp-inputs input {
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+/* ✨ Focus */
+.otp-container .otp-inputs input:focus {
+  border-color: #ff4d4d;
+  box-shadow: 0 0 8px rgba(255,77,77,0.4);
+  transform: scale(1.05);
+}
+
+/* ⏱ Timer */
+.otp-container span {
+  color: #ff4d4d;
+  font-weight: bold;
+}
+
+/* 🔁 Resend Button */
+.otp-container button[type="button"] {
+  background: none;
+  border: none;
+  color: #ff4d4d;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: 5px;
+  transition: 0.2s;
+}
+
+.otp-container button[type="button"]:hover {
+  text-decoration: underline;
+}
+
+/* 🔘 Submit Button */
+.otp-container button[type="submit"] {
+  width: 100%;
+  padding: 12px;
+  background: #ff4d4d;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.otp-container button[type="submit"]:hover {
+  background: #e60000;
+}
+
+/* ✨ Animation */
+@keyframes otpFade {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 📱 Mobile */
+@media (max-width: 480px) {
+
+  .otp-container .otp-card {
+    padding: 30px 20px;
+  }
+
+  .otp-container .otp-brand {
+    font-size: 20px;
+  }
+
+  .otp-container h2 {
+    font-size: 20px;
+  }
+
+  .otp-container .otp-inputs input {
+    width: 45px;
+    height: 45px;
+    font-size: 18px;
+  }
+
+  .otp-container button[type="submit"] {
+    padding: 10px;
+    font-size: 14px;
+  }
+}
