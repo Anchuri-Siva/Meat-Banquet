@@ -1,54 +1,72 @@
 const mongoose = require('mongoose')
 
 const schema = mongoose.Schema({
-    userId:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:'Users-Data'
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Users-Data'
     },
-    vendorId:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:'Vendor'
+    vendorId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Vendor'
     },
 
-    items:[{
-        productId:{
-            type:mongoose.Schema.Types.ObjectId,
-            ref:'Product'
+    items: [{
+        productId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Product'
         },
-        quantity:Number,
-        price:Number
+        // For variable products: quantity in kg (e.g. 1, 1.5, 2)
+        // For fixed products:    quantity is always 1 (one pack/unit)
+        quantity: Number,
+
+        price: Number,
+
+        // Snapshot of weightType at time of order so history stays accurate
+        // even if vendor later changes the product type
+        weightType: {
+            type: String,
+            enum: ['variable', 'fixed'],
+            default: 'variable'
+        },
+
+        // For fixed products — snapshot of fixedWeight at time of order
+        // so order receipts always show the correct weight/piece info
+        fixedWeight: {
+            minWeight: Number,
+            maxWeight: Number,
+            pieces:    Number
+        }
     }],
 
-    // 🔥 NEW
-    itemsTotal:{
-        type:Number,
-        default:0
+    itemsTotal: {
+        type: Number,
+        default: 0
     },
 
-    packagingCharge:{
-        type:Number,
-        default:0
+    packagingCharge: {
+        type: Number,
+        default: 0
     },
 
-    deliveryCharges:{
-        type:Number,
-        default:30
+    deliveryCharges: {
+        type: Number,
+        default: 30
     },
 
-    totalAmount:Number,
+    totalAmount: Number,
 
-    deliveryAddress:{
-        phoneNumber:{type:String, trim:true},
-        street:{type:String, trim:true},
-        area:{type:String, trim:true, required:true},
-        city:{type:String, trim:true},
-        pincode:{type:String, trim:true}
+    deliveryAddress: {
+        phoneNumber: { type: String, trim: true },
+        street:      { type: String, trim: true },
+        area:        { type: String, trim: true, required: true },
+        city:        { type: String, trim: true },
+        pincode:     { type: String, trim: true }
     },
 
-    status:{
-        type:String,
-        enum:['placed', 'preparing', 'out for delivery', 'delivered', 'cancelled'],
-        default:'placed'
+    status: {
+        type: String,
+        enum: ['placed', 'preparing', 'out for delivery', 'delivered', 'cancelled'],
+        default: 'placed'
     },
 
     settlementStatus: {
@@ -57,12 +75,9 @@ const schema = mongoose.Schema({
         default: "pending"
     },
 
-    estimatedDeliveryTime:Number
+    estimatedDeliveryTime: Number
 
-},{timestamps:true})
+}, { timestamps: true })
 
-const Order = mongoose.model("Order",schema)
+const Order = mongoose.model("Order", schema)
 module.exports = Order
-
-
-

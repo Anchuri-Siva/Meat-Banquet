@@ -5,6 +5,16 @@ import './CheckOut.css'
 import { useNavigate } from 'react-router-dom'
 import Axios from 'axios'
 
+function fixedWeightLabel(fw) {
+  if (!fw) return ""
+  const parts = []
+  if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`)
+  else if (fw.minWeight) parts.push(`${fw.minWeight}g`)
+  else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`)
+  if (fw.pieces) parts.push(`${fw.pieces} pcs`)
+  return parts.join(" · ")
+}
+
 function CheckOut() {
   const navigate = useNavigate()
   const { cart, totalAmount, clearCart } = useCart()
@@ -46,7 +56,12 @@ function CheckOut() {
 
   const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value })
 
-  const packagingCharge = cart.reduce((total, item) => total + 10 + (item.quantity - 1) * 5, 0)
+  // Packaging: fixed products are already packed — charge flat ₹10 for them
+  const packagingCharge = cart.reduce((total, item) => {
+    if (item.weightType === 'fixed') return total + 10
+    return total + 10 + (item.quantity - 1) * 5
+  }, 0)
+
   const deliveryCharge = 30
   const finalAmount = totalAmount + packagingCharge + deliveryCharge
 
@@ -75,8 +90,9 @@ function CheckOut() {
         packagingCharge,
         items: cart.map(item => ({
           productId: item.productId,
-          quantity: item.quantity,
-          price: item.price
+          quantity:  item.quantity,   // always 1 for fixed (set in CartContext)
+          price:     item.price,
+          weightType: item.weightType || 'variable'
         }))
       }
       const response = await Axios.post(import.meta.env.VITE_Place_Order_Url, orderData, {
@@ -104,31 +120,64 @@ function CheckOut() {
             <h2>Order Summary</h2>
           </div>
 
-          {cart.map((item, idx) => (
-            <div key={item.productId} className="co-item-block">
-              {idx > 0 && <div className="co-item-divider" />}
-              <div className="co-row">
-                <span className="co-row-label">Product</span>
-                <span className="co-row-value co-row-value--bold">{item.name}</span>
+          {cart.map((item, idx) => {
+            const isFixed = item.weightType === 'fixed'
+            const weightInfo = isFixed ? fixedWeightLabel(item.fixedWeight) : null
+
+            return (
+              <div key={item.productId} className="co-item-block">
+                {idx > 0 && <div className="co-item-divider" />}
+
+                <div className="co-row">
+                  <span className="co-row-label">Product</span>
+                  <span className="co-row-value co-row-value--bold">{item.name}</span>
+                </div>
+
+                <div className="co-row">
+                  <span className="co-row-label">Vendor</span>
+                  <span className="co-row-value">
+                    {item.vendorShopName || <span className="co-warn">No vendor selected</span>}
+                  </span>
+                </div>
+
+                {/* Fixed product — show weight/piece info */}
+                {isFixed ? (
+                  <>
+                    {weightInfo && (
+                      <div className="co-row">
+                        <span className="co-row-label">Pack Info</span>
+                        <span className="co-row-value">{weightInfo}</span>
+                      </div>
+                    )}
+                    <div className="co-row">
+                      <span className="co-row-label">Type</span>
+                      <span className="co-row-value">Fixed Pack (Qty: 1)</span>
+                    </div>
+                    <div className="co-row">
+                      <span className="co-row-label">Price</span>
+                      <span className="co-row-value">₹{item.price}</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="co-row">
+                      <span className="co-row-label">Quantity</span>
+                      <span className="co-row-value">{item.quantity} kg</span>
+                    </div>
+                    <div className="co-row">
+                      <span className="co-row-label">Rate</span>
+                      <span className="co-row-value">₹{item.price}/kg</span>
+                    </div>
+                  </>
+                )}
+
+                <div className="co-row co-row--subtotal">
+                  <span className="co-row-label">Subtotal</span>
+                  <span className="co-row-value co-row-value--accent">₹{item.price * item.quantity}</span>
+                </div>
               </div>
-              <div className="co-row">
-                <span className="co-row-label">Vendor</span>
-                <span className="co-row-value">{item.vendorShopName || <span className="co-warn">No vendor selected</span>}</span>
-              </div>
-              <div className="co-row">
-                <span className="co-row-label">Quantity</span>
-                <span className="co-row-value">{item.quantity} kg</span>
-              </div>
-              <div className="co-row">
-                <span className="co-row-label">Rate</span>
-                <span className="co-row-value">₹{item.price}/kg</span>
-              </div>
-              <div className="co-row co-row--subtotal">
-                <span className="co-row-label">Subtotal</span>
-                <span className="co-row-value co-row-value--accent">₹{item.price * item.quantity}</span>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </section>
 
         {/* ── ADDRESS OPTIONS ── */}
@@ -241,11 +290,7 @@ function CheckOut() {
             <span className="co-footer-label">Total</span>
             <span className="co-footer-amount">₹{finalAmount}</span>
           </div>
-          <button
-            className="co-place-btn"
-            disabled={!canPlaceOrder}
-            onClick={handlePlaceOrder}
-          >
+          <button className="co-place-btn" disabled={!canPlaceOrder} onClick={handlePlaceOrder}>
             {!canPlaceOrder ? 'Fill required fields' : 'Place Order →'}
           </button>
         </div>

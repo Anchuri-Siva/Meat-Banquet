@@ -6,94 +6,108 @@ import { Link } from "react-router-dom"
 import './HomePage.css'
 import Footer from "../Footer/Footer"
 
-function HomePage(){
+function fixedWeightLabel(fw) {
+  if (!fw) return ""
+  const parts = []
+  if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`)
+  else if (fw.minWeight) parts.push(`${fw.minWeight}g`)
+  else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`)
+  if (fw.pieces) parts.push(`${fw.pieces} pcs`)
+  return parts.join(" · ")
+}
 
-    const [products, setProducts] = useState([])
-    const [loading, setLoading] = useState(true)
+function HomePage() {
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
 
-    useEffect(()=>{
-        const fetchProducts = async () => {
-            try {
-                const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
-                setProducts(response.data.products)
-                
-            } catch (error) {
-                console.log(error)
-            } finally{
-                setLoading(false)
-            }
-            
-        }
-        fetchProducts()
-    },[])
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
+        setProducts(response.data.products)
+      } catch (error) {
+        console.log(error)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchProducts()
+  }, [])
 
+  return (
+    <>
+      <header>
+        <Navbar />
+      </header>
 
+      <main className="container mt-4 body">
+        {loading ? (
+          <p className="loading-text">Finding fresh meat near you...</p>
+        ) : (
+          <>
+            <div className="hero-text">
+              <h1>Fresh Meat <span>From Trusted Local Vendors</span></h1>
+              <p>Best quality. Market price. Delivered fresh to your doorstep.</p>
+            </div>
 
-    return(
-        <>
-        <header>
-            <Navbar/>
-        </header>
+            <div className="row g-3">
+              {products?.map((product) => {
+                const isFixed = product.weightType === 'fixed'
+                const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
 
-        <main className=" container mt-4 body">
-            { 
-                (loading)?( <p className="loading-text">Finding fresh meat near you...</p>):
-                <>
-                    <div className="hero-text">
-                        <h1>
-                            Fresh Meat <span>From Trusted Local Vendors</span>
-                        </h1>
-                        <p>Best quality. Market price. Delivered fresh to your doorstep.</p>
-                    </div>
-                    <div className="row g-3">
-                        {products?.map((product) => (
-                            
-                            <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <Link to={`/product/${product.productId}`}>
-                                <div className="card h-100 shadow-sm">
-                                    <img 
-                                        src={product.image} 
-                                        alt={product.name}
-                                        className="card-img-top"
-                                        style={{height: '180px', objectFit: 'cover'}}
-                                    />
-                                    
-                                    <div className="card-body">
-                                        <h5 className="card-title">{product.name}</h5>
-                                        <p className="card-text text-muted">
-                                            Starting from ₹{product.lowestPrice}/{product.unit}
-                                        </p>
-                                        
-                                        <button className="btn btn-sm w-100" 
-                                            style={{background:'#7A1E1E', color:'white'}}>
-                                            View Vendors
-                                        </button>
-                                       
-                                    </div>
-                                </div>
-                                </Link>
-                            </div>
-                        ))}
-                    </div>
+                return (
+                  <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <Link to={`/product/${product.productId}`}>
+                      <div className="card h-100 shadow-sm">
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="card-img-top"
+                          style={{ height: '180px', objectFit: 'cover' }}
+                        />
+                        <div className="card-body">
+                          <h5 className="card-title">{product.name}</h5>
 
-                </>
-                
-            }
-        </main>
-        <div className="active-serving-vendors">
-            <VendorsBanner/>
-        </div>
-        <Footer/>
-        </>
+                          {isFixed ? (
+                            <>
+                              <p className="card-text text-muted">
+                                ₹{product.lowestPrice} / pack
+                              </p>
+                              {weightInfo && (
+                                <p className="card-text" style={{ fontSize: '12px', color: '#888' }}>
+                                  📦 {weightInfo}
+                                </p>
+                              )}
+                            </>
+                          ) : (
+                            <p className="card-text text-muted">
+                              Starting from ₹{product.lowestPrice}/{product.unit}
+                            </p>
+                          )}
 
+                          <button
+                            className="btn btn-sm w-100"
+                            style={{ background: '#7A1E1E', color: 'white' }}
+                          >
+                            View Vendors
+                          </button>
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                )
+              })}
+            </div>
+          </>
+        )}
+      </main>
 
-
-    )
+      <div className="active-serving-vendors">
+        <VendorsBanner />
+      </div>
+      <Footer />
+    </>
+  )
 }
 
 export default HomePage
-
-
-
-
-

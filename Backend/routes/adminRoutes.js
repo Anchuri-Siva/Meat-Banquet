@@ -11,6 +11,18 @@ const User = require('../models/User')
 const {verifyAdmin} = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 
+// ── HELPER ────────────────────────────────────────────────────
+const parseFixedWeight = (body) => {
+    const fw = {}
+    if (body.minWeight !== undefined && body.minWeight !== "")
+        fw.minWeight = Number(body.minWeight)
+    if (body.maxWeight !== undefined && body.maxWeight !== "")
+        fw.maxWeight = Number(body.maxWeight)
+    if (body.pieces !== undefined && body.pieces !== "")
+        fw.pieces = Number(body.pieces)
+    return Object.keys(fw).length > 0 ? fw : undefined
+}
+
 // ✅ ADMIN REGISTER (use once manually or restrict later)
 adminRouter.post('/signup', async (req,res)=>{
     try {
@@ -615,63 +627,119 @@ adminRouter.put("/vendor/:id", verifyAdmin, upload.single("shopImage"), async (r
     res.status(500).json({ message: "Update failed" });
   }
 });
-// UPDATE PRODUCT WITH IMAGE
-adminRouter.put("/product/:id", verifyAdmin, upload.single("image"), async (req, res) => {
-  try {
-    const productId = req.params.id
-    const updateData = { ...req.body }
 
-    if (req.file?.path) {
-      updateData.image = req.file.path
-    }
 
-    const updated = await Product.findByIdAndUpdate(
-      productId,
-      updateData,
-      { new: true }
-    )
-
-    res.json({ success: true, data: updated })
-
-  } catch (err) {
-    console.log(err.message)
-    res.status(500).json({ message: "Product update failed" })
-  }
-})
-
-// ADD PRODUCT TO VENDOR
+// ─── ADMIN ADD PRODUCT TO VENDOR ─────────────────────────────
 adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), async (req, res) => {
-  try {
-    const vendorId = req.params.id
-
-    const vendor = await Vendor.findById(vendorId)
-    if (!vendor) return res.status(404).json({ message: "Vendor not found" })
-
-    const { name, price, unit, description, category, preparationTime } = req.body
-
-    const product = new Product({
-      vendorId,
-      name,
-      price: Number(price),
-      unit,
-      description,
-      category: category || "General",
-      preparationTime: Number(preparationTime) || 0,
-      image: req.file?.path || "",
-      isAvailable: true
-    })
-
-    const saved = await product.save()
-
-    vendor.itemMenu.push(saved._id)
-    await vendor.save()
-
-    res.status(201).json({ success: true, data: saved })
-
-  } catch (err) {
-    console.log(err.message)
-    res.status(500).json({ message: "Add product failed" })
-  }
+    try {
+        const vendorId = req.params.id
+ 
+        const vendor = await Vendor.findById(vendorId)
+        if (!vendor) return res.status(404).json({ message: "Vendor not found" })
+ 
+        const {
+            name, price, description, category,
+            preparationTime, weightType, unit
+        } = req.body
+ 
+        const type = weightType === 'fixed' ? 'fixed' : 'variable'
+ 
+        if (type === 'variable' && !unit) {
+            return res.status(400).json({ message: "Unit is required for variable weight products" })
+        }
+ 
+        const productData = {
+            vendorId,
+            name,
+            price: Number(price),
+            description,
+            category: category || "General",
+            preparationTime: Number(preparationTime) || 0,
+            image: req.file?.path || "",
+            isAvailable: true,
+            weightType: type
+        }
+ 
+        if (type === 'variable') {
+            productData.unit = unit
+        } else {
+            const fw = parseFixedWeight(req.body)
+            if (!fw) {
+                return res.status(400).json({
+                    message: "Fixed products need at least one of: minWeight, maxWeight, pieces"
+                })
+            }
+            productData.fixedWeight = fw
+        }
+ 
+        const product = new Product(productData)
+        const saved = await product.save()
+ 
+        vendor.itemMenu.push(saved._id)
+        await vendor.save()
+ 
+        res.status(201).json({ success: true, data: saved })
+ 
+    } catch (err) {
+        console.log(err.message)
+        res.status(500).json({ message: "Add product failed" })
+    }
+})
+ 
+// ─── ADMIN UPDATE PRODUCT ────────────────────────────────────
+adminRouter.put("/product/:id", verifyAdmin, upload.single("image"), async (req, res) => {
+    try {
+        const productId = req.params.id
+ 
+        const product = await Product.findById(productId)
+        if (!product) return res.status(404).json({ message: "Product not found" })
+ 
+        const {
+            name, price, description, category,
+            preparationTime, isAvailable, weightType, unit
+        } = req.body
+ 
+        if (name)             product.name = name
+        if (price)            product.price = Number(price)
+        if (description !== undefined) product.description = description
+        if (category)         product.category = category
+        if (preparationTime)  product.preparationTime = Number(preparationTime)
+        if (isAvailable !== undefined) {
+            // Handle string "true"/"false" from FormData
+            product.isAvailable = isAvailable === true || isAvailable === "true"
+        }
+ 
+        const newType = weightType || product.weightType
+ 
+        if (newType === 'variable') {
+            product.weightType = 'variable'
+            if (unit) product.unit = unit
+            product.fixedWeight = undefined
+        } else if (newType === 'fixed') {
+            product.weightType = 'fixed'
+            product.unit = undefined
+ 
+            const fw = parseFixedWeight(req.body)
+            if (fw) {
+                product.fixedWeight = {
+                    ...product.fixedWeight?.toObject?.() ?? product.fixedWeight ?? {},
+                    ...fw
+                }
+            }
+        }
+ 
+        if (req.file?.path) {
+            product.image = req.file.path
+        }
+ 
+        const updated = await product.save()
+ 
+        res.json({ success: true, data: updated })
+ 
+    } catch (err) {
+        console.log(err.message)
+        res.status(500).json({ message: "Product update failed" })
+    }
 })
 
 // DELETE PRODUCT FROM VENDOR

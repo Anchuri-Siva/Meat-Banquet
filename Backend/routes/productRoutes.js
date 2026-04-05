@@ -2,111 +2,123 @@ const express = require('express')
 const productRoutes = express.Router()
 const Product = require('../models/Product')
 const Vendor = require('../models/Vendor')
-const {authenticateVendor} = require('../middleware/authmiddleware')
-
+const { authenticateVendor } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 
-productRoutes.post("/addproduct",authenticateVendor,upload.single("image"),
-  async (req, res) => {
+// ── HELPER: build fixedWeight object from req.body ────────────
+const parseFixedWeight = (body) => {
+    const fw = {}
+    if (body.minWeight !== undefined && body.minWeight !== "")
+        fw.minWeight = Number(body.minWeight)
+    if (body.maxWeight !== undefined && body.maxWeight !== "")
+        fw.maxWeight = Number(body.maxWeight)
+    if (body.pieces !== undefined && body.pieces !== "")
+        fw.pieces = Number(body.pieces)
+    return Object.keys(fw).length > 0 ? fw : undefined
+}
 
+// ─── ADD PRODUCT ─────────────────────────────────────────────
+productRoutes.post("/addproduct", authenticateVendor, upload.single("image"), async (req, res) => {
     try {
+        const {
+            name,
+            price,
+            preparationTime,
+            description,
+            weightType,  // "variable" | "fixed"
+            unit,        // only for variable
+            category
+        } = req.body
 
-      const {
-        name,
-        price,
-        preparationTime,
-        unit,
-        description
-      } = req.body
+        const vendorId = req.vendor.id
+        const image = req.file?.path
 
-      const vendorId = req.vendor.id
-
-      const image = req.file?.path
-
-      const existingProduct = await Product.findOne({
-        name: { $regex: new RegExp(`^${name}$`, "i") },
-        vendorId
-      })
-
-      if (existingProduct) {
-        return res.status(400).json({
-          message: "Product already exists"
+        // Duplicate check
+        const existingProduct = await Product.findOne({
+            name: { $regex: new RegExp(`^${name}$`, "i") },
+            vendorId
         })
-      }
+        if (existingProduct) {
+            return res.status(400).json({ message: "Product already exists" })
+        }
 
-      const addProduct = new Product({
-        name,
-        image,
-        price,
-        preparationTime,
-        unit,
-        description,
-        vendorId,
-        isAvailable: true
-      })
+        const type = weightType === 'fixed' ? 'fixed' : 'variable'
 
-      const saveProduct = await addProduct.save()
+        // Validate unit for variable products
+        if (type === 'variable' && !unit) {
+            return res.status(400).json({ message: "Unit is required for variable weight products" })
+        }
 
-      await Vendor.findByIdAndUpdate(
-        vendorId,
-        { $push: { itemMenu: saveProduct._id } }
-      )
+        const productData = {
+            name,
+            image,
+            price: Number(price),
+            preparationTime: preparationTime ? Number(preparationTime) : undefined,
+            description,
+            vendorId,
+            isAvailable: true,
+            weightType: type,
+            category: category || 'General'
+        }
 
-      res.status(201).json({
-        message: "Item saved",
-        item: saveProduct
-      })
+        if (type === 'variable') {
+            productData.unit = unit
+        } else {
+            // Parse fixedWeight fields
+            const fw = parseFixedWeight(req.body)
+            if (!fw || Object.keys(fw).length === 0) {
+                return res.status(400).json({
+                    message: "Fixed weight products must have at least one of: minWeight, maxWeight, or pieces"
+                })
+            }
+            productData.fixedWeight = fw
+        }
+
+        const addProduct = new Product(productData)
+        const saveProduct = await addProduct.save()
+
+        await Vendor.findByIdAndUpdate(vendorId, { $push: { itemMenu: saveProduct._id } })
+
+        res.status(201).json({ message: "Item saved", item: saveProduct })
 
     } catch (err) {
-
-      console.log(err)
-
-      res.status(500).json({
-        error: err.message
-      })
-
+        console.log(err)
+        res.status(500).json({ error: err.message })
     }
-
 })
 
-productRoutes.get('/allproducts', async (req,res) =>{
+// ─── GET ALL PRODUCTS ────────────────────────────────────────
+productRoutes.get('/allproducts', async (req, res) => {
     try {
         const products = await Product.find()
         res.status(200).json(products)
-
     } catch (err) {
-        res.status(500).json({error:err.message})
+        res.status(500).json({ error: err.message })
     }
 })
-productRoutes.get('/lowest', async (req,res)=>{
+
+// ─── LOWEST PRICE (for home feed) ───────────────────────────
+productRoutes.get('/lowest', async (req, res) => {
     try {
-
         const products = await Product.aggregate([
-
             {
                 $addFields: {
-                    normalizedName: {
-                        $toLower: { $trim: { input: "$name" } }
-                    }
+                    normalizedName: { $toLower: { $trim: { input: "$name" } } }
                 }
             },
-
-            // ✅ Sort by price ascending FIRST
-            {
-                $sort: { price: 1 }
-            },
-
+            { $sort: { price: 1 } },
             {
                 $group: {
                     _id: "$normalizedName",
-                    productId: { $first: "$_id" },
-                    name: { $first: "$name" },
-                    image: { $first: "$image" }, // now correct image
-                    unit: { $first: "$unit" },
-                    lowestPrice: { $first: "$price" } // no need $min now
+                    productId:   { $first: "$_id" },
+                    name:        { $first: "$name" },
+                    image:       { $first: "$image" },
+                    unit:        { $first: "$unit" },
+                    weightType:  { $first: "$weightType" },
+                    fixedWeight: { $first: "$fixedWeight" },
+                    lowestPrice: { $first: "$price" }
                 }
             },
-
             {
                 $project: {
                     _id: 0,
@@ -114,14 +126,12 @@ productRoutes.get('/lowest', async (req,res)=>{
                     name: 1,
                     image: 1,
                     unit: 1,
+                    weightType: 1,
+                    fixedWeight: 1,
                     lowestPrice: 1
                 }
             },
-
-            {
-                $sort: { name: 1 }
-            }
-
+            { $sort: { name: 1 } }
         ])
 
         res.status(200).json({
@@ -129,132 +139,126 @@ productRoutes.get('/lowest', async (req,res)=>{
             Count: products.length,
             products
         })
-
     } catch (error) {
         res.status(500).json({ err: error.message })
     }
 })
-productRoutes.get('/products/:vendorId', async (req,res)=>{
+
+// ─── PRODUCTS BY VENDOR ──────────────────────────────────────
+productRoutes.get('/products/:vendorId', async (req, res) => {
     try {
         const vendorId = req.params.vendorId
-        const products = await Product.find({vendorId:vendorId}).sort({ createdAt: -1 })
-        if(!products || products.length === 0){
-            return res.status(404).json({message:"Add products"})
+        const products = await Product.find({ vendorId }).sort({ createdAt: -1 })
+        if (!products || products.length === 0) {
+            return res.status(404).json({ message: "Add products" })
         }
-        res.status(200).json({message:"Products list",productlist:products})
+        res.status(200).json({ message: "Products list", productlist: products })
     } catch (error) {
-        res.status(500).json({message:error.message})
+        res.status(500).json({ message: error.message })
     }
 })
 
-productRoutes.put("/:id",authenticateVendor,upload.single("image"),
-  async (req, res) => {
-
+// ─── UPDATE PRODUCT ──────────────────────────────────────────
+productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req, res) => {
     try {
+        const { id } = req.params
+        const vendorId = req.vendor.id
 
-      const { id } = req.params
-      const vendorId = req.vendor.id
+        const product = await Product.findById(id)
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" })
+        }
+        if (product.vendorId.toString() !== vendorId) {
+            return res.status(403).json({ message: "Unauthorized" })
+        }
 
-      const {
-        name,
-        price,
-        preparationTime,
-        unit,
-        description,
-        isAvailable
-      } = req.body
+        const {
+            name,
+            price,
+            preparationTime,
+            unit,
+            description,
+            isAvailable,
+            weightType,
+            category
+        } = req.body
 
-      const product = await Product.findById(id)
+        // Update common fields
+        if (name)             product.name = name
+        if (price)            product.price = Number(price)
+        if (description !== undefined) product.description = description
+        if (preparationTime)  product.preparationTime = Number(preparationTime)
+        if (isAvailable !== undefined) product.isAvailable = isAvailable
+        if (category)         product.category = category
 
-      if (!product) {
-        return res.status(404).json({ message: "Product not found" })
-      }
+        // Handle type switch or same-type update
+        const newType = weightType || product.weightType
 
-      // 🔒 Ensure vendor owns this product
-      if (product.vendorId.toString() !== vendorId) {
-        return res.status(403).json({ message: "Unauthorized" })
-      }
+        if (newType === 'variable') {
+            product.weightType = 'variable'
+            if (unit) product.unit = unit
+            product.fixedWeight = undefined  // clear if switching from fixed
+        } else if (newType === 'fixed') {
+            product.weightType = 'fixed'
+            product.unit = undefined  // clear if switching from variable
 
-      // ✅ Update fields
-      product.name = name || product.name
-      product.price = price || product.price
-      product.unit = unit || product.unit
-      product.description = description || product.description
-      product.preparationTime = preparationTime || product.preparationTime
-      product.isAvailable = isAvailable ?? product.isAvailable
+            const fw = parseFixedWeight(req.body)
+            if (fw && Object.keys(fw).length > 0) {
+                product.fixedWeight = {
+                    ...product.fixedWeight?.toObject?.() ?? product.fixedWeight ?? {},
+                    ...fw
+                }
+            }
+        }
 
-      // ✅ If new image uploaded
-      if (req.file) {
-        product.image = req.file.path
-      }
+        if (req.file) {
+            product.image = req.file.path
+        }
 
-      const updatedProduct = await product.save()
+        const updatedProduct = await product.save()
 
-      res.status(200).json({
-        message: "Product updated successfully",
-        product: updatedProduct
-      })
+        res.status(200).json({ message: "Product updated successfully", product: updatedProduct })
 
     } catch (error) {
-      res.status(500).json({ message: error.message })
+        res.status(500).json({ message: error.message })
     }
 })
 
-productRoutes.delete("/:id",authenticateVendor,async (req, res) => {
-
+// ─── DELETE PRODUCT ──────────────────────────────────────────
+productRoutes.delete("/:id", authenticateVendor, async (req, res) => {
     try {
+        const { id } = req.params
+        const vendorId = req.vendor.id
 
-      const { id } = req.params
-      const vendorId = req.vendor.id
+        const product = await Product.findById(id)
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" })
+        }
+        if (product.vendorId.toString() !== vendorId) {
+            return res.status(403).json({ message: "Unauthorized" })
+        }
 
-      const product = await Product.findById(id)
+        await Product.findByIdAndDelete(id)
+        await Vendor.findByIdAndUpdate(vendorId, { $pull: { itemMenu: id } })
 
-      if (!product) {
-        return res.status(404).json({ message: "Product not found" })
-      }
-
-      if (product.vendorId.toString() !== vendorId) {
-        return res.status(403).json({ message: "Unauthorized" })
-      }
-
-      await Product.findByIdAndDelete(id)
-
-      // 🧹 Remove from vendor menu
-      await Vendor.findByIdAndUpdate(vendorId, {
-        $pull: { itemMenu: id }
-      })
-
-      res.status(200).json({
-        message: "Product deleted successfully"
-      })
+        res.status(200).json({ message: "Product deleted successfully" })
 
     } catch (error) {
-      res.status(500).json({ message: error.message })
+        res.status(500).json({ message: error.message })
     }
 })
 
-productRoutes.get('/:id', async (req,res)=>{
+// ─── GET SINGLE PRODUCT ──────────────────────────────────────
+productRoutes.get('/:id', async (req, res) => {
     try {
         const product = await Product.findById(req.params.id)
-        if(!product){
-            return res.status(404).json({message:"Product not found"})
+        if (!product) {
+            return res.status(404).json({ message: "Product not found" })
         }
-        res.status(200).json({message:"Single Product",product:product})
+        res.status(200).json({ message: "Single Product", product })
     } catch (error) {
-        res.status(500).json({message:error.message})
+        res.status(500).json({ message: error.message })
     }
 })
 
-
 module.exports = productRoutes
-
-
-
-
-
-
-
-
-
-
-
