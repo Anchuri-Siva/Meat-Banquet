@@ -1,113 +1,133 @@
-import React, { useState, useEffect } from 'react'
-import Axios from 'axios'
-import './OrderDetails.css'
+import React, { useState, useEffect } from "react";
+import Axios from "axios";
+import "./OrderDetails.css";
 
 function fixedWeightLabel(fw) {
-  if (!fw) return ""
-  const parts = []
-  if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`)
-  else if (fw.minWeight) parts.push(`${fw.minWeight}g`)
-  else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`)
-  if (fw.pieces) parts.push(`${fw.pieces} pcs`)
-  return parts.join(" · ")
+  if (!fw) return "";
+  const parts = [];
+  if (fw.minWeight && fw.maxWeight)
+    parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`);
+  else if (fw.minWeight) parts.push(`${fw.minWeight}g`);
+  else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`);
+  if (fw.pieces) parts.push(`${fw.pieces} pcs`);
+  return parts.join(" · ");
 }
 
-// Builds the quantity/pack label shown per order item
-function getItemLabel(item) {
-  const weightType = item.weightType || item.productId?.weightType || 'variable'
-
-  if (weightType === 'fixed') {
-    // Use snapshot fixedWeight stored on the order item itself first,
-    // fall back to populated product fixedWeight
-    const fw = item.fixedWeight || item.productId?.fixedWeight
-    const label = fixedWeightLabel(fw)
-    return label ? `1 pack (${label})` : '1 pack'
-  }
-
-  // Variable
-  return `${item.quantity} kg`
-}
+const statusSteps = [
+  "placed",
+  "preparing",
+  "out for delivery",
+  "delivered"
+];
 
 function OrderDetails() {
-  const [orders, setOrders] = useState([])
-
-  const getOrderDetails = async () => {
-    try {
-      const token = localStorage.getItem("token")
-      const response = await Axios.get(
-        import.meta.env.VITE_Order_Details_Url,
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-      setOrders(response.data.myorders)
-    } catch (error) {
-      console.log(error.response?.data?.message)
-    }
-  }
+  const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    getOrderDetails()
-  }, [])
+    const fetchOrders = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await Axios.get(
+          import.meta.env.VITE_Order_Details_Url,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setOrders(res.data.myorders);
+      } catch (err) {
+        console.log(err.response?.data?.message);
+      }
+    };
+
+    fetchOrders();
+  }, []);
 
   const getStatusClass = (status) => {
-    switch (status) {
-      case "placed":           return "status placed"
-      case "preparing":        return "status preparing"
-      case "out for delivery": return "status out"
-      case "delivered":        return "status delivered"
-      case "cancelled":        return "status cancelled"
-      default:                 return "status"
-    }
-  }
+    const clean = status?.toLowerCase().trim().replace(/\s+/g, "-");
+    return `status-badge ${clean}`;
+  };
+
+  const getStepStatus = (current, step) => {
+    const currentIndex = statusSteps.indexOf(current);
+    const stepIndex = statusSteps.indexOf(step);
+
+    if (current === "cancelled") return "cancelled";
+
+    if (stepIndex < currentIndex) return "completed";
+    if (stepIndex === currentIndex) return "active";
+    return "pending";
+  };
 
   return (
-    <>
-      <h1 className="orders-title">Your Orders</h1>
-
-      {orders.length > 0 ? (
-        orders.map(order => (
-          <div className="order-card" key={order._id}>
-
-            <p><strong>Order Id:</strong> {order._id}</p>
-            <p><strong>Vendor:</strong> {order.vendorId?.shopName}</p>
-
-            <p>
-              <strong>Items:</strong>{" "}
-              {order.items.map((item, index) => (
-                <span key={item._id || index}>
-                  {item.productId?.name} ({getItemLabel(item)}) — ₹{item.price}
-                  {index !== order.items.length - 1 && ", "}
+  <div className="od-wrapper">
+    <h1 className="od-title">Your Orders</h1>
+    {orders.length === 0 ? (
+      <p className="od-empty">No orders yet. Start shopping! 🛒</p>
+    ) : (
+      <div className="od-list">
+        {orders.map((order) => {
+          let itemsTotal = 0;
+          return (
+            <div className="od-card" key={order._id}>
+              <div className="od-top">
+                <div>
+                  <p className="od-order-id">#{order._id.slice(-8).toUpperCase()}</p>
+                  <p className="od-vendor-name">{order.vendorId?.shopName}</p>
+                </div>
+                <span className={`od-badge ${order.status?.toLowerCase().replace(/\s+/g, "-")}`}>
+                  {order.status}
                 </span>
-              ))}
-            </p>
+              </div>
 
-            <p><strong>Total Amount:</strong> ₹{order.totalAmount}</p>
+              <div className="od-tracker">
+                {order.status === "cancelled" ? (
+                  <div className="od-cancelled-box">Order Cancelled</div>
+                ) : (
+                  statusSteps.map((step, index) => (
+                    <div className="od-step" key={index}>
+                      <div className={`od-circle ${getStepStatus(order.status, step)}`} />
+                      <p className="od-step-label">{step}</p>
+                    </div>
+                  ))
+                )}
+              </div>
 
-            <p>
-              <strong>Delivery Address:</strong>{" "}
-              {[
-                order.deliveryAddress?.street,
-                order.deliveryAddress?.area,
-                order.deliveryAddress?.city,
-                order.deliveryAddress?.pincode
-              ].filter(Boolean).join(", ")}
-            </p>
+              <div className="od-items">
+                {order.items.map((item, i) => {
+                  const qty = item.quantity || 0;
+                  const price = item.price || 0;
+                  const itemTotal = qty * price;
+                  itemsTotal += itemTotal;
+                  return (
+                    <div className="od-item-row" key={i}>
+                      <div>
+                        <p className="od-item-name">{item.productId?.name}</p>
+                        <p className="od-item-meta">{qty} kg × ₹{price}/kg</p>
+                      </div>
+                      <p className="od-item-price">₹{itemTotal}</p>
+                    </div>
+                  );
+                })}
+              </div>
 
-            <p className={getStatusClass(order.status)}>
-              Status: {order.status}
-            </p>
+              <div className="od-bill">
+                <div className="od-bill-row"><span>Items Total</span><span>₹{itemsTotal}</span></div>
+                <div className="od-bill-row"><span>Delivery</span><span>₹{order.deliveryCharges || 0}</span></div>
+                <div className="od-bill-row"><span>Packaging</span><span>₹{order.packagingCharge || 0}</span></div>
+                <div className="od-bill-total"><span>Total</span><strong>₹{order.totalAmount}</strong></div>
+              </div>
 
-            <p>
-              <strong>Date:</strong>{" "}
-              {new Date(order.createdAt).toLocaleString('en-GB')}
-            </p>
-
-          </div>
-        ))
-      ) : (
-        <p className="no-orders">No Orders Yet</p>
-      )}
-    </>
-  )
+              <p className="od-address">
+                {[order.deliveryAddress?.street, order.deliveryAddress?.area,
+                  order.deliveryAddress?.city, order.deliveryAddress?.pincode]
+                  .filter(Boolean).join(", ")}
+              </p>
+              <p className="od-date">{new Date(order.createdAt).toLocaleString("en-GB")}</p>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </div>
+);
 }
 
-export default OrderDetails
+export default OrderDetails;

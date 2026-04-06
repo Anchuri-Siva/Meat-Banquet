@@ -74,10 +74,6 @@ function VendorsBanner() {
                         {vendor.shopName}
                       </h5>
 
-                      <p className="vendor-desc">
-                        {vendor.description}
-                      </p>
-
                       <p className="vendor-city">
                         📍 {vendor.shopAddress?.area}, {vendor.shopAddress?.city}
                       </p>

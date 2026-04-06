@@ -80,10 +80,6 @@ function AllVendors() {
                           {vendor.shopName}
                         </h5>
 
-                        <p className="allvendor-desc">
-                          {vendor.description}
-                        </p>
-
                         <p className="vendor-city">
                           📍 {vendor.shopAddress?.area}, {vendor.shopAddress?.city}
                         </p>

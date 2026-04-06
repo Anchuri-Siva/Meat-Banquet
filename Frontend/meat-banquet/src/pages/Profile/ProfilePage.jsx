@@ -18,21 +18,16 @@ function ProfilePage() {
     pincode: "",
   });
 
-  useEffect(() => {
-    fetchUser();
-  }, []);
+  useEffect(() => { fetchUser(); }, []);
 
   const fetchUser = async () => {
     try {
       const token = localStorage.getItem("token");
-
       const res = await Axios.get(
         import.meta.env.VITE_User_Info_Url,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       setUser(res.data);
-
       setFormData({
         phoneNumber: res.data.phoneNumber || "",
         street: res.data.address?.street || "",
@@ -54,19 +49,16 @@ function ProfilePage() {
     try {
       setLoading(true);
       const token = localStorage.getItem("token");
-
       await Axios.post(
         import.meta.env.VITE_Update_Profile_Url,
         formData,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       setUser((prev) => ({
         ...prev,
         phoneNumber: formData.phoneNumber,
         address: { ...formData },
       }));
-
       setEditMode(false);
       setIsChanged(false);
     } catch (err) {
@@ -81,89 +73,112 @@ function ProfilePage() {
     window.location.href = "/login";
   };
 
+  const addressString = user?.address
+    ? [user.address.street, user.address.area, user.address.city, user.address.pincode]
+        .filter(Boolean).join(", ")
+    : null;
+
   return (
     <>
       <Navbar />
+      <div className="prof-page">
+        <div className="prof-inner">
 
-      <div className="pp-wrapper">
-        <div className="pp-card">
-          
-          {/* HEADER */}
-          <div className="pp-header">
-            <div>
-              <h2>{user?.name}</h2>
-              <p>{user?.email}</p>
-            </div>
+          {/* PROFILE CARD */}
+          <div className="prof-card">
 
-            <button className="pp-logout" onClick={handleLogout}>
-              Logout
-            </button>
-          </div>
-
-          {/* BODY */}
-          {!editMode ? (
-            <div className="pp-info">
-              <Info label="Phone" value={user?.phoneNumber} />
-              <Info
-                label="Address"
-                value={
-                  user?.address
-                    ? `${user.address.street || ""}, ${user.address.area || ""}, ${user.address.city || ""} - ${user.address.pincode || ""}`
-                    : "Not added"
-                }
-              />
-
-              <button
-                className="pp-btn-primary"
-                onClick={() => setEditMode(true)}
-              >
-                Edit Profile
+            {/* AVATAR + NAME */}
+            <div className="prof-avatar-row">
+              <div className="prof-avatar">
+                {user?.name?.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <h2 className="prof-name">{user?.name}</h2>
+                <p className="prof-email">{user?.email}</p>
+              </div>
+              <button className="prof-logout-btn" onClick={handleLogout}>
+                Logout
               </button>
             </div>
-          ) : (
-            <div className="pp-form">
-              <Input name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} label="Phone" />
-              <Input name="street" value={formData.street} onChange={handleChange} label="Street" />
-              <Input name="area" value={formData.area} onChange={handleChange} label="Area" />
-              <Input name="city" value={formData.city} onChange={handleChange} label="City" />
-              <Input name="pincode" value={formData.pincode} onChange={handleChange} label="Pincode" />
 
-              <div className="pp-btn-row">
-                <button
-                  className="pp-btn-primary"
-                  disabled={!isChanged || loading}
-                  onClick={handleSave}
-                >
-                  {loading ? "Saving..." : "Save"}
-                </button>
+            <div className="prof-divider" />
 
+            {!editMode ? (
+              <div className="prof-info-section">
+                <ProfileRow
+                  icon="📞"
+                  label="Phone"
+                  value={user?.phoneNumber}
+                />
+                <ProfileRow
+                  icon="📍"
+                  label="Address"
+                  value={addressString}
+                />
                 <button
-                  className="pp-btn-secondary"
-                  onClick={() => setEditMode(false)}
+                  className="prof-primary-btn"
+                  onClick={() => setEditMode(true)}
                 >
-                  Cancel
+                  Edit Profile
                 </button>
               </div>
-            </div>
-          )}
+            ) : (
+              <div className="prof-form-section">
+                <h3 className="prof-form-title">Edit Details</h3>
+                <FloatInput name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} label="Phone Number" />
+                <FloatInput name="street" value={formData.street} onChange={handleChange} label="Street" />
+                <FloatInput name="area" value={formData.area} onChange={handleChange} label="Area" />
+                <FloatInput name="city" value={formData.city} onChange={handleChange} label="City" />
+                <FloatInput name="pincode" value={formData.pincode} onChange={handleChange} label="Pincode" />
+                <div className="prof-btn-row">
+                  <button
+                    className="prof-primary-btn"
+                    disabled={!isChanged || loading}
+                    onClick={handleSave}
+                  >
+                    {loading ? "Saving..." : "Save Changes"}
+                  </button>
+                  <button
+                    className="prof-secondary-btn"
+                    onClick={() => setEditMode(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ORDERS SECTION */}
+          <div className="prof-orders-section">
+            <OrderDetails />
+          </div>
+
         </div>
       </div>
-
-      <OrderDetails />
     </>
   );
 }
 
-const Info = ({ label, value }) => (
-  <div className="pp-info-row">
-    <span>{label}</span>
-    <p>{value || "Not added"}</p>
+const ProfileRow = ({ icon, label, value }) => (
+  <div className="prof-row">
+    <span className="prof-row-icon">{icon}</span>
+    <div>
+      <p className="prof-row-label">{label}</p>
+      <p className="prof-row-value">{value || "Not added"}</p>
+    </div>
   </div>
 );
 
-const Input = ({ name, value, onChange, label }) => (
-  <div className="pp-input">
-    <input name={name} value={value} onChange={onChange} placeholder=" " />
+const FloatInput = ({ name, value, onChange, label }) => (
+  <div className="prof-float-input">
+    <input
+      name={name}
+      value={value}
+      onChange={onChange}
+      placeholder=" "
+      autoComplete="off"
+    />
     <label>{label}</label>
   </div>
 );

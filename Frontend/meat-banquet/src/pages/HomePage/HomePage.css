@@ -12,6 +12,16 @@
     min-height: 100vh;
 }
 
+.card-body {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* 🔥 PUSH BUTTON TO BOTTOM */
+.card-body button {
+    margin-top: auto;
+}
 /* MAIN CONTAINER */
 main {
     padding: 16px 12px 30px 12px;

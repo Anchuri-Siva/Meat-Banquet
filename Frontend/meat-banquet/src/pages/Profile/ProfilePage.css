@@ -1,171 +1,271 @@
-/* WRAPPER FIX */
-.pp-wrapper {
+/* PAGE */
+.prof-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #eef2f7, #f8fafc);
-  display: flex;
-  justify-content: center;
-  padding: 60px 20px; /* more breathing space */
+  background: #f4f6f9;
+  padding: 24px 16px 60px;
+  font-family: 'Poppins', sans-serif;
 }
 
-/* ADD CONTAINER LAYER */
-.pp-container {
-  width: 100%;
-  max-width: 1100px;   /* 🔥 main fix */
+.prof-inner {
+  max-width: 720px;
+  margin: 0 auto;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
 }
 
 /* CARD */
-.pp-card {
-  width: 100%;
-  max-width: 600px; /* keep card tight */
-  background: #ffffff;
-  border-radius: 18px;
+.prof-card {
+  background: #fff;
+  border-radius: 20px;
   padding: 28px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
 }
 
-/* HEADER */
-.pp-header {
+/* AVATAR ROW */
+.prof-avatar-row {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 16px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
-.pp-header h2 {
-  margin: 0;
-  font-size: 22px;
-}
-
-.pp-header p {
-  margin: 4px 0 0;
-  color: #777;
-  font-size: 14px;
-}
-
-/* LOGOUT */
-.pp-logout {
-  background: #ff4d4f;
-  border: none;
+.prof-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #7A1E1E;
   color: white;
-  padding: 8px 14px;
-  border-radius: 8px;
-  cursor: pointer;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.prof-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+}
+
+.prof-email {
   font-size: 13px;
+  color: #888;
+  margin: 2px 0 0;
+}
+
+.prof-logout-btn {
+  margin-left: auto;
+  background: #fff0f0;
+  color: #c0392b;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
   transition: 0.2s;
 }
 
-.pp-logout:hover {
-  background: #d9363e;
+.prof-logout-btn:hover {
+  background: #c0392b;
+  color: white;
 }
 
-/* INFO */
-.pp-info {
+/* DIVIDER */
+.prof-divider {
+  height: 1px;
+  background: #f0f0f0;
+  margin: 20px 0;
+}
+
+/* INFO SECTION */
+.prof-info-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prof-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.prof-row:last-of-type {
+  border-bottom: none;
+}
+
+.prof-row-icon {
+  font-size: 18px;
+  margin-top: 2px;
+}
+
+.prof-row-label {
+  font-size: 12px;
+  color: #aaa;
+  margin: 0 0 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.prof-row-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222;
+  margin: 0;
+}
+
+/* FORM SECTION */
+.prof-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.prof-form-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #7A1E1E;
+  margin-bottom: 8px;
+}
+
+/* FLOAT INPUT */
+.prof-float-input {
+  position: relative;
   margin-top: 20px;
 }
 
-.pp-info-row {
-  display: flex;
-  justify-content: space-between;
-  margin: 12px 0;
+.prof-float-input input {
+  width: 100%;
+  padding: 14px 14px 8px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  background: #fafafa;
+  transition: border 0.2s;
+  box-sizing: border-box;
 }
 
-.pp-info-row span {
-  color: #888;
+.prof-float-input input:focus {
+  border-color: #7A1E1E;
+  background: #fff;
 }
 
-.pp-info-row p {
-  font-weight: 500;
+.prof-float-input label {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  font-size: 14px;
+  color: #aaa;
+  pointer-events: none;
+  transition: 0.2s;
+  background: transparent;
+}
+
+.prof-float-input input:focus + label,
+.prof-float-input input:not(:placeholder-shown) + label {
+  top: -9px;
+  left: 10px;
+  font-size: 11px;
+  color: #7A1E1E;
+  background: white;
+  padding: 0 4px;
 }
 
 /* BUTTONS */
-.pp-btn-primary {
+.prof-primary-btn {
   width: 100%;
   margin-top: 20px;
-  padding: 12px;
-  background: #111827;
+  padding: 13px;
+  background: #7A1E1E;
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: 0.2s;
 }
 
-.pp-btn-primary:hover {
-  background: #000;
+.prof-primary-btn:hover:not(:disabled) {
+  background: #5e1616;
 }
 
-.pp-btn-secondary {
-  padding: 12px;
-  border: 1px solid #ccc;
-  background: white;
-  border-radius: 10px;
+.prof-primary-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.prof-secondary-btn {
+  flex: 1;
+  padding: 13px;
+  background: #f5f5f5;
+  color: #555;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
+  transition: 0.2s;
 }
 
-/* BUTTON ROW */
-.pp-btn-row {
+.prof-secondary-btn:hover {
+  background: #e8e8e8;
+}
+
+.prof-btn-row {
   display: flex;
   gap: 10px;
   margin-top: 20px;
 }
 
-/* INPUT */
-.pp-input {
-  position: relative;
-  margin-top: 18px;
+.prof-btn-row .prof-primary-btn {
+  flex: 2;
+  margin-top: 0;
 }
 
-.pp-input input {
+/* ORDERS SECTION */
+.prof-orders-section {
   width: 100%;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid #ddd;
-  outline: none;
-  font-size: 14px;
-}
-
-.pp-input label {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  background: white;
-  padding: 0 5px;
-  color: #888;
-  transition: 0.2s;
-}
-
-.pp-input input:focus + label,
-.pp-input input:not(:placeholder-shown) + label {
-  top: -8px;
-  font-size: 12px;
-  color: #111;
 }
 
 /* MOBILE */
-@media (max-width: 768px) {
-  .pp-card {
-    padding: 20px;
+@media (max-width: 480px) {
+  .prof-page {
+    padding: 16px 12px 40px;
   }
 
-  .pp-header {
+  .prof-card {
+    padding: 20px 16px;
+  }
+
+  .prof-avatar-row {
+    gap: 12px;
+  }
+
+  .prof-name {
+    font-size: 17px;
+  }
+
+  .prof-logout-btn {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
+
+  .prof-btn-row {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
   }
 
-  .pp-logout {
-    align-self: flex-end;
-  }
-
-  .pp-info-row {
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .pp-btn-row {
-    flex-direction: column;
+  .prof-btn-row .prof-primary-btn {
+    flex: unset;
+    width: 100%;
   }
 }
