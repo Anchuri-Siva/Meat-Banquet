@@ -9,6 +9,32 @@ function MyProductsPage({ vendor }) {
   const [loading, setLoading] = useState(true)
   const navigate = useNavigate()
 
+  const getDisplayLabel = (product) => {
+    if (product.weightType === "variable") {
+      return `₹${product.price}/${product.unit}`
+    }
+
+    if (product.weightType === "fixed") {
+      const fw = product.fixedWeight || {}
+
+      if (fw.pieces && fw.minWeight && fw.maxWeight) {
+        return `₹${product.price} • ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`
+      }
+
+      if (fw.pieces) {
+        return `₹${product.price} • Pack of ${fw.pieces}`
+      }
+
+      if (fw.minWeight && fw.maxWeight) {
+        return `₹${product.price} • ${fw.minWeight}-${fw.maxWeight}g`
+      }
+
+      return `₹${product.price}`
+    }
+
+    return `₹${product.price}`
+  }
+
   useEffect(() => {
     if (!vendor?._id) return
 
@@ -50,7 +76,7 @@ function MyProductsPage({ vendor }) {
             >
               <div className={`card h-100 shadow-sm ${!product.isAvailable ? "card-out-of-stock" : ""}`}>
 
-                {/* IMAGE WRAPPER */}
+                {/* IMAGE */}
                 <div className="card-img-wrapper">
                   <img
                     src={product.image}
@@ -58,7 +84,6 @@ function MyProductsPage({ vendor }) {
                     className="card-img-top"
                   />
 
-                  {/* SHOW BADGE ONLY WHEN OUT OF STOCK */}
                   {!product.isAvailable && (
                     <span className="product-oos-badge">Out of Stock</span>
                   )}
@@ -67,7 +92,15 @@ function MyProductsPage({ vendor }) {
                 {/* BODY */}
                 <div className="card-body">
                   <h5 className="card-title">{product.name}</h5>
-                  <p className="card-text text-muted">₹{product.price}/{product.unit}</p>
+
+                  <p className="card-text text-muted">
+                    {getDisplayLabel(product)}
+                  </p>
+
+                  {/* OPTIONAL META */}
+                  <p className="product-meta">
+                    {product.weightType === "fixed" ? "Fixed Pack" : "Variable"}
+                  </p>
 
                   <button
                     className="btn btn-sm w-100 edit-btn"

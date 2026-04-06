@@ -6,7 +6,6 @@ import Navbar from '../../components/NavBar/Navbar'
 import CartVendorsBanner from '../../components/CartVendorBanner/CartVendorBanner'
 import CartMultiVendorsBanner from '../../components/CartMultiVendorBanner/CartMultiVendorBanner'
 
-// Build a human-readable label for fixed weight info
 function fixedWeightLabel(fw) {
   if (!fw) return ""
   const parts = []
@@ -22,10 +21,16 @@ function Cart() {
   const [showVendorBanner, setShowVendorBanner] = useState(false)
 
   const productNames = cart.map(item => item.name)
+
+  // How many distinct vendors are assigned across cart items
   const uniqueVendorIds = [...new Set(cart.map(item => item.vendorId).filter(Boolean))]
   const multipleVendorsSelected = uniqueVendorIds.length > 1
 
-  // Only variable products support qty increase/decrease
+  // Cart is ready to checkout when every item has the same single vendor
+  const allHaveVendor = cart.every(item => item.vendorId)
+  const canCheckout = allHaveVendor && !multipleVendorsSelected
+
+  // Variable-only qty controls
   const increaseQty = (item) => {
     if (item.weightType === 'fixed') return
     if (item.quantity + 0.5 > 4) return
@@ -44,6 +49,15 @@ function Cart() {
       { _id: item.vendorId, name: item.vendorName, shopName: item.vendorShopName },
       -0.5
     )
+  }
+
+  // Message to show below cart items
+  const vendorWarningMessage = () => {
+    if (multipleVendorsSelected)
+      return "Items from different vendors are selected. Choose one vendor who serves all products."
+    if (!allHaveVendor)
+      return "Please select a vendor to continue with your order."
+    return null
   }
 
   return (
@@ -73,13 +87,16 @@ function Cart() {
                   <div className="cart-info">
                     <h3>{item.name}</h3>
 
-                    {/* Weight / piece info for fixed products */}
                     {isFixed && weightInfo && (
                       <p className="fixed-weight-info">📦 {weightInfo}</p>
                     )}
 
                     <p className="vendor">
-                      {item.vendorShopName && `From: ${item.vendorShopName}`}
+                      {item.vendorShopName
+                        ? `From: ${item.vendorShopName}`
+                        : <span style={{ color: '#f59e0b', fontWeight: 600 }}>No vendor selected</span>
+                      }
+                      {/* Show change button only when cart has a vendor assigned */}
                       {item.vendorId && (
                         <button className="change-vendor-btn" onClick={() => setShowVendorBanner(true)}>
                           Change Vendor
@@ -87,14 +104,12 @@ function Cart() {
                       )}
                     </p>
 
-                    {/* Price display */}
                     {isFixed ? (
                       <p>₹{item.price} (fixed price)</p>
                     ) : (
                       <p>₹{item.price} × {item.quantity} kg</p>
                     )}
 
-                    {/* Quantity controls — only for variable products */}
                     {!isFixed && (
                       <div className="qty-controls">
                         <button onClick={() => decreaseQty(item)} disabled={item.quantity <= 0.5}>-</button>
@@ -114,60 +129,72 @@ function Cart() {
               )
             })}
 
-            {/* SINGLE PRODUCT vendor picker */}
+            {/* ── VENDOR PICKERS ── */}
+
+            {/* Single product in cart */}
             {showVendorBanner && cart.length === 1 && (
               <CartVendorsBanner
                 productId={cart[0].productId}
                 selectedVendorId={cart[0].vendorId}
                 onVendorSelect={(vendorId, vendorName, vendorShopName, price) => {
-                  updateVendor(cart[0].productId, { _id: vendorId, name: vendorName, shopName: vendorShopName, price })
+                  updateVendor(cart[0].productId, {
+                    _id: vendorId,
+                    name: vendorName,
+                    shopName: vendorShopName,
+                    price
+                  })
+                  setShowVendorBanner(false)
                 }}
                 setHasVendors={() => {}}
                 onClose={() => setShowVendorBanner(false)}
               />
             )}
 
-            {/* MULTI PRODUCT vendor picker */}
+            {/* Multiple products — find vendor serving ALL of them */}
             {showVendorBanner && cart.length > 1 && (
               <CartMultiVendorsBanner
                 ProductNames={productNames}
-                selectedVendorId={cart[0].vendorId}
+                selectedVendorId={uniqueVendorIds.length === 1 ? uniqueVendorIds[0] : null}
                 onVendorSelect={(vendorId, vendorName, vendorShopName, vendorProducts) => {
                   cart.forEach(item => {
-                    const matched = vendorProducts.find(p => p.name === item.name)
-                    if (matched) {
-                      updateVendor(item.productId, {
-                        _id: vendorId,
-                        name: vendorName,
-                        shopName: vendorShopName,
-                        price: matched.price
-                      })
-                    }
+                    const matched = vendorProducts.find(
+                      p => p.name.toLowerCase() === item.name.toLowerCase()
+                    )
+                    updateVendor(item.productId, {
+                      _id: vendorId,
+                      name: vendorName,
+                      shopName: vendorShopName,
+                      price: matched?.price ?? item.price
+                    })
                   })
                 }}
                 onClose={() => setShowVendorBanner(false)}
               />
             )}
 
-            {(cart.some(item => !item.vendorId) || multipleVendorsSelected) && !showVendorBanner && (
+            {/* ── VENDOR WARNING + SELECT BUTTON ── */}
+            {!showVendorBanner && vendorWarningMessage() && (
               <>
-                <p className="vendor-warning">
-                  {multipleVendorsSelected
-                    ? "Items from different vendors are selected. Please choose one vendor who serves all products."
-                    : "Please select a vendor to continue with your order."}
-                </p>
+                <p className="vendor-warning">{vendorWarningMessage()}</p>
                 <button className="select-vendor-btn" onClick={() => setShowVendorBanner(true)}>
                   Select Vendor To Proceed
                 </button>
               </>
             )}
 
+            {/* ── CART SUMMARY ── */}
             <div className="cart-summary">
               <h2>Total: ₹{totalAmount}</h2>
               <Link to="/checkout">
                 <button
                   className="order-btn"
-                  disabled={!cart.every(item => item.vendorId) || multipleVendorsSelected}
+                  disabled={!canCheckout}
+                  onClick={(e) => {
+                    if (!canCheckout) {
+                      e.preventDefault()
+                      setShowVendorBanner(true)
+                    }
+                  }}
                 >
                   Proceed To Order
                 </button>

@@ -1,11 +1,11 @@
 const express = require('express')
-const productRouter = express.Router()
+const orderRouter = express.Router()
 const Order = require('../models/Order')
 const Product = require('../models/Product')
 const { authenticateUser, authenticateVendor } = require('../middleware/authmiddleware')
 
 // ─── PLACE ORDER ─────────────────────────────────────────────
-productRouter.post('/orders', authenticateUser, async (req, res) => {
+orderRouter.post('/orders', authenticateUser, async (req, res) => {
     try {
         const { vendorId, deliveryAddress, items, packagingCharge } = req.body
         const userId = req.user.id
@@ -14,26 +14,19 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
             return res.status(400).json({ message: "Cart is empty" })
         }
 
-        // Fetch all products in one query
+        if (!vendorId) {
+            return res.status(400).json({ message: "Vendor not selected" })
+        }
+
+        // Fetch all products in one query for validation only
         const products = await Product.find({
             _id: { $in: items.map(item => item.productId) }
         })
 
-        // Build a map for quick lookup
         const productMap = {}
         products.forEach(p => { productMap[p._id.toString()] = p })
 
-        // Validate all items belong to same vendor
-        const allSameVendor = products.every(
-            product => product.vendorId.toString() === vendorId
-        )
-        if (!allSameVendor) {
-            return res.status(400).json({ message: "All items must be from same vendor" })
-        }
-
         const deliveryCharges = 30
-
-        // Build order items + validate + calculate total
         let itemsTotal = 0
         const orderItems = []
 
@@ -45,24 +38,27 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
             }
 
             if (product.weightType === 'variable') {
-                // Only variable products have quantity limits
                 if (item.quantity > 4) {
                     return res.status(400).json({
                         message: `Max 4kg allowed per product (${product.name})`
                     })
                 }
-                itemsTotal += item.price * item.quantity
+
+                // ✅ FIX: use item.price sent from frontend (vendor-specific price)
+                // NOT product.price from DB (which is the base/lowest price)
+                const vendorPrice = item.price
+
+                itemsTotal += vendorPrice * item.quantity
 
                 orderItems.push({
-                    productId: item.productId,
-                    quantity:  item.quantity,
-                    price:     item.price,
+                    productId:  item.productId,
+                    quantity:   item.quantity,
+                    price:      vendorPrice,      // ✅ vendor's actual price
                     weightType: 'variable'
                 })
 
             } else {
-                // Fixed weight product — quantity is always 1, price is fixed
-                // Snapshot fixedWeight for order history
+                // Fixed: price comes from frontend (vendor-specific), quantity always 1
                 itemsTotal += item.price * 1
 
                 orderItems.push({
@@ -96,7 +92,6 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
 
         const savedOrder = await order.save()
 
-        // Socket emit
         const io = req.app.get("io")
         io.to(vendorId.toString()).emit("newOrder", savedOrder)
         io.to("admin").emit("newOrder", savedOrder)
@@ -109,7 +104,7 @@ productRouter.post('/orders', authenticateUser, async (req, res) => {
 })
 
 // ─── USER ORDER HISTORY ──────────────────────────────────────
-productRouter.get('/order/myorder', authenticateUser, async (req, res) => {
+orderRouter.get('/order/myorder', authenticateUser, async (req, res) => {
     try {
         const userId = req.user.id
         const myorders = await Order.find({ userId })
@@ -127,7 +122,7 @@ productRouter.get('/order/myorder', authenticateUser, async (req, res) => {
 })
 
 // ─── VENDOR INCOMING ORDERS ──────────────────────────────────
-productRouter.get('/orders/incoming', authenticateVendor, async (req, res) => {
+orderRouter.get('/orders/incoming', authenticateVendor, async (req, res) => {
     try {
         const vendorId = req.vendor.id
         const orders = await Order.find({
@@ -144,7 +139,7 @@ productRouter.get('/orders/incoming', authenticateVendor, async (req, res) => {
 })
 
 // ─── VENDOR PAST ORDERS ──────────────────────────────────────
-productRouter.get('/orders/vendor/myorders', authenticateVendor, async (req, res) => {
+orderRouter.get('/orders/vendor/myorders', authenticateVendor, async (req, res) => {
     try {
         const vendorId = req.vendor.id
         const orders = await Order.find({
@@ -161,7 +156,7 @@ productRouter.get('/orders/vendor/myorders', authenticateVendor, async (req, res
 })
 
 // ─── VENDOR ORDER HISTORY (with itemsTotal) ──────────────────
-productRouter.get("/vendor/orders/history", authenticateVendor, async (req, res) => {
+orderRouter.get("/vendor/orders/history", authenticateVendor, async (req, res) => {
     try {
         const vendorId = req.vendor.id
         const orders = await Order.find({
@@ -186,7 +181,7 @@ productRouter.get("/vendor/orders/history", authenticateVendor, async (req, res)
 })
 
 // ─── VENDOR EARNINGS ─────────────────────────────────────────
-productRouter.get("/vendor/earnings", authenticateVendor, async (req, res) => {
+orderRouter.get("/vendor/earnings", authenticateVendor, async (req, res) => {
     try {
         const vendorId = req.vendor.id
         const orders = await Order.find({ vendorId, status: "delivered" })
@@ -221,7 +216,7 @@ productRouter.get("/vendor/earnings", authenticateVendor, async (req, res) => {
 })
 
 // ─── UPDATE ORDER STATUS (vendor) ────────────────────────────
-productRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => {
+orderRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => {
     try {
         const orderId = req.params.id
         const { status } = req.body
@@ -253,8 +248,8 @@ productRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => 
     }
 })
 
-// ─── UPDATE DELIVERY STATUS (delivery partner) ───────────────
-productRouter.put('/orders/:id/delivery-status', async (req, res) => {
+// ─── UPDATE DELIVERY STATUS ───────────────────────────────────
+orderRouter.put('/orders/:id/delivery-status', async (req, res) => {
     try {
         const { status } = req.body
         const order = await Order.findById(req.params.id)
@@ -279,4 +274,4 @@ productRouter.put('/orders/:id/delivery-status', async (req, res) => {
     }
 })
 
-module.exports = productRouter
+module.exports = orderRouter

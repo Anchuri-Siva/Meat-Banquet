@@ -6,6 +6,36 @@ function MyEarningsPage() {
   const [earnings, setEarnings] = useState({});
   const [loading, setLoading] = useState(true);
 
+  // ✅ ITEM LABEL FIX
+  const getItemLabel = (item) => {
+    const product = item.productId || {};
+    const qty = item.quantity;
+
+    if (product.weightType === "variable") {
+      return `${qty} ${product.unit || "kg"}`;
+    }
+
+    if (product.weightType === "fixed") {
+      const fw = product.fixedWeight || {};
+
+      if (fw.pieces && fw.minWeight && fw.maxWeight) {
+        return `${qty} × ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`;
+      }
+
+      if (fw.pieces) {
+        return `${qty} × Pack of ${fw.pieces}`;
+      }
+
+      if (fw.minWeight && fw.maxWeight) {
+        return `${qty} × (${fw.minWeight}-${fw.maxWeight}g)`;
+      }
+
+      return `${qty} pack`;
+    }
+
+    return `${qty}`;
+  };
+
   useEffect(() => {
     fetchEarnings();
   }, []);
@@ -31,13 +61,13 @@ function MyEarningsPage() {
     }
   };
 
-  // 🔥 SORT DATES (NEWEST FIRST)
   const sortedDates = Object.keys(earnings).sort(
     (a, b) => new Date(b) - new Date(a)
   );
 
   return (
     <div className="earnings-container">
+
       <h2 className="earnings-title">My Earnings</h2>
 
       {loading && <p className="no-data">Loading...</p>}
@@ -53,14 +83,11 @@ function MyEarningsPage() {
           return (
             <div key={date} className="earning-card">
 
-              {/* 📅 HEADER */}
               <div className="earning-header">
                 <h3>{date}</h3>
 
                 <span className={`settlement-badge ${
-                  day.settlementStatus === "paid"
-                    ? "paid"
-                    : "pending"
+                  day.settlementStatus === "paid" ? "paid" : "pending"
                 }`}>
                   {day.settlementStatus === "paid"
                     ? "Amount Settled"
@@ -68,7 +95,6 @@ function MyEarningsPage() {
                 </span>
               </div>
 
-              {/* 📊 STATS */}
               <div className="earning-stats">
                 <div>
                   <p>Total Orders</p>
@@ -81,7 +107,6 @@ function MyEarningsPage() {
                 </div>
               </div>
 
-              {/* 🧾 ORDER DETAILS */}
               <div className="order-list">
                 {day.orders.map((order) => (
                   <div key={order._id} className="order-box">
@@ -93,7 +118,9 @@ function MyEarningsPage() {
                     {order.items.map((item, i) => (
                       <div key={i} className="item-row">
                         <span>{item.productId?.name}</span>
-                        <span>Qty: {item.quantity} kg</span>
+
+                        {/* ✅ FIXED */}
+                        <span>{getItemLabel(item)}</span>
                       </div>
                     ))}
 

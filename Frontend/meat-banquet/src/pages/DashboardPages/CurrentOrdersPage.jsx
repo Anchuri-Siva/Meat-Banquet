@@ -7,7 +7,37 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // ─── FETCH ORDERS ───────────────────────────────────────────
+  // ✅ FORMAT ITEM LABEL (CORE FIX)
+  const getItemLabel = (item) => {
+    const product = item.productId || {};
+    const qty = item.quantity;
+
+    if (product.weightType === "variable") {
+      return `${qty} ${product.unit || "kg"}`;
+    }
+
+    if (product.weightType === "fixed") {
+      const fw = product.fixedWeight || {};
+
+      if (fw.pieces && fw.minWeight && fw.maxWeight) {
+        return `${qty} × ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`;
+      }
+
+      if (fw.pieces) {
+        return `${qty} × Pack of ${fw.pieces}`;
+      }
+
+      if (fw.minWeight && fw.maxWeight) {
+        return `${qty} × (${fw.minWeight}-${fw.maxWeight}g)`;
+      }
+
+      return `${qty} pack`;
+    }
+
+    return `${qty}`;
+  };
+
+  // ─── FETCH ORDERS ─────────────────────────
   const fetchOrders = async () => {
     try {
       setLoading(true);
@@ -24,7 +54,6 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
       const fetchedOrders = res.data.orders || [];
       setOrders(fetchedOrders);
 
-      // UPDATE SIDEBAR BADGE COUNT
       const pending = fetchedOrders.filter(o => o.status === "placed").length;
       if (onCountUpdate) onCountUpdate(pending);
 
@@ -35,17 +64,15 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
     }
   };
 
-  // ─── INITIAL FETCH ───────────────────────────────────────────
   useEffect(() => {
     fetchOrders();
   }, []);
 
-  // ─── REFRESH TRIGGER (from socket in dashboard) ──────────────
   useEffect(() => {
     fetchOrders();
   }, [refreshTrigger]);
 
-  // ─── UPDATE ORDER STATUS ─────────────────────────────────────
+  // ─── UPDATE STATUS ─────────────────────────
   const updateStatus = async (id, status) => {
     try {
       await axios.put(
@@ -65,24 +92,22 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
     }
   };
 
-  // ─── RENDER ──────────────────────────────────────────────────
+  // ─── RENDER ───────────────────────────────
   return (
     <div className="orders-container">
 
       <h2 className="orders-title">Current Orders</h2>
 
-      {/* LOADING STATE */}
       {loading && (
         <p className="no-orders">Loading orders...</p>
       )}
 
-      {/* EMPTY STATE */}
       {!loading && orders.length === 0 && (
         <p className="no-orders">No active orders right now</p>
       )}
 
-      {/* ORDER CARDS */}
       {!loading && orders.map((order) => (
+
         <div className="order-card" key={order._id}>
 
           {/* ORDER ID */}
@@ -90,17 +115,23 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
             Order ID: <span>{order._id}</span>
           </p>
 
-          {/* ITEMS LIST */}
+          {/* ITEMS */}
           <div className="items">
             {order.items.map((item, index) => (
+
               <div key={index} className="item-row">
+
                 <p className="product-name">
                   {item.productId?.name || "Product"}
                 </p>
+
+                {/* ✅ UPDATED QUANTITY DISPLAY */}
                 <p className="product-qty">
-                  Qty: {item.quantity} kg
+                  {getItemLabel(item)}
                 </p>
+
               </div>
+
             ))}
           </div>
 
@@ -116,12 +147,12 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
             {new Date(order.createdAt).toLocaleString()}
           </p>
 
-          {/* STATUS BADGE */}
+          {/* STATUS */}
           <span className={`order-status status-${order.status.replace(/\s+/g, "-")}`}>
             {order.status}
           </span>
 
-          {/* ACTION BUTTONS */}
+          {/* ACTIONS */}
           <div className="order-actions">
 
             {order.status === "placed" && (
@@ -145,6 +176,7 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
           </div>
 
         </div>
+
       ))}
 
     </div>

@@ -6,6 +6,36 @@ function MyOrdersPage() {
   const [groupedOrders, setGroupedOrders] = useState({});
   const [loading, setLoading] = useState(true);
 
+  // ✅ ITEM LABEL (FIXED + VARIABLE SUPPORT)
+  const getItemLabel = (item) => {
+    const product = item.productId || {};
+    const qty = item.quantity;
+
+    if (product.weightType === "variable") {
+      return `${qty} ${product.unit || "kg"}`;
+    }
+
+    if (product.weightType === "fixed") {
+      const fw = product.fixedWeight || {};
+
+      if (fw.pieces && fw.minWeight && fw.maxWeight) {
+        return `${qty} × ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`;
+      }
+
+      if (fw.pieces) {
+        return `${qty} × Pack of ${fw.pieces}`;
+      }
+
+      if (fw.minWeight && fw.maxWeight) {
+        return `${qty} × (${fw.minWeight}-${fw.maxWeight}g)`;
+      }
+
+      return `${qty} pack`;
+    }
+
+    return `${qty}`;
+  };
+
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -24,8 +54,6 @@ function MyOrdersPage() {
       );
 
       const orders = res.data.orders || [];
-
-      // ✅ GROUP BY DATE + COUNT STATS
       const grouped = {};
 
       orders.forEach((order) => {
@@ -56,28 +84,29 @@ function MyOrdersPage() {
     }
   };
 
+  // ✅ UPDATED STATUS CLASS (NAMESPACED)
   const getStatusClass = (status) => {
     switch (status) {
       case "out for delivery":
-        return "status-delivery";
+        return "mo-status-delivery";
       case "delivered":
-        return "status-success";
+        return "mo-status-success";
       case "cancelled":
-        return "status-cancel";
+        return "mo-status-cancel";
       default:
-        return "status-default";
+        return "mo-status-default";
     }
   };
 
   return (
-    <div className="myorders-container">
+    <div className="mo-container">
 
-      <h2 className="myorders-title">Orders History</h2>
+      <h2 className="mo-title">Orders History</h2>
 
-      {loading && <p className="no-orders">Loading...</p>}
+      {loading && <p className="mo-empty">Loading...</p>}
 
       {!loading && Object.keys(groupedOrders).length === 0 && (
-        <p className="no-orders">No orders found</p>
+        <p className="mo-empty">No orders found</p>
       )}
 
       {!loading &&
@@ -85,57 +114,61 @@ function MyOrdersPage() {
           const day = groupedOrders[date];
 
           return (
-            <div key={date} className="date-group">
+            <div key={date} className="mo-date-group">
 
-              {/* 📅 DATE HEADER */}
-              <div className="date-header">
+              {/* 📅 HEADER */}
+              <div className="mo-date-header">
                 <h3>{date}</h3>
 
-                <div className="stats">
-                  <span className="badge delivered">
+                <div className="mo-stats">
+                  <span className="mo-badge mo-badge-success">
                     ✅ {day.delivered}
                   </span>
-                  <span className="badge delivery">
+
+                  <span className="mo-badge mo-badge-delivery">
                     🚚 {day.delivery}
                   </span>
-                  <span className="badge cancelled">
+
+                  <span className="mo-badge mo-badge-cancel">
                     ❌ {day.cancelled}
                   </span>
                 </div>
               </div>
 
-              {/* 🧾 ORDERS */}
+              {/* 📦 ORDERS */}
               {day.orders.map((order) => (
-                <div key={order._id} className="order-card">
+                <div key={order._id} className="mo-order-card">
 
-                  <p className="order-id">
+                  <p className="mo-order-id">
                     Order ID: <span>{order._id}</span>
                   </p>
 
-                  <div className="items">
+                  {/* 🛒 ITEMS */}
+                  <div className="mo-items">
                     {order.items.map((item, i) => (
-                      <div key={i} className="item-row">
+                      <div key={i} className="mo-item-row">
                         <p>{item.productId?.name}</p>
-                        <p>Qty: {item.quantity} kg</p>
+                        <p>{getItemLabel(item)}</p>
                       </div>
                     ))}
                   </div>
 
-                  <p className="order-total">
-                    ₹ {
-                      order.items.reduce(
-                        (sum, item) => sum + item.price * item.quantity,
-                        0
-                      )
-                    }
+                  {/* 💰 TOTAL */}
+                  <p className="mo-order-total">
+                    ₹{" "}
+                    {order.items.reduce(
+                      (sum, item) => sum + item.price * item.quantity,
+                      0
+                    )}
                   </p>
 
-                  <p className="order-time">
+                  {/* ⏰ TIME */}
+                  <p className="mo-order-time">
                     {new Date(order.createdAt).toLocaleTimeString()}
                   </p>
 
-                  {/* STATUS */}
-                  <span className={`status-badge ${getStatusClass(order.status)}`}>
+                  {/* 🚦 STATUS */}
+                  <span className={`mo-status ${getStatusClass(order.status)}`}>
                     {order.status}
                   </span>
 
