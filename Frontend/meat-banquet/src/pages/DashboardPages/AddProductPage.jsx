@@ -5,6 +5,7 @@ import "./AddProductPage.css"
 function AddProductPage() {
 
   const [weightType, setWeightType] = useState("variable")
+  const [loading, setLoading] = useState(false)
 
   const [formData, setFormData] = useState({
     name: "",
@@ -37,11 +38,11 @@ function AddProductPage() {
     e.preventDefault()
 
     try {
-      const token = localStorage.getItem("vendorToken")
+      setLoading(true)
 
+      const token = localStorage.getItem("vendorToken")
       const payload = new FormData()
 
-      // ✅ Common fields
       payload.append("name", formData.name)
       payload.append("price", Number(formData.price))
       payload.append("description", formData.description)
@@ -51,58 +52,34 @@ function AddProductPage() {
         payload.append("preparationTime", Number(formData.preparationTime))
       }
 
-      // ✅ Category optional
       if (formData.category.trim()) {
         payload.append("category", formData.category.trim())
       }
 
-      // ✅ Variable product
       if (weightType === "variable") {
         payload.append("unit", formData.unit)
       }
 
-      // ✅ Fixed product (IMPORTANT FIX)
-     if (weightType === "fixed") {
+      if (weightType === "fixed") {
+        if (formData.minWeight) payload.append("minWeight", Number(formData.minWeight))
+        if (formData.maxWeight) payload.append("maxWeight", Number(formData.maxWeight))
+        if (formData.pieces) payload.append("pieces", Number(formData.pieces))
 
-        if (formData.minWeight) {
-          payload.append("minWeight", Number(formData.minWeight))
-        }
-
-        if (formData.maxWeight) {
-          payload.append("maxWeight", Number(formData.maxWeight))
-        }
-
-        if (formData.pieces) {
-          payload.append("pieces", Number(formData.pieces))
-        }
-
-        // frontend validation (optional but good)
         if (!formData.minWeight && !formData.maxWeight && !formData.pieces) {
-          return alert("Please fill at least one fixed product field")
+          alert("Please fill at least one fixed product field")
+          setLoading(false)
+          return
         }
       }
 
-      // ✅ Image
-      if (image) {
-        payload.append("image", image)
-      }
+      if (image) payload.append("image", image)
 
-      // 🔥 DEBUG (optional)
-      console.log("API URL:", import.meta.env.VITE_ADD_PRODUCT_URL)
-
-      await Axios.post(
-        import.meta.env.VITE_ADD_PRODUCT_URL,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      )
+      await Axios.post(import.meta.env.VITE_ADD_PRODUCT_URL, payload, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
 
       alert("✅ Product added successfully")
 
-      // RESET
       setFormData({
         name: "",
         price: "",
@@ -120,114 +97,92 @@ function AddProductPage() {
       setWeightType("variable")
 
     } catch (error) {
-      console.log(error)
       alert(error.response?.data?.message || "❌ Failed to add product")
+    } finally {
+      setLoading(false)
     }
   }
 
   return (
-    <div className="add-product-container">
+    <div className="ap-page">
+      <div className="ap-container">
 
-      <h2>Add New Product</h2>
+        <h2 className="ap-title">Add New Product</h2>
 
-      <form className="product-form" onSubmit={handleSubmit}>
+        <form className="ap-form" onSubmit={handleSubmit}>
 
-        {/* PRODUCT TYPE */}
-        <label>Product Type</label>
-        <div className="type-toggle">
-          <button
-            type="button"
-            className={`type-btn ${weightType === "variable" ? "type-btn--active" : ""}`}
-            onClick={() => setWeightType("variable")}
-          >
-            ⚖️ Variable Weight
-            <span>Customer selects quantity (kg/litre)</span>
-          </button>
+          <label>Product Type</label>
+          <div className="ap-type-toggle">
 
-          <button
-            type="button"
-            className={`type-btn ${weightType === "fixed" ? "type-btn--active" : ""}`}
-            onClick={() => setWeightType("fixed")}
-          >
-            📦 Fixed Pack
-            <span>Pre-packed items</span>
-          </button>
-        </div>
+            <button type="button"
+              className={`ap-type-btn ${weightType === "variable" ? "active" : ""}`}
+              onClick={() => setWeightType("variable")}
+            >
+              ⚖️ Variable
+              <span>Customer selects quantity</span>
+            </button>
 
-        {/* NAME */}
-        <label>Product Name *</label>
-        <input name="name" value={formData.name} onChange={handleChange} required />
+            <button type="button"
+              className={`ap-type-btn ${weightType === "fixed" ? "active" : ""}`}
+              onClick={() => setWeightType("fixed")}
+            >
+              📦 Fixed Pack
+              <span>Pre-packed items</span>
+            </button>
 
-        {/* PRICE */}
-        <label>Price (₹) *</label>
-        <input name="price" type="number" value={formData.price} onChange={handleChange} required />
-
-        {/* VARIABLE */}
-        {weightType === "variable" && (
-          <>
-            <label>Unit *</label>
-            <select name="unit" value={formData.unit} onChange={handleChange} className="product-select">
-              <option value="kg">kg</option>
-              <option value="litre">litre</option>
-              <option value="piece">piece</option>
-              <option value="pack">pack</option>
-            </select>
-          </>
-        )}
-
-        {/* FIXED */}
-        {weightType === "fixed" && (
-          <div className="fixed-fields">
-            <p className="fixed-fields-hint">
-              Fill at least one field
-            </p>
-
-            <div className="fixed-fields-grid">
-              <div>
-                <label>Min Weight (g)</label>
-                <input name="minWeight" type="number" value={formData.minWeight} onChange={handleChange} />
-              </div>
-
-              <div>
-                <label>Max Weight (g)</label>
-                <input name="maxWeight" type="number" value={formData.maxWeight} onChange={handleChange} />
-              </div>
-
-              <div>
-                <label>Pieces</label>
-                <input name="pieces" type="number" value={formData.pieces} onChange={handleChange} />
-              </div>
-            </div>
           </div>
-        )}
 
-        {/* PREP TIME */}
-        <label>Preparation Time (minutes)</label>
-        <input name="preparationTime" type="number" value={formData.preparationTime} onChange={handleChange} />
+          <label>Product Name *</label>
+          <input name="name" value={formData.name} onChange={handleChange} required />
 
-        {/* CATEGORY (UPDATED) */}
-        <label>Category (optional)</label>
-        <input
-          name="category"
-          placeholder="e.g. Chicken, Mutton, Fish"
-          value={formData.category}
-          onChange={handleChange}
-        />
+          <label>Price (₹) *</label>
+          <input name="price" type="number" value={formData.price} onChange={handleChange} required />
 
-        {/* DESCRIPTION */}
-        <label>Description</label>
-        <textarea name="description" value={formData.description} onChange={handleChange} />
+          {weightType === "variable" && (
+            <>
+              <label>Unit *</label>
+              <select name="unit" value={formData.unit} onChange={handleChange}>
+                <option value="kg">kg</option>
+                <option value="litre">litre</option>
+                <option value="piece">piece</option>
+                <option value="pack">pack</option>
+              </select>
+            </>
+          )}
 
-        {/* IMAGE */}
-        <label>Upload Image</label>
-        <input type="file" accept="image/*" onChange={handleImageChange} />
-        {preview && <img src={preview} alt="preview" className="preview-image" />}
+          {weightType === "fixed" && (
+            <div className="ap-fixed-box">
 
-        <button type="submit" className="add-product-btn">
-          Add Product
-        </button>
+              <p className="ap-hint">Fill at least one field</p>
 
-      </form>
+              <div className="ap-grid">
+                <input name="minWeight" placeholder="Min Weight (g)" type="number" value={formData.minWeight} onChange={handleChange} />
+                <input name="maxWeight" placeholder="Max Weight (g)" type="number" value={formData.maxWeight} onChange={handleChange} />
+                <input name="pieces" placeholder="Pieces" type="number" value={formData.pieces} onChange={handleChange} />
+              </div>
+
+            </div>
+          )}
+
+          <label>Preparation Time (min)</label>
+          <input name="preparationTime" type="number" value={formData.preparationTime} onChange={handleChange} />
+
+          <label>Category</label>
+          <input name="category" value={formData.category} onChange={handleChange} />
+
+          <label>Description</label>
+          <textarea name="description" value={formData.description} onChange={handleChange} />
+
+          <label>Upload Image</label>
+          <input type="file" accept="image/*" onChange={handleImageChange} />
+          {preview && <img src={preview} alt="preview" className="ap-preview" />}
+
+          <button type="submit" className="ap-btn" disabled={loading}>
+            {loading ? "Adding..." : "Add Product"}
+          </button>
+
+        </form>
+      </div>
     </div>
   )
 }

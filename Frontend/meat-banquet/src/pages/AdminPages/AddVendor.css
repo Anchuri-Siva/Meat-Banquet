@@ -1,43 +1,90 @@
-.add-vendor-page {
-  display: flex;
-  justify-content: center;
-  padding: 40px;
+/* 🔒 SCOPE */
+.av-page {
+  padding: 20px;
   background: #f5f6fa;
 }
 
-.add-vendor-form {
-  width: 500px;
+/* CONTAINER */
+.av-container {
+  max-width: 600px;
+  margin: auto;
+}
+
+/* FORM */
+.av-page .av-form {
   background: white;
-  padding: 30px;
+  padding: 25px;
   border-radius: 12px;
-  box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 5px 20px rgba(0,0,0,0.08);
   display: flex;
   flex-direction: column;
+  gap: 15px; /* 🔥 global spacing fix */
 }
 
-.add-vendor-form h2 {
+/* HEADINGS */
+.av-page .av-form h2 {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 
-.add-vendor-form h4 {
-  margin-top: 20px;
+.av-page .av-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* 🔥 spacing between inputs */
 }
 
-.add-vendor-form input,
-.add-vendor-form textarea {
-  margin-top: 10px;
+.av-page .av-section h4 {
+  color: #444;
+}
+
+/* ✅ BASIC INPUTS ONLY */
+.av-page .av-section > input {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid #ccc;
+  font-size: 14px;
 }
 
-.add-vendor-form textarea {
+/* GRID */
+.av-page .av-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+/* GRID INPUTS */
+.av-page .av-grid input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+/* TEXTAREA */
+.av-page textarea {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
   height: 80px;
 }
 
-.add-vendor-form button {
-  margin-top: 20px;
+/* FOCUS */
+.av-page input:focus,
+.av-page textarea:focus {
+  border-color: #e63946;
+  outline: none;
+}
+
+/* IMAGE */
+.av-page .av-preview {
+  margin-top: 10px;
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* BUTTON */
+.av-page .av-form button {
+  margin-top: 10px;
   padding: 12px;
   border: none;
   background: #e63946;
@@ -47,12 +94,31 @@
   font-weight: bold;
 }
 
-.add-vendor-form button:hover {
+.av-page .av-form button:hover {
   background: #d62828;
 }
 
-.preview {
-  margin-top: 10px;
-  width: 100%;
-  border-radius: 8px;
+/* 📱 MOBILE */
+@media (max-width: 600px) {
+  .av-page {
+    padding: 10px;
+  }
+
+  .av-page .av-form {
+    padding: 18px;
+  }
+
+  .av-page .av-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .av-page input,
+  .av-page textarea {
+    font-size: 13px;
+    padding: 9px;
+  }
+
+  .av-page .av-form button {
+    height: 45px;
+  }
 }

@@ -1,31 +1,75 @@
 import React, { useEffect, useState } from "react";
 import Axios from "axios";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 import "./Revenue.css";
 
 function Revenue() {
-  const [groupedRevenue, setGroupedRevenue] = useState({});
+  const [data, setData] = useState([]);
+  const [stats, setStats] = useState({});
+  const [filter, setFilter] = useState("7");
+  const [loading, setLoading] = useState(true);
 
-  // ─── GROUP BY DATE ─────────────────────────────
-  const groupByDate = (orders) => {
-    return orders.reduce((acc, order) => {
-      const date = new Date(order.createdAt).toLocaleDateString();
+  const processData = (orders) => {
+    let totalRevenue = 0,
+      totalDelivery = 0,
+      totalPackaging = 0,
+      totalCommission = 0;
 
-      if (!acc[date]) {
-        acc[date] = {
-          orders: [],
-          totalAmount: 0,
+    const grouped = {};
+
+    orders.forEach((order) => {
+      const date = new Date(order.createdAt).toLocaleDateString("en-GB");
+
+      const delivery = order.deliveryCharges || 0;
+      const packaging = order.packagingCharge || 0;
+      const commission = Math.round(order.totalAmount * 0.1);
+
+      if (!grouped[date]) {
+        grouped[date] = {
+          date,
+          revenue: 0,
+          delivery: 0,
+          packaging: 0,
+          commission: 0,
+          orders: 0,
         };
       }
 
-      acc[date].orders.push(order);
-      acc[date].totalAmount += order.totalAmount;
+      grouped[date].revenue += order.totalAmount;
+      grouped[date].delivery += delivery;
+      grouped[date].packaging += packaging;
+      grouped[date].commission += commission;
+      grouped[date].orders += 1;
 
-      return acc;
-    }, {});
+      totalRevenue += order.totalAmount;
+      totalDelivery += delivery;
+      totalPackaging += packaging;
+      totalCommission += commission;
+    });
+
+    const sorted = Object.values(grouped).sort(
+      (a, b) => new Date(b.date) - new Date(a.date)
+    );
+
+    setStats({
+      totalRevenue,
+      totalDelivery,
+      totalPackaging,
+      totalCommission,
+      totalOrders: orders.length,
+    });
+
+    setData(sorted);
   };
 
-  // ─── FETCH DATA ────────────────────────────────
-  const fetchRevenue = async () => {
+  const fetchData = async () => {
     try {
       const token = localStorage.getItem("adminToken");
 
@@ -36,72 +80,93 @@ function Revenue() {
         }
       );
 
-      const grouped = groupByDate(res.data.orders);
-      setGroupedRevenue(grouped);
-
+      processData(res.data.orders || []);
     } catch (err) {
-      console.log("Revenue fetch error:", err.message);
+      console.log(err);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchRevenue();
+    fetchData();
   }, []);
 
-  // ─── UI ────────────────────────────────────────
+  const filteredData =
+    filter === "all" ? data : data.slice(0, parseInt(filter));
+
   return (
-    <div className="revenue-container">
-      <h2>💰 Revenue</h2>
+    <div className="rev-container">
+      {/* HEADER */}
+      <div className="rev-top">
+        <h2>Revenue Dashboard</h2>
+        <button onClick={fetchData}>Refresh</button>
+      </div>
 
-      {Object.keys(groupedRevenue).length === 0 && (
-        <p>No revenue yet</p>
-      )}
+      {/* FILTERS */}
+      <div className="rev-filters">
+        {["7", "30", "all"].map((f) => (
+          <button
+            key={f}
+            className={filter === f ? "active" : ""}
+            onClick={() => setFilter(f)}
+          >
+            {f === "all" ? "All" : `${f} Days`}
+          </button>
+        ))}
+      </div>
 
-      {Object.keys(groupedRevenue).map((date) => {
-        const data = groupedRevenue[date];
+      {/* STATS */}
+      <div className="rev-stats">
+        <Card title="Revenue" value={stats.totalRevenue} />
+        <Card title="Delivery" value={stats.totalDelivery} />
+        <Card title="Packaging" value={stats.totalPackaging} />
+        <Card title="Commission" value={stats.totalCommission} danger />
+        <Card title="Orders" value={stats.totalOrders} />
+      </div>
 
-        return (
-          <div key={date} className="date-section">
+      {/* CHART */}
+      <div className="rev-chart">
+        <h3>Revenue Trend</h3>
+        <ResponsiveContainer width="100%" height={250}>
+          <LineChart data={[...filteredData].reverse()}>
+            <XAxis dataKey="date" />
+            <YAxis />
+            <Tooltip />
+            <Line type="monotone" dataKey="revenue" />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
 
-            {/* HEADER */}
-            <div className="date-header">
-              <h3>{date}</h3>
+      {/* LIST */}
+      {loading ? (
+        <p className="loading">Loading...</p>
+      ) : (
+        <div className="rev-list">
+          {filteredData.map((d) => (
+            <div key={d.date} className="rev-item">
+              <div>
+                <p className="date">{d.date}</p>
+                <p className="orders">{d.orders} orders</p>
+              </div>
 
-              <div className="summary">
-                <span>Orders: {data.orders.length}</span>
-                <span>Total: ₹{data.totalAmount}</span>
+              <div className="amounts">
+                <p>₹{d.revenue}</p>
+                <span>+{d.delivery} / +{d.packaging}</span>
               </div>
             </div>
-
-            {/* ORDER CARDS */}
-            {data.orders.map((order) => (
-              <div key={order._id} className="order-card">
-
-                <p><b>Order ID:</b> {order._id}</p>
-                <p><b>User ID:</b> {order.userId?._id}</p>
-                <p><b>Vendor ID:</b> {order.vendorId?._id}</p>
-
-                <hr />
-
-                {/* ITEMS */}
-                {order.items.map((item, i) => (
-                  <p key={i}>
-                    {item.productId?.name}
-                  </p>
-                ))}
-
-                <hr />
-
-                <h3>₹{order.totalAmount}</h3>
-
-              </div>
-            ))}
-
-          </div>
-        );
-      })}
+          ))}
+        </div>
+      )}
     </div>
   );
 }
+
+const Card = ({ title, value, danger }) => (
+  <div className={`card ${danger ? "danger" : ""}`}>
+    <p>{title}</p>
+    <h3>₹{value || 0}</h3>
+  </div>
+);
 
 export default Revenue;

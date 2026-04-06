@@ -1,29 +1,156 @@
-.revenue-container {
-  padding: 20px;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
 }
 
-.date-section {
-  margin-bottom: 30px;
+.rev-container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 16px;
+}
+.rev-top button {
+  background: linear-gradient(135deg, #111827, #374151);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.date-header {
+/* HOVER */
+.rev-top button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+/* CLICK */
+.rev-top button:active {
+  transform: scale(0.97);
+}
+
+/* OPTIONAL: subtle border glow */
+.rev-top button:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+}
+
+/* HEADER */
+.rev-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #f5f5f5;
-  padding: 10px;
-  border-radius: 8px;
 }
 
-.summary span {
-  margin-left: 15px;
+.rev-top button {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+/* FILTERS */
+.rev-filters {
+  margin: 12px 0;
+  display: flex;
+  gap: 8px;
+}
+
+.rev-filters button {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  background: white;
+  cursor: pointer;
+  border-radius: 20px;
+}
+
+.rev-filters .active {
+  background: black;
+  color: white;
+}
+
+/* STATS */
+.rev-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.card {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.card p {
+  font-size: 12px;
+  color: gray;
+}
+
+.card h3 {
+  margin: 5px 0 0;
+}
+
+.card.danger {
+  background: #ffe5e5;
+  color: #b00020;
+}
+
+/* CHART */
+.rev-chart {
+  margin-top: 20px;
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+/* LIST */
+.rev-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rev-item {
+  background: white;
+  padding: 12px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.date {
   font-weight: bold;
 }
 
-.order-card {
-  border: 1px solid #ddd;
-  padding: 12px;
-  margin-top: 10px;
-  border-radius: 8px;
-  background: white;
+.orders {
+  font-size: 12px;
+  color: gray;
+}
+
+.amounts {
+  text-align: right;
+}
+
+.amounts span {
+  font-size: 12px;
+  color: gray;
+}
+
+/* LOADING */
+.loading {
+  text-align: center;
+  margin-top: 30px;
+}
+
+/* DESKTOP */
+@media (min-width: 768px) {
+  .rev-stats {
+    grid-template-columns: repeat(5, 1fr);
+  }
 }

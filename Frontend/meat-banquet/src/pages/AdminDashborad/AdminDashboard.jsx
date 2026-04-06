@@ -39,6 +39,7 @@ function AdminDashboard() {
   };
 
   return (
+    <div className="ad-page">
     <div className="admin-dashboard-container">
 
       <AdminNavbar />
@@ -56,6 +57,7 @@ function AdminDashboard() {
 
       </div>
 
+    </div>
     </div>
   );
 }

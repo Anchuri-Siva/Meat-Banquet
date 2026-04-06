@@ -9,147 +9,124 @@ function VendorSettlements() {
   const fetchSettlements = async () => {
     try {
       setLoading(true);
-
       const token = localStorage.getItem("adminToken");
-
-      const res = await Axios.get(
-        import.meta.env.VITE_VENDOR_SETTLEMENT_URL,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
+      const res = await Axios.get(import.meta.env.VITE_VENDOR_SETTLEMENT_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setData(res.data.data || {});
     } catch (err) {
-      console.log("Fetch error:", err.message);
+      console.log(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchSettlements();
-  }, []);
+  useEffect(() => { fetchSettlements(); }, []);
 
   const markAsPaid = async (vendorId, date) => {
     try {
       const token = localStorage.getItem("adminToken");
-
       await Axios.post(
         import.meta.env.VITE_MARK_SETTLEMENT_URL,
         { vendorId, date },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
-      alert("✅ Settlement marked as paid");
+      alert("Settlement marked as paid");
       fetchSettlements();
     } catch (err) {
-      console.log("Update error:", err.message);
+      console.log(err.message);
     }
   };
 
-  const sortedDates = Object.keys(data).sort(
-    (a, b) => new Date(b) - new Date(a)
-  );
+  const sortedDates = Object.keys(data).sort((a, b) => new Date(b) - new Date(a));
 
   return (
-    <div className="settlement-container">
-      <h2 className="title">💳 Vendor Settlements</h2>
+    <div className="vs-page">
 
-      {loading && <p className="loading">Loading...</p>}
+      <div className="vs-header">
+        <h2 className="vs-title">Vendor Settlements</h2>
+      </div>
 
-      {!loading && sortedDates.length === 0 && (
-        <p className="empty">No settlements found</p>
-      )}
+      {loading && <p className="vs-empty">Loading…</p>}
+      {!loading && sortedDates.length === 0 && <p className="vs-empty">No settlements found</p>}
 
-      {!loading &&
-        sortedDates.map((date) => {
-          const vendors = data[date];
+      {!loading && sortedDates.map((date) => {
+        const vendors = data[date];
+        return (
+          <div key={date} className="vs-date-section">
+            <div className="vs-date-label">📅 {date}</div>
 
-          return (
-            <div key={date} className="date-section">
-              <h3 className="date-title">📅 {date}</h3>
+            {Object.keys(vendors).map((vendorId) => {
+              const v = vendors[vendorId];
+              const isPaid = v.settlementStatus === "paid";
 
-              {Object.keys(vendors).map((vendorId) => {
-                const v = vendors[vendorId];
+              return (
+                <div key={vendorId} className="vs-card">
 
-                return (
-                  <div key={vendorId} className="vendor-card">
-
-                    {/* HEADER */}
-                    <div className="vendor-header">
-                      <h4>{v.vendor?.shopName}</h4>
-
-                      <span className={`status ${v.settlementStatus}`}>
-                        {v.settlementStatus === "paid"
-                          ? "Paid"
-                          : "Pending"}
-                      </span>
+                  {/* CARD HEADER */}
+                  <div className="vs-card-header">
+                    <div>
+                      <p className="vs-shop-name">{v.vendor?.shopName}</p>
+                      <p className="vs-vendor-owner">{v.vendor?.name}</p>
                     </div>
-
-                    {/* SUMMARY */}
-                    <div className="vendor-stats">
-                      <div>
-                        <p>Total Orders</p>
-                        <h4>{v.totalOrders}</h4>
-                      </div>
-
-                      <div>
-                        <p>Vendor Payout</p>
-                        <h4>₹ {Math.round(v.totalVendorAmount)}</h4>
-                      </div>
-
-                      <div>
-                        <p>Your Commission</p>
-                        <h4>₹ {Math.round(v.totalCommission)}</h4>
-                      </div>
-                    </div>
-
-                    {/* ORDERS */}
-                    <div className="orders-list">
-                      {v.orders.map((order) => (
-                        <div key={order._id} className="order-box">
-
-                          <p className="order-id">
-                            Order ID: <span>{order._id}</span>
-                          </p>
-
-                          {order.items.map((item, i) => (
-                            <div key={i} className="item-row">
-                              <span>{item.productId?.name}</span>
-                            </div>
-                          ))}
-
-                          <div className="amount-breakdown">
-                            <p>Items Total: ₹ {Math.round(order.itemsTotal)}</p>
-                            <p>Commission (8%): ₹ {Math.round(order.commission)}</p>
-                            <p className="vendor-amount">
-                              Vendor Payout: ₹ {Math.round(order.vendorAmount)}
-                            </p>
-                          </div>
-
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* BUTTON */}
-                    {v.settlementStatus === "pending" && (
-                      <button
-                        className="pay-btn"
-                        onClick={() => markAsPaid(vendorId, date)}
-                      >
-                        Mark as Paid
-                      </button>
-                    )}
-
+                    <span className={`vs-status ${isPaid ? "vs-status--paid" : "vs-status--pending"}`}>
+                      {isPaid ? "✓ Paid" : "Pending"}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
-          );
-        })}
+
+                  {/* SUMMARY STATS */}
+                  <div className="vs-stats">
+                    <div className="vs-stat-box">
+                      <p className="vs-stat-label">Orders</p>
+                      <p className="vs-stat-val">{v.totalOrders}</p>
+                    </div>
+                    <div className="vs-stat-box">
+                      <p className="vs-stat-label">Vendor Payout</p>
+                      <p className="vs-stat-val">₹{Math.round(v.totalVendorAmount)}</p>
+                    </div>
+                    <div className="vs-stat-box vs-stat-box--accent">
+                      <p className="vs-stat-label">Your Commission</p>
+                      <p className="vs-stat-val">₹{Math.round(v.totalCommission)}</p>
+                    </div>
+                  </div>
+
+                  {/* ORDERS */}
+                  <div className="vs-orders">
+                    {v.orders.map((order) => (
+                      <div key={order._id} className="vs-order">
+                        <div className="vs-order-top">
+                          <span className="vs-order-id">#{order._id.slice(-8).toUpperCase()}</span>
+                          <span className="vs-order-items-count">{order.items.length} item{order.items.length !== 1 ? "s" : ""}</span>
+                        </div>
+                        <div className="vs-order-items">
+                          {order.items.map((item, i) => (
+                            <p key={i} className="vs-order-item-name">
+                              {item.productId?.name}
+                            </p>
+                          ))}
+                        </div>
+                        <div className="vs-order-amounts">
+                          <span>Items ₹{Math.round(order.itemsTotal)}</span>
+                          <span className="vs-commission">Commission ₹{Math.round(order.commission)}</span>
+                          <span className="vs-payout">Payout ₹{Math.round(order.vendorAmount)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* ACTION */}
+                  {!isPaid && (
+                    <button className="vs-pay-btn" onClick={() => markAsPaid(vendorId, date)}>
+                      Mark as Paid
+                    </button>
+                  )}
+
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
     </div>
   );
 }

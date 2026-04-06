@@ -3,303 +3,227 @@ import Axios from "axios";
 import { io } from "socket.io-client";
 import "./CurrentOrders.css";
 
+// ── helpers ────────────────────────────────────────────────────
+function getItemLabel(item) {
+  const wt = item.weightType || item.productId?.weightType || "variable";
+
+  if (wt === "fixed") {
+    const fw = item.fixedWeight || item.productId?.fixedWeight || {};
+    const parts = [];
+    if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g–${fw.maxWeight}g`);
+    else if (fw.minWeight) parts.push(`${fw.minWeight}g`);
+    else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`);
+    if (fw.pieces) parts.push(`${fw.pieces} pcs`);
+    return parts.length ? `1 pack · ${parts.join(" · ")}` : "1 pack";
+  }
+
+  const unit = item.productId?.unit || "kg";
+  return `${item.quantity} ${unit}`;
+}
+
+function StatusBadge({ status }) {
+  const map = {
+    placed:            { label: "Placed",          cls: "placed" },
+    preparing:         { label: "Preparing",        cls: "preparing" },
+    "out for delivery":{ label: "Out for Delivery", cls: "out" },
+    delivered:         { label: "Delivered",        cls: "delivered" },
+    cancelled:         { label: "Cancelled",        cls: "cancelled" },
+  };
+  const s = map[status] || { label: status, cls: "" };
+  return <span className={`co-badge co-badge--${s.cls}`}>{s.label}</span>;
+}
+
+// ── component ──────────────────────────────────────────────────
 function CurrentOrders() {
-
   const [groupedOrders, setGroupedOrders] = useState({});
-  const socketRef = useRef(null);
-  const audioRef = useRef(new Audio("/notification-2.mp3"));
-  const hasInteracted = useRef(false);
-  const [showClickMessage, setShowClickMessage] = useState(true);
+  const [loading, setLoading]             = useState(true);
+  const socketRef   = useRef(null);
+  const audioRef    = useRef(new Audio("/notification-2.mp3"));
+  const interacted  = useRef(false);
+  const [soundReady, setSoundReady] = useState(false);
 
-  // ─── GROUP ORDERS BY DATE ────────────────────────────────────
-  const groupOrdersByDate = (orders) => {
-    return orders.reduce((acc, order) => {
-      const date = new Date(order.createdAt).toLocaleDateString();
-
+  const groupByDate = (orders) =>
+    orders.reduce((acc, order) => {
+      const date = new Date(order.createdAt).toLocaleDateString("en-GB");
       if (!acc[date]) {
-        acc[date] = {
-          orders: [],
-          stats: {
-            placed: 0,
-            preparing: 0,
-            "out for delivery": 0,
-          },
-        };
+        acc[date] = { orders: [], stats: { placed: 0, preparing: 0, "out for delivery": 0 } };
       }
-
       acc[date].orders.push(order);
-      if (acc[date].stats[order.status] !== undefined) {
-        acc[date].stats[order.status]++;
-      }
-
+      if (acc[date].stats[order.status] !== undefined) acc[date].stats[order.status]++;
       return acc;
     }, {});
-  };
 
-  // ─── FETCH ORDERS ────────────────────────────────────────────
   const fetchOrders = async () => {
     try {
       const token = localStorage.getItem("adminToken");
-
-      const res = await Axios.get(
-        import.meta.env.VITE_ADMIN_CURRENT_ORDERS_URL,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
-
-      const grouped = groupOrdersByDate(res.data.orders);
-      setGroupedOrders(grouped);
-
+      const res = await Axios.get(import.meta.env.VITE_ADMIN_CURRENT_ORDERS_URL, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setGroupedOrders(groupByDate(res.data.orders || []));
     } catch (err) {
-      console.log("Fetch error:", err.message);
+      console.log(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // ─── INITIAL FETCH ───────────────────────────────────────────
+  useEffect(() => { fetchOrders(); }, []);
+
+  // Sound unlock on first click
   useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  // ─── SOUND UNLOCK ON FIRST CLICK ────────────────────────────
-  useEffect(() => {
-
-  const unlockAudio = () => {
-
-      hasInteracted.current = true;
-
-      audioRef.current
-        .play()
-        .then(() => {
-          audioRef.current.pause();
-          audioRef.current.currentTime = 0;
-
-          console.log("🔊 Sound unlocked");
-
-          setShowClickMessage(false); // hide message
-        })
+    const unlock = () => {
+      interacted.current = true;
+      audioRef.current.play()
+        .then(() => { audioRef.current.pause(); audioRef.current.currentTime = 0; setSoundReady(true); })
         .catch(() => {});
-
-      window.removeEventListener("click", unlockAudio);
-
+      window.removeEventListener("click", unlock);
     };
-
-    window.addEventListener("click", unlockAudio);
-
-    return () => window.removeEventListener("click", unlockAudio);
-
+    window.addEventListener("click", unlock);
+    return () => window.removeEventListener("click", unlock);
   }, []);
-  // ─── SOCKET SETUP ────────────────────────────────────────────
+
+  // Socket
   useEffect(() => {
-    // prevent double connect in React StrictMode dev
     if (socketRef.current?.connected) return;
-
-    const socket = io(import.meta.env.VITE_SOCKET_URL, {
-      transports: ["websocket"],
-      reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 2000
-    });
-
+    const socket = io(import.meta.env.VITE_SOCKET_URL, { transports: ["websocket"] });
     socketRef.current = socket;
-
-    socket.on("connect", () => {
-      console.log("Admin socket connected:", socket.id);
-      socket.emit("joinAdminRoom");
-    });
-
-    socket.on("disconnect", (reason) => {
-      console.log("Socket disconnected:", reason);
-    });
-
-    socket.on("connect_error", (err) => {
-      console.log("Socket connection error:", err.message);
-    });
-
-    socket.on("newOrder", (data) => {
-      console.log("New order received:", data);
-
-      // PLAY NOTIFICATION SOUND
-      if (hasInteracted.current) {
-        audioRef.current.currentTime = 0;
-        audioRef.current.play().catch(() => {});
-      } else {
-        console.log("🔇 Waiting for user interaction...");
-      }
-
+    socket.on("connect", () => socket.emit("joinAdminRoom"));
+    socket.on("newOrder", () => {
+      if (interacted.current) { audioRef.current.currentTime = 0; audioRef.current.play().catch(() => {}); }
       fetchOrders();
     });
-
-    return () => {
-      socket.disconnect();
-    };
+    return () => socket.disconnect();
   }, []);
 
-  // ─── UPDATE ORDER STATUS ─────────────────────────────────────
   const updateStatus = async (id, status) => {
     try {
       const token = localStorage.getItem("adminToken");
-
       await Axios.patch(
         `${import.meta.env.VITE_ADMIN_UPDATE_ORDER_STATUS_URL}/${id}`,
         { status },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
-      // UPDATE UI WITHOUT REFETCH
-      setGroupedOrders((prev) => {
-        const updated = {};
-
-        for (let date in prev) {
-          const updatedOrders = prev[date].orders.map((order) =>
-            order._id === id ? { ...order, status } : order
-          );
-
-          const stats = {
-            placed: 0,
-            preparing: 0,
-            "out for delivery": 0,
-          };
-
-          updatedOrders.forEach((o) => {
-            if (stats[o.status] !== undefined) stats[o.status]++;
-          });
-
-          updated[date] = { orders: updatedOrders, stats };
-        }
-
-        return updated;
-      });
-
-    } catch (err) {
-      console.log("Status update error:", err.message);
-    }
+      fetchOrders();
+    } catch (err) { console.log(err.message); }
   };
 
-  // ─── RENDER ──────────────────────────────────────────────────
-  return (
-    <div className="orders-container">
+  const dates = Object.keys(groupedOrders).sort((a, b) => new Date(b) - new Date(a));
 
-      {showClickMessage && (
-        <div className="sound-warning">
+  return (
+    <div className="co-page">
+
+      {!soundReady && (
+        <div className="co-sound-banner">
           🔔 Click anywhere once to enable order notification sounds
         </div>
       )}
 
-      <h2>📦 Current Orders</h2>
+      <div className="co-page-header">
+        <h2 className="co-page-title">Current Orders</h2>
+        <button className="co-refresh-btn" onClick={fetchOrders}>↺ Refresh</button>
+      </div>
 
-      {/* EMPTY STATE */}
-      {Object.keys(groupedOrders).length === 0 && (
-        <p className="empty">No active orders</p>
-      )}
+      {loading && <p className="co-empty">Loading orders…</p>}
+      {!loading && dates.length === 0 && <p className="co-empty">No active orders right now</p>}
 
-      {/* DATE GROUPS */}
-      {Object.keys(groupedOrders).map((date) => {
-        const data = groupedOrders[date];
-
+      {dates.map((date) => {
+        const { orders, stats } = groupedOrders[date];
         return (
-          <div key={date} className="date-section">
+          <div key={date} className="co-date-section">
 
-            {/* DATE HEADER + STATS */}
-            <div className="date-header">
-              <h3>{date}</h3>
-              <div className="stats">
-                <span>Placed: {data.stats.placed}</span>
-                <span>Preparing: {data.stats.preparing}</span>
-                <span>Out: {data.stats["out for delivery"]}</span>
+            <div className="co-date-header">
+              <span className="co-date-label">📅 {date}</span>
+              <div className="co-stats">
+                <span className="co-stat co-stat--placed">🟡 {stats.placed} Placed</span>
+                <span className="co-stat co-stat--prep">🔵 {stats.preparing} Preparing</span>
+                <span className="co-stat co-stat--out">🟠 {stats["out for delivery"]} Out</span>
               </div>
             </div>
 
-            {/* ORDER CARDS */}
-            {data.orders.map((order) => (
-              <div key={order._id} className="order-card">
+            {orders.map((order) => (
+              <div key={order._id} className="co-card">
 
-                {/* ID + STATUS */}
-                <h4>Order ID: {order._id}</h4>
-                <p>
-                  <b>Status:</b>{" "}
-                  <span className={`status ${order.status.replace(/\s/g, "")}`}>
-                    {order.status}
-                  </span>
-                </p>
+                {/* TOP ROW */}
+                <div className="co-card-top">
+                  <div>
+                    <p className="co-order-id">#{order._id.toUpperCase()}</p>
+                    <p className="co-order-time">{new Date(order.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</p>
+                  </div>
+                  <StatusBadge status={order.status} />
+                </div>
 
-                {/* CUSTOMER */}
-                <p><b>Customer:</b> {order.userId?.name}</p>
-                <p><b>Phone:</b> {order.deliveryAddress?.phoneNumber}</p>
-                <p>
-                  <b>Address:</b>{" "}
-                  {order.deliveryAddress?.street},{" "}
-                  {order.deliveryAddress?.area},{" "}
-                  {order.deliveryAddress?.city}
-                </p>
+                <div className="co-card-grid">
 
-                <hr />
+                  {/* CUSTOMER */}
+                  <div className="co-section">
+                    <p className="co-section-label">Customer</p>
+                    <p className="co-section-val">{order.userId?.name}</p>
+                    <p className="co-section-sub">{order.deliveryAddress?.phoneNumber}</p>
+                    <p className="co-section-sub">
+                      {[order.deliveryAddress?.street, order.deliveryAddress?.area, order.deliveryAddress?.city]
+                        .filter(Boolean).join(", ")}
+                    </p>
+                  </div>
 
-                {/* VENDOR */}
-                <p><b>Vendor:</b> {order.vendorId?.shopName}</p>
-                <p><b>Owner:</b> {order.vendorId?.name}</p>
-                <p><b>Vendor Phone:</b> {order.vendorId?.phoneNumber}</p>
-                <p><b>Shop Area:</b> {order.vendorId?.shopAddress?.area}</p>
+                  {/* VENDOR */}
+                  <div className="co-section">
+                    <p className="co-section-label">Vendor</p>
+                    <p className="co-section-val">{order.vendorId?.shopName}</p>
+                    <p className="co-section-sub">{order.vendorId?.name}</p>
+                    <p className="co-section-sub co-address">
+                        {[
+                          order.vendorId?.shopAddress?.street,
+                          order.vendorId?.shopAddress?.area,
+                          order.vendorId?.shopAddress?.city
+                        ].filter(Boolean).join(", ")}
+                      </p>
+                    <p className="co-section-sub">{order.vendorId?.phoneNumber}</p>
+                  </div>
 
-                <hr />
+                </div>
 
                 {/* ITEMS */}
-                {order.items.map((item, i) => (
-                  <p key={i}>
-                    {item.productId?.name} × {item.quantity} kg
-                  </p>
-                ))}
-
-                <hr />
+                <div className="co-items">
+                  <p className="co-section-label">Items</p>
+                  {order.items.map((item, i) => (
+                    <div key={i} className="co-item-row">
+                      <span className="co-item-name">{item.productId?.name}</span>
+                      <span className="co-item-qty">{getItemLabel(item)}</span>
+                      <span className="co-item-price">₹{item.price * item.quantity}</span>
+                    </div>
+                  ))}
+                </div>
 
                 {/* PRICING */}
-                <p>Items Total: ₹{order.itemsTotal}</p>
-                <p>Delivery Charges: ₹{order.deliveryCharges}</p>
-                <p>Packaging Charges: ₹{order.packagingCharge}</p>
-                <h3>Total: ₹{order.totalAmount}</h3>
+                <div className="co-pricing">
+                  <div className="co-pricing-row"><span>Items</span><span>₹{order.itemsTotal}</span></div>
+                  <div className="co-pricing-row"><span>Delivery</span><span>₹{order.deliveryCharges}</span></div>
+                  <div className="co-pricing-row"><span>Packaging</span><span>₹{order.packagingCharge}</span></div>
+                  <div className="co-pricing-row co-pricing-total"><span>Total</span><span>₹{order.totalAmount}</span></div>
+                </div>
 
-                {/* ACTION BUTTONS */}
-                <div className="btns">
-
+                {/* ACTIONS */}
+                <div className="co-actions">
                   {order.status === "placed" && (
-                    <button
-                      className="btn warning"
-                      onClick={() => updateStatus(order._id, "preparing")}
-                    >
-                      Accept
+                    <button className="co-btn co-btn--accept" onClick={() => updateStatus(order._id, "preparing")}>
+                      ✅ Accept
                     </button>
                   )}
-
                   {order.status === "preparing" && (
-                    <button
-                      className="btn info"
-                      onClick={() => updateStatus(order._id, "out for delivery")}
-                    >
-                      Out for Delivery
+                    <button className="co-btn co-btn--dispatch" onClick={() => updateStatus(order._id, "out for delivery")}>
+                      🚚 Dispatch
                     </button>
                   )}
-
                   {order.status === "out for delivery" && (
-                    <button
-                      className="btn success"
-                      onClick={() => updateStatus(order._id, "delivered")}
-                    >
-                      Delivered
+                    <button className="co-btn co-btn--delivered" onClick={() => updateStatus(order._id, "delivered")}>
+                      📦 Delivered
                     </button>
                   )}
-
-                  {order.status !== "delivered" &&
-                   order.status !== "cancelled" && (
-                    <button
-                      className="btn danger"
-                      onClick={() => updateStatus(order._id, "cancelled")}
-                    >
-                      Cancel
+                  {!["delivered", "cancelled"].includes(order.status) && (
+                    <button className="co-btn co-btn--cancel" onClick={() => updateStatus(order._id, "cancelled")}>
+                      ✕ Cancel
                     </button>
                   )}
-
                 </div>
 
               </div>
@@ -308,9 +232,11 @@ function CurrentOrders() {
           </div>
         );
       })}
-
     </div>
   );
 }
 
 export default CurrentOrders;
+
+
+

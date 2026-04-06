@@ -1,117 +1,171 @@
-.user-profile-container {
-  max-width: 600px;
-  margin: 40px auto;
-  padding: 30px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-.user-profile-card p {
-  margin: 12px 0;
-  font-size: 16px;
-}
-
-/* EDIT BUTTON */
-.user-edit-btn {
-  margin-top: 20px;
-  padding: 10px 28px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  background: #7a1e1e;
-  color: white;
-  transition: 0.3s;
-}
-
-.user-edit-btn:hover {
-  background: #5e1717;
-}
-
-/* SAVE BUTTON */
-.user-save-btn {
-  padding: 10px 28px;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  background: #7a1e1e;
-  color: white;
-  transition: 0.3s;
-  margin-top: 0;
-}
-
-.user-save-btn:hover {
-  background: #5e1717;
-}
-
-.user-disabled-btn {
-  background: #ccc;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-/* CANCEL BUTTON */
-.user-cancel-btn {
-  padding: 10px 28px;
-  border: 2px solid #d28a3c;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  background: transparent;
-  color: #d28a3c;
-  transition: 0.3s;
-}
-
-.user-cancel-btn:hover {
-  background: #d28a3c;
-  color: white;
-}
-
-/* BUTTON GROUP */
-.user-btn-group {
+/* WRAPPER FIX */
+.pp-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #eef2f7, #f8fafc);
   display: flex;
-  gap: 12px;
-  margin-top: 20px;
-  align-items: center;
+  justify-content: center;
+  padding: 60px 20px; /* more breathing space */
 }
 
-/* FLOATING LABEL STYLE */
-.user-floating-input {
-  position: relative;
-  margin-top: 20px;
-}
-
-.user-floating-input input {
+/* ADD CONTAINER LAYER */
+.pp-container {
   width: 100%;
+  max-width: 1100px;   /* 🔥 main fix */
+  display: flex;
+  justify-content: center;
+}
+
+/* CARD */
+.pp-card {
+  width: 100%;
+  max-width: 600px; /* keep card tight */
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+/* HEADER */
+.pp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 16px;
+}
+
+.pp-header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.pp-header p {
+  margin: 4px 0 0;
+  color: #777;
+  font-size: 14px;
+}
+
+/* LOGOUT */
+.pp-logout {
+  background: #ff4d4f;
+  border: none;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: 0.2s;
+}
+
+.pp-logout:hover {
+  background: #d9363e;
+}
+
+/* INFO */
+.pp-info {
+  margin-top: 20px;
+}
+
+.pp-info-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+
+.pp-info-row span {
+  color: #888;
+}
+
+.pp-info-row p {
+  font-weight: 500;
+}
+
+/* BUTTONS */
+.pp-btn-primary {
+  width: 100%;
+  margin-top: 20px;
   padding: 12px;
+  background: #111827;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.pp-btn-primary:hover {
+  background: #000;
+}
+
+.pp-btn-secondary {
+  padding: 12px;
+  border: 1px solid #ccc;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* BUTTON ROW */
+.pp-btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+/* INPUT */
+.pp-input {
+  position: relative;
+  margin-top: 18px;
+}
+
+.pp-input input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
   border: 1px solid #ddd;
-  border-radius: 6px;
   outline: none;
   font-size: 14px;
-  box-sizing: border-box;
 }
 
-.user-floating-input label {
+.pp-input label {
   position: absolute;
-  left: 12px;
-  top: 12px;
-  color: #888;
-  font-size: 14px;
-  transition: 0.2s ease;
+  left: 14px;
+  top: 14px;
   background: white;
-  padding: 0 4px;
-  pointer-events: none;
+  padding: 0 5px;
+  color: #888;
+  transition: 0.2s;
 }
 
-.user-floating-input input:focus + label,
-.user-floating-input input:not(:placeholder-shown) + label {
+.pp-input input:focus + label,
+.pp-input input:not(:placeholder-shown) + label {
   top: -8px;
   font-size: 12px;
-  color: #7a1e1e;
+  color: #111;
 }
 
-.user-floating-input input:focus {
-  border-color: #7a1e1e;
+/* MOBILE */
+@media (max-width: 768px) {
+  .pp-card {
+    padding: 20px;
+  }
+
+  .pp-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .pp-logout {
+    align-self: flex-end;
+  }
+
+  .pp-info-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pp-btn-row {
+    flex-direction: column;
+  }
 }

@@ -270,7 +270,7 @@ function DedicatedPage() {
                 ? 'No vendors available'
                 : !selectedVendor
                 ? 'Select a vendor first'
-                : 'Place Order →'}
+                : 'Buy Now →'}
             </button>
           </div>
 

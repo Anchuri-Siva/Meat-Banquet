@@ -121,3 +121,56 @@
     padding: 15px;
   }
 }
+
+/* ================= MOBILE FIX ================= */
+
+@media (max-width: 768px) {
+
+  .ad-page .admin-navbar {
+    height: 60px;
+  }
+
+  .ad-page .desktop-title {
+    display: none;
+  }
+
+  .ad-page .mobile-title {
+    display: block;
+  }
+
+  /* ❌ REMOVE margin-top completely */
+  .ad-page .dashboard-layout {
+    flex-direction: column;
+    margin-top: 0;
+  }
+
+  /* ✅ FIX: align sidebar exactly below navbar */
+  .ad-page .admin-sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    height: auto;
+    z-index: 999;
+  }
+
+  .ad-page .admin-sidebar ul {
+    display: flex;
+    overflow-x: auto;
+    background: #151515;
+  }
+
+  .ad-page .admin-sidebar li {
+    flex: 0 0 auto;
+    text-align: center;
+    font-size: 12px;
+    padding: 10px 14px;
+  }
+
+  /* ✅ PUSH CONTENT BELOW SIDEBAR */
+  .ad-page .dashboard-content {
+    margin-left: 0;
+    margin-top: 110px; /* navbar (60) + sidebar (~50) */
+    padding: 15px;
+  }
+}

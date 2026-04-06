@@ -7,56 +7,52 @@ import OrderDetails from "../../components/OrderInfo/OrderDetails";
 function ProfilePage() {
   const [user, setUser] = useState(null);
   const [editMode, setEditMode] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [isChanged, setIsChanged] = useState(false);
 
   const [formData, setFormData] = useState({
     phoneNumber: "",
     street: "",
     area: "",
     city: "",
-    pincode: ""
+    pincode: "",
   });
 
-  const [isChanged, setIsChanged] = useState(false);
-
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const token = localStorage.getItem("token");
-
-        const response = await Axios.get(
-          import.meta.env.VITE_User_Info_Url,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-
-        setUser(response.data);
-
-        setFormData({
-          phoneNumber: response.data.phoneNumber || "",
-          street: response.data.address?.street || "",
-          area: response.data.address?.area || "",
-          city: response.data.address?.city || "",
-          pincode: response.data.address?.pincode || ""
-        });
-      } catch (error) {
-        console.log(error.message);
-      }
-    };
-
     fetchUser();
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const fetchUser = async () => {
+    try {
+      const token = localStorage.getItem("token");
 
-    setFormData(prev => {
-      const updated = { ...prev, [name]: value };
-      setIsChanged(true);
-      return updated;
-    });
+      const res = await Axios.get(
+        import.meta.env.VITE_User_Info_Url,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setUser(res.data);
+
+      setFormData({
+        phoneNumber: res.data.phoneNumber || "",
+        street: res.data.address?.street || "",
+        area: res.data.address?.area || "",
+        city: res.data.address?.city || "",
+        pincode: res.data.address?.pincode || "",
+      });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const handleChange = (e) => {
+    setIsChanged(true);
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSave = async () => {
     try {
+      setLoading(true);
       const token = localStorage.getItem("token");
 
       await Axios.post(
@@ -65,143 +61,111 @@ function ProfilePage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      setUser(prev => ({
+      setUser((prev) => ({
         ...prev,
         phoneNumber: formData.phoneNumber,
-        address: {
-          street: formData.street,
-          area: formData.area,
-          city: formData.city,
-          pincode: formData.pincode
-        }
+        address: { ...formData },
       }));
 
       setEditMode(false);
       setIsChanged(false);
-      alert("Profile updated successfully");
-    } catch (error) {
-      alert(error.response?.data?.message || "Something went wrong");
+    } catch (err) {
+      alert("Update failed");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleCancel = () => {
-    setFormData({
-      phoneNumber: user.phoneNumber || "",
-      street: user.address?.street || "",
-      area: user.address?.area || "",
-      city: user.address?.city || "",
-      pincode: user.address?.pincode || ""
-    });
-
-    setEditMode(false);
-    setIsChanged(false);
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    window.location.href = "/login";
   };
 
   return (
     <>
       <Navbar />
 
-      <div className="user-profile-container">
-        <h1>User Personal Info</h1>
+      <div className="pp-wrapper">
+        <div className="pp-card">
+          
+          {/* HEADER */}
+          <div className="pp-header">
+            <div>
+              <h2>{user?.name}</h2>
+              <p>{user?.email}</p>
+            </div>
 
-        {user && (
-          <div className="user-profile-card">
-            <p><strong>Name:</strong> {user.name}</p>
-            <p><strong>Email:</strong> {user.email}</p>
+            <button className="pp-logout" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
 
-            {!editMode ? (
-              <>
-                <p><strong>Phone:</strong> {user.phoneNumber || "Not added"}</p>
+          {/* BODY */}
+          {!editMode ? (
+            <div className="pp-info">
+              <Info label="Phone" value={user?.phoneNumber} />
+              <Info
+                label="Address"
+                value={
+                  user?.address
+                    ? `${user.address.street || ""}, ${user.address.area || ""}, ${user.address.city || ""} - ${user.address.pincode || ""}`
+                    : "Not added"
+                }
+              />
 
-                <p>
-                  <strong>Address:</strong>{" "}
-                  {user.address?.street ||
-                  user.address?.area ||
-                  user.address?.city ||
-                  user.address?.pincode
-                    ? `${user.address?.street || ""}, ${user.address?.area || ""}, ${user.address?.city || ""} - ${user.address?.pincode || ""}`
-                    : "Not added"}
-                </p>
+              <button
+                className="pp-btn-primary"
+                onClick={() => setEditMode(true)}
+              >
+                Edit Profile
+              </button>
+            </div>
+          ) : (
+            <div className="pp-form">
+              <Input name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} label="Phone" />
+              <Input name="street" value={formData.street} onChange={handleChange} label="Street" />
+              <Input name="area" value={formData.area} onChange={handleChange} label="Area" />
+              <Input name="city" value={formData.city} onChange={handleChange} label="City" />
+              <Input name="pincode" value={formData.pincode} onChange={handleChange} label="Pincode" />
+
+              <div className="pp-btn-row">
+                <button
+                  className="pp-btn-primary"
+                  disabled={!isChanged || loading}
+                  onClick={handleSave}
+                >
+                  {loading ? "Saving..." : "Save"}
+                </button>
 
                 <button
-                  className="user-edit-btn"
-                  onClick={() => setEditMode(true)}
+                  className="pp-btn-secondary"
+                  onClick={() => setEditMode(false)}
                 >
-                  Edit Profile
+                  Cancel
                 </button>
-              </>
-            ) : (
-              <>
-                <div className="user-floating-input">
-                  <input
-                    name="phoneNumber"
-                    value={formData.phoneNumber}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, "");
-                      if (value.length <= 10) {
-                        handleChange({ target: { name: "phoneNumber", value } });
-                      }
-                    }}
-                    placeholder=" "
-                  />
-                  <label>Phone Number</label>
-                </div>
-
-                <div className="user-floating-input">
-                  <input name="street" value={formData.street} onChange={handleChange} placeholder=" " />
-                  <label>Street</label>
-                </div>
-
-                <div className="user-floating-input">
-                  <input name="area" value={formData.area} onChange={handleChange} placeholder=" " />
-                  <label>Area</label>
-                </div>
-
-                <div className="user-floating-input">
-                  <input name="city" value={formData.city} onChange={handleChange} placeholder=" " />
-                  <label>City</label>
-                </div>
-
-                <div className="user-floating-input">
-                  <input
-                    name="pincode"
-                    value={formData.pincode}
-                    onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, "");
-                      if (value.length <= 6) {
-                        handleChange({ target: { name: "pincode", value } });
-                      }
-                    }}
-                    placeholder=" "
-                  />
-                  <label>Pincode</label>
-                </div>
-
-                <div className="user-btn-group">
-                  <button
-                    className={`user-save-btn ${!isChanged ? "user-disabled-btn" : ""}`}
-                    onClick={handleSave}
-                    disabled={!isChanged}
-                  >
-                    Save Changes
-                  </button>
-
-                  <button
-                    className="user-cancel-btn"
-                    onClick={handleCancel}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <OrderDetails />
     </>
   );
 }
+
+const Info = ({ label, value }) => (
+  <div className="pp-info-row">
+    <span>{label}</span>
+    <p>{value || "Not added"}</p>
+  </div>
+);
+
+const Input = ({ name, value, onChange, label }) => (
+  <div className="pp-input">
+    <input name={name} value={value} onChange={onChange} placeholder=" " />
+    <label>{label}</label>
+  </div>
+);
 
 export default ProfilePage;

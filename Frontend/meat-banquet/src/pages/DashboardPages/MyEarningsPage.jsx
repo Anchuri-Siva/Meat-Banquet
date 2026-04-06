@@ -6,7 +6,16 @@ function MyEarningsPage() {
   const [earnings, setEarnings] = useState({});
   const [loading, setLoading] = useState(true);
 
-  // ✅ ITEM LABEL FIX
+  const formatCurrency = (amount) =>
+    new Intl.NumberFormat("en-IN").format(amount);
+
+  const formatDate = (date) =>
+    new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+
   const getItemLabel = (item) => {
     const product = item.productId || {};
     const qty = item.quantity;
@@ -22,13 +31,9 @@ function MyEarningsPage() {
         return `${qty} × ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`;
       }
 
-      if (fw.pieces) {
-        return `${qty} × Pack of ${fw.pieces}`;
-      }
-
-      if (fw.minWeight && fw.maxWeight) {
+      if (fw.pieces) return `${qty} × Pack of ${fw.pieces}`;
+      if (fw.minWeight && fw.maxWeight)
         return `${qty} × (${fw.minWeight}-${fw.maxWeight}g)`;
-      }
 
       return `${qty} pack`;
     }
@@ -67,7 +72,6 @@ function MyEarningsPage() {
 
   return (
     <div className="earnings-container">
-
       <h2 className="earnings-title">My Earnings</h2>
 
       {loading && <p className="no-data">Loading...</p>}
@@ -82,16 +86,17 @@ function MyEarningsPage() {
 
           return (
             <div key={date} className="earning-card">
-
               <div className="earning-header">
-                <h3>{date}</h3>
+                <h3>{formatDate(date)}</h3>
 
-                <span className={`settlement-badge ${
-                  day.settlementStatus === "paid" ? "paid" : "pending"
-                }`}>
+                <span
+                  className={`settlement-badge ${
+                    day.settlementStatus === "paid" ? "paid" : "pending"
+                  }`}
+                >
                   {day.settlementStatus === "paid"
-                    ? "Amount Settled"
-                    : "Waiting for Settlement"}
+                    ? "Settled"
+                    : "Pending"}
                 </span>
               </div>
 
@@ -103,40 +108,40 @@ function MyEarningsPage() {
 
                 <div>
                   <p>Total Earnings</p>
-                  <h4>₹ {day.totalAmount}</h4>
+                  <h4>₹ {formatCurrency(day.totalAmount)}</h4>
                 </div>
               </div>
 
               <div className="order-list">
                 {day.orders.map((order) => (
                   <div key={order._id} className="order-box">
-
                     <p className="order-id">
                       Order: <span>{order._id}</span>
                     </p>
 
                     {order.items.map((item, i) => (
                       <div key={i} className="item-row">
-                        <span>{item.productId?.name}</span>
+                        <span className="item-name">
+                          {item.productId?.name || "Product"}
+                        </span>
 
-                        {/* ✅ FIXED */}
                         <span>{getItemLabel(item)}</span>
                       </div>
                     ))}
 
                     <p className="order-amount">
-                      ₹ {
+                      ₹{" "}
+                      {formatCurrency(
                         order.items.reduce(
-                          (sum, item) => sum + item.price * item.quantity,
+                          (sum, item) =>
+                            sum + item.price * item.quantity,
                           0
                         )
-                      }
+                      )}
                     </p>
-
                   </div>
                 ))}
               </div>
-
             </div>
           );
         })}
