@@ -85,7 +85,7 @@ function CurrentOrders() {
   // Socket
   useEffect(() => {
     if (socketRef.current?.connected) return;
-    const socket = io(import.meta.env.VITE_SOCKET_URL, { transports: ["websocket"] });
+    const socket = io(import.meta.env.VITE_SOCKET_URL, { transports: ["websocket"], withCredentials: true });
     socketRef.current = socket;
     socket.on("connect", () => socket.emit("joinAdminRoom"));
     socket.on("newOrder", () => {
