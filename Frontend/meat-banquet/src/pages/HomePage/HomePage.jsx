@@ -5,6 +5,7 @@ import Axios from 'axios'
 import { Link } from "react-router-dom"
 import './HomePage.css'
 import Footer from "../Footer/Footer"
+import Logo from '../../assets/logo.png'
 
 function fixedWeightLabel(fw) {
   if (!fw) return ""
@@ -60,7 +61,7 @@ function HomePage() {
                     <Link to={`/product/${product.productId}`}>
                       <div className="card h-100 shadow-sm">
                         <img
-                          src={product.image}
+                          src={product.image|| Logo}
                           alt={product.name}
                           className="card-img-top"
                           style={{ height: '180px', objectFit: 'cover' }}

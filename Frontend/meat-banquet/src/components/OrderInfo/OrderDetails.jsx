@@ -91,22 +91,41 @@ function OrderDetails() {
               </div>
 
               <div className="od-items">
-                {order.items.map((item, i) => {
-                  const qty = item.quantity || 0;
-                  const price = item.price || 0;
-                  const itemTotal = qty * price;
-                  itemsTotal += itemTotal;
-                  return (
-                    <div className="od-item-row" key={i}>
-                      <div>
-                        <p className="od-item-name">{item.productId?.name}</p>
-                        <p className="od-item-meta">{qty} kg × ₹{price}/kg</p>
-                      </div>
-                      <p className="od-item-price">₹{itemTotal}</p>
-                    </div>
-                  );
-                })}
+  {order.items.map((item, i) => {
+    const qty = item.quantity || 0;
+    const price = item.price || 0;
+    const product = item.productId || {};
+
+    const itemTotal = qty * price;
+    itemsTotal += itemTotal;
+
+    let label = "";
+
+    // ✅ FIXED WEIGHT
+    if (product.weightType === "fixed") {
+      label = `${qty} × ${fixedWeightLabel(product.fixedWeight)}`;
+    } 
+    // ✅ VARIABLE WEIGHT
+    else {
+      label = `${qty} ${product.unit || "kg"}`;
+    }
+
+    return (
+      <div className="od-item-row" key={i}>
+        <div>
+              <p className="od-item-name">{product?.name}</p>
+
+              {/* ✅ UPDATED META */}
+              <p className="od-item-meta">
+                {label} × ₹{price}
+              </p>
               </div>
+
+              <p className="od-item-price">₹{itemTotal}</p>
+              </div>
+            );
+          })}
+        </div>
 
               <div className="od-bill">
                 <div className="od-bill-row"><span>Items Total</span><span>₹{itemsTotal}</span></div>
