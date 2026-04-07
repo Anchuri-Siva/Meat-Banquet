@@ -5,7 +5,7 @@ const http = require('http')
 const { Server } = require('socket.io')
 const mongoose = require('mongoose')
 const cors = require('cors')
-const port = 5000
+const port = process.env.PORT || 5000
 
 // ROUTES
 const user = require('./routes/userRoutes')
@@ -18,8 +18,20 @@ const admin = require('./routes/adminRoutes')
 const server = http.createServer(app)
 
 // CORS CONFIG
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://localhost:3000"
+].filter(Boolean)
+
 const corsOptions = {
-  origin: [process.env.FRONTEND_URL],
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true)
+    } else {
+      callback(new Error("Not allowed by CORS"))
+    }
+  },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   credentials: true
 }
@@ -32,6 +44,7 @@ app.use(express.urlencoded({ extended: true }))
 // SOCKET.IO
 const io = new Server(server, {
   cors: corsOptions,
+  transports: ["websocket", "polling"],
   pingTimeout: 60000,      // wait 60s before closing idle connection
   pingInterval: 25000      // ping every 25s to keep alive
 })
@@ -57,7 +70,7 @@ io.on('connection', (socket) => {
 })
 
 // DB
-mongoose.connect(process.env.url)
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("Database Connected"))
   .catch((err) => console.log("DB Error:", err.message))
 
