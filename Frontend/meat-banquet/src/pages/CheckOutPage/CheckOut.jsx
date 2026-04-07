@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { useCart } from '../../context/CartContext'
 import Navbar from '../../components/NavBar/Navbar'
 import './CheckOut.css'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import Axios from 'axios'
 
 function fixedWeightLabel(fw) {
@@ -17,7 +17,20 @@ function fixedWeightLabel(fw) {
 
 function CheckOut() {
   const navigate = useNavigate()
-  const { cart, totalAmount, clearCart } = useCart()
+  const location = useLocation()
+  const { cart: contextCart, totalAmount: contextTotal, clearCart } = useCart()
+
+  // ── BUY NOW vs CART flow ─────────────────────────────────
+  // When the user clicks "Buy Now" on the dedicated page, we
+  // receive a buyNowCart via navigation state.  In that case we
+  // render ONLY that single item instead of the full cart.
+  const isBuyNow   = location.state?.from === 'buyNow'
+  const buyNowCart = location.state?.buyNowCart ?? []
+
+  const cart        = isBuyNow ? buyNowCart : contextCart
+  const totalAmount = isBuyNow
+    ? buyNowCart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+    : contextTotal
 
   const [address, setAddress] = useState(() => {
     const saved = localStorage.getItem("checkoutAddress")
@@ -56,7 +69,7 @@ function CheckOut() {
 
   const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value })
 
-  // Packaging: fixed products are already packed — charge flat ₹10 for them
+  // Packaging charge
   const packagingCharge = cart.reduce((total, item) => {
     if (item.weightType === 'fixed') return total + 10
     return total + 10 + (item.quantity - 1) * 5
@@ -89,9 +102,9 @@ function CheckOut() {
         deliveryAddress: address,
         packagingCharge,
         items: cart.map(item => ({
-          productId: item.productId,
-          quantity:  item.quantity,   // always 1 for fixed (set in CartContext)
-          price:     item.price,
+          productId:  item.productId,
+          quantity:   item.quantity,
+          price:      item.price,
           weightType: item.weightType || 'variable'
         }))
       }
@@ -101,7 +114,11 @@ function CheckOut() {
       alert(response.data.message)
       localStorage.setItem("lastUsedAddress", JSON.stringify(address))
       localStorage.removeItem("checkoutAddress")
-      clearCart()
+
+      // Only clear the persisted cart on a normal cart checkout,
+      // not on a buy-now flow (those items were never added to cart)
+      if (!isBuyNow) clearCart()
+
       navigate("/profile")
     } catch (error) {
       alert(error.response?.data?.message || "Order failed. Try again.")
@@ -140,7 +157,6 @@ function CheckOut() {
                   </span>
                 </div>
 
-                {/* Fixed product — show weight/piece info */}
                 {isFixed ? (
                   <>
                     {weightInfo && (

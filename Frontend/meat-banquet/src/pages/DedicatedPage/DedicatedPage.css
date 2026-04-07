@@ -262,9 +262,7 @@
 }
 
 /* ── VENDOR SECTION ── */
-.dp-vendor-section {
-  /* nothing special, inherits dp-card padding */
-}
+
 
 .dp-vendor-hint {
   font-size: 13px;
