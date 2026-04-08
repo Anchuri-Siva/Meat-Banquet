@@ -20,6 +20,7 @@ const server = http.createServer(app)
 // CORS CONFIG
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  process.env.FRONTEND_URL_2,
   "http://localhost:5173",
   "http://localhost:3000"
 ].filter(Boolean)
