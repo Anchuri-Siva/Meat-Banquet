@@ -1,12 +1,13 @@
 {
   "redirects": [
     {
-      "source": "http://meatbanquet.in/(.*)",
-      "destination": "https://www.meatbanquet.in/$1",
-      "permanent": true
-    },
-    {
-      "source": "https://meatbanquet.in/(.*)",
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "meatbanquet.in"
+        }
+      ],
       "destination": "https://www.meatbanquet.in/$1",
       "permanent": true
     }
