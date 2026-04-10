@@ -31,7 +31,7 @@ function OrderDetails() {
           import.meta.env.VITE_Order_Details_Url,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-        setOrders(res.data.myorders);
+        setOrders(res.data?.myorders || []);
       } catch (err) {
         console.log(err.response?.data?.message);
       }
@@ -59,7 +59,7 @@ function OrderDetails() {
   return (
   <div className="od-wrapper">
     <h1 className="od-title">Your Orders</h1>
-    {orders.length === 0 ? (
+    {!orders || orders.length === 0 ? (
       <p className="od-empty">No orders yet. Start shopping! 🛒</p>
     ) : (
       <div className="od-list">
@@ -69,7 +69,7 @@ function OrderDetails() {
             <div className="od-card" key={order._id}>
               <div className="od-top">
                 <div>
-                  <p className="od-order-id">#{order._id.slice(-8).toUpperCase()}</p>
+                  <p className="od-order-id">#{(order._id || "").slice(-8).toUpperCase()}</p>
                   <p className="od-vendor-name">{order.vendorId?.shopName}</p>
                 </div>
                 <span className={`od-badge ${order.status?.toLowerCase().replace(/\s+/g, "-")}`}>
@@ -91,7 +91,7 @@ function OrderDetails() {
               </div>
 
               <div className="od-items">
-  {order.items.map((item, i) => {
+  {order.items?.map((item, i) => {
     const qty = item.quantity || 0;
     const price = item.price || 0;
     const product = item.productId || {};
@@ -139,7 +139,9 @@ function OrderDetails() {
                   order.deliveryAddress?.city, order.deliveryAddress?.pincode]
                   .filter(Boolean).join(", ")}
               </p>
-              <p className="od-date">{new Date(order.createdAt).toLocaleString("en-GB")}</p>
+              <p className="od-date">{order.createdAt 
+                  ? new Date(order.createdAt).toLocaleString("en-GB") 
+                  : "N/A"}</p>
             </div>
           );
         })}

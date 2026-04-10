@@ -27,10 +27,13 @@ import VerifyOtp from './pages/ForgotPassword/VerifyOtp'
 import VerifyOtpVendor from './pages/ForgotPasswordVendors/VerifyOtpVendor'
 import ResetPasswordVendor from './pages/ForgotPasswordVendors/ResetPasswordVendor' 
 import ForgotPasswordVendor from './pages/ForgotPasswordVendors/ForgotPasswordVendor'
+import ScrollToTop from './components/Scroll/ScrollToTop'
+
 function App() {
 
   return (
     <>
+      <ScrollToTop />
         <Routes>
           <Route path="/signup" element={<Signup/>}/>
           <Route path="/login" element={<Login/>}/>
