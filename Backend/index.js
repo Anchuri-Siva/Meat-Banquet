@@ -71,10 +71,26 @@ io.on('connection', (socket) => {
 })
 
 // DB
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("Database Connected"))
-  .catch((err) => console.log("DB Error:", err.message))
+const startServer = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000
+    });
 
+    console.log("✅ Database Connected");
+    console.log("MONGO_URI:", process.env.MONGO_URI);
+
+    server.listen(port, () => {
+      console.log(`🚀 Server running on ${port}`);
+    });
+
+  } catch (err) {
+    console.log("❌ DB Connection Failed:", err.message);
+    process.exit(1); // stop app if DB fails
+  }
+};
+
+startServer();
 // HEALTH CHECK
 app.get('/', (req, res) => {
   res.send("API running...")
@@ -91,7 +107,3 @@ app.use('/api/admin', admin)
 process.on("uncaughtException", console.error)
 process.on("unhandledRejection", console.error)
 
-// START
-server.listen(port, () => {
-  console.log(`Server running on ${port}`)
-})

@@ -10,6 +10,11 @@ const upload = require("../middleware/upload")
 const sendEmail = require("../utils/sendEmail")
 const crypto = require("crypto")
 const generateOTP = require("../utils/generateOtp")
+const escapeRegex = (text) => {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+};
+
+
 
 vendorRouter.post( "/register",upload.single("shopImage"),async (req, res) => {
     try {
@@ -238,25 +243,39 @@ vendorRouter.put('/status',authenticateVendor, async(req,res)=>{
         res.status(500).json({err: error.message})
     }
 })
-vendorRouter.get('/products/:productId', async (req,res)=>{
-    try {
-        const {productId} = req.params
-        const product = await Product.findById(productId).lean();
-        if(!product){
-            return res.status(404).json({message:"Product not found"})
-        }
-        const products = await Product.find({name: new RegExp(`^${product.name}$`, 'i'),isAvailable: true}).populate({path:'vendorId',match:{isActive:true}})
-        const filteredProducts = products.filter(p=>p.vendorId?.isActive)
-        const lowestPrice = Math.min(...filteredProducts.map(p=>p.price))
-        res.status(200).json({
-            message: "Vendors with product info",
-            products: filteredProducts,
-            lowestPrice
-        })
-    } catch (error) {
-        res.status(500).json({message:error.message})
+
+
+vendorRouter.get('/products/:productId', async (req, res) => {
+  try {
+    const { productId } = req.params;
+
+    const product = await Product.findById(productId).lean();
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
     }
-})
+
+    const products = await Product.find({
+      name: new RegExp(`^${escapeRegex(product.name)}$`, 'i'),
+      isAvailable: true
+    }).populate({
+      path: 'vendorId',
+      match: { isActive: true }
+    });
+
+    const filteredProducts = products.filter(p => p.vendorId?.isActive);
+
+    const lowestPrice = Math.min(...filteredProducts.map(p => p.price));
+
+    res.status(200).json({
+      message: "Vendors with product info",
+      products: filteredProducts,
+      lowestPrice
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
 
 // ─── Replace the existing vendorRouter.post('/common', ...) with this ───────
