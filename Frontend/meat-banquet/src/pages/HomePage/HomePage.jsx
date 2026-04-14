@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react"
 import Navbar from "../../components/NavBar/Navbar"
 import VendorsBanner from "../../components/VendorsBanner/VendorsBanner"
 import Axios from 'axios'
-import { Link } from "react-router-dom"
+import { Link, useLoaderData } from "react-router-dom"
 import './HomePage.css'
 import Footer from "../Footer/Footer"
 import Logo from '../../assets/logo.png'
@@ -17,34 +16,29 @@ function fixedWeightLabel(fw) {
   return parts.join(" · ")
 }
 
+let cachedProducts = null
+
+export const homeLoader = async () => {
+  if (cachedProducts) {
+    return cachedProducts
+  }
+
+  try {
+    const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
+    cachedProducts = response.data.products
+    return cachedProducts
+  } catch (error) {
+    console.log(error)
+    return []
+  }
+}
+
 function HomePage() {
-  const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
-        setProducts(response.data.products)
-      } catch (error) {
-        console.log(error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchProducts()
-  }, [])
-
+  const products = useLoaderData();
   return (
     <>
-      <header>
-        <Navbar />
-      </header>
 
       <main className="container mt-4 body">
-        {loading ? (
-          <p className="loading-text">Finding fresh meat near you...</p>
-        ) : (
           <>
             <div className="hero-text">
               <h1>Fresh Meat <span>From Trusted Local Vendors</span></h1>
@@ -100,7 +94,6 @@ function HomePage() {
               })}
             </div>
           </>
-        )}
       </main>
 
       <div className="active-serving-vendors">

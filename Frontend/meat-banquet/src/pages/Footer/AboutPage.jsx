@@ -1,12 +1,11 @@
 import React from 'react'
 import './AboutPage.css'
 import Logo from '../../assets/logo.png'
-import NavBar from '../../components/NavBar/Navbar'
+
 
 function AboutPage() {
   return (
     <>
-      <NavBar />
 
       <div className="ab-page">
 

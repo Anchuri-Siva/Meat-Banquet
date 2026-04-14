@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Axios from 'axios'
 import './AllVendors.css'
 import { Link } from 'react-router-dom'
-import NavBar from '../../components/NavBar/Navbar'
+
 
 function AllVendors() {
 
@@ -35,7 +35,6 @@ function AllVendors() {
 
   return (
     <>
-      <NavBar />
 
       <main className="allvendors-wrapper">
 

@@ -27,7 +27,7 @@ function Footer() {
         {/* ── CONTACT ── */}
         <div className="ft-col">
           <h4 className="ft-col-title">Contact</h4>
-          <a href="mailto:meatbaquet255@gmail.com" className="ft-link">meatbaquet255@gmail.com</a>
+          <a href="mailto:meatbaquet255@gmail.com" className="ft-link">meatbanquet255@gmail.com</a>
           <a href="tel:+919948978547" className="ft-link">+91 99489 78547</a>
         </div>
 

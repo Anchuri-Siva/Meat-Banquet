@@ -1,16 +1,92 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider, createRoutesFromElements, Route } from 'react-router-dom'
 import App from './App.jsx'
-import { BrowserRouter } from 'react-router-dom'
 import { CartProvider } from './context/CartContext.jsx'
 
+// pages
+import Signup from './pages/SignupPage/Signup'
+import Login from './pages/LoginPage/Login'
+import HomePage from './pages/HomePage/HomePage'
+import DedicatedPage from './pages/DedicatedPage/DedicatedPage'
+import VendorDedicatedPage from './pages/VendorDedicatedPage/VendorDedicatedPage'
+import Cart from './pages/Cart/Cart'
+import CheckOut from './pages/CheckOutPage/CheckOut'
+import ProfilePage from './pages/Profile/ProfilePage'
+import VendorRegistrationPage from './pages/VendorRegistration/VendorRegistrationPage'
+import VendorLoginPage from './pages/VendorLogin/VendorLoginPage'
+import VendorProtectedRoute from './components/VendorProtectedRoute/VendorProtectedRoute'
+import VendorDashboard from './pages/VendorDashboard/VendorDashboard'
+import EditProductPage from './components/DashBoardComponents/Edit-ProductPage'
+import AdminProtectedRoute from './components/AdminProtectedRoute/AdminProtectedRoute'
+import AdminDashboard from './pages/AdminDashborad/AdminDashboard'
+import AdminLoginPage from './pages/AdminLogin/AdminLoginPage'
+import SearchResults from './components/NavBar/Searchbar'
+import UserTerms from './pages/TermsPage/UserTerms'
+import VendorTerms from './pages/TermsPage/VendorTerms'
+import AllVendors from './pages/Footer/AllVendors'
+import AboutPage from './pages/Footer/AboutPage'
+import ForgotPassword from './pages/ForgotPassword/ForgotPassword'
+import ResetPassword from './pages/ForgotPassword/ResetPassword'
+import VerifyOtp from './pages/ForgotPassword/VerifyOtp'
+import VerifyOtpVendor from './pages/ForgotPasswordVendors/VerifyOtpVendor'
+import ResetPasswordVendor from './pages/ForgotPasswordVendors/ResetPasswordVendor'
+import ForgotPasswordVendor from './pages/ForgotPasswordVendors/ForgotPasswordVendor'
+import { homeLoader } from './pages/HomePage/HomePage'
+import { dedicatedLoader } from './pages/DedicatedPage/DedicatedPage'
+
+
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route path="/" element={<App />}>
+      <Route index element={<HomePage />} loader={homeLoader} shouldRevalidate={() => false} />
+      <Route path="signup" element={<Signup />} />
+      <Route path="login" element={<Login />} />
+      <Route path="product/:id" element={<DedicatedPage />} loader={dedicatedLoader} />
+      <Route path="vendor/:id" element={<VendorDedicatedPage />} />
+      <Route path="cart" element={<Cart />} />
+      <Route path="checkout" element={<CheckOut />} />
+      <Route path="profile" element={<ProfilePage />} />
+
+      <Route path="vendor/register" element={<VendorRegistrationPage />} />
+      <Route path="vendor/login" element={<VendorLoginPage />} />
+
+      <Route path="vendor/dashboard" element={
+        <VendorProtectedRoute>
+          <VendorDashboard />
+        </VendorProtectedRoute>
+      } />
+
+      <Route path="vendor/edit-product/:id" element={<EditProductPage />} />
+
+      <Route path="admin/login" element={<AdminLoginPage />} />
+      <Route path="admin/dashboard" element={
+        <AdminProtectedRoute>
+          <AdminDashboard />
+        </AdminProtectedRoute>
+      } />
+
+      <Route path="search" element={<SearchResults />} />
+      <Route path="terms/user" element={<UserTerms />} />
+      <Route path="terms/vendor" element={<VendorTerms />} />
+      <Route path="allvendors" element={<AllVendors />} />
+      <Route path="aboutus" element={<AboutPage />} />
+
+      <Route path="forgot-password" element={<ForgotPassword />} />
+      <Route path="verify-otp" element={<VerifyOtp />} />
+      <Route path="reset-password" element={<ResetPassword />} />
+
+      <Route path="vendor/forgot-password" element={<ForgotPasswordVendor />} />
+      <Route path="vendor/verify-otp" element={<VerifyOtpVendor />} />
+      <Route path="vendor/reset-password" element={<ResetPasswordVendor />} />
+    </Route>
+  )
+)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
-      <CartProvider>
-        <App />
-      </CartProvider>
-    </BrowserRouter>
-  </StrictMode>,
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>
+  </StrictMode>
 )

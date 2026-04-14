@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import Navbar from "../../components/NavBar/Navbar";
 import Axios from "axios";
 import "./ProfilePage.css";
 import OrderDetails from "../../components/OrderInfo/OrderDetails";
@@ -80,7 +79,6 @@ function ProfilePage() {
 
   return (
     <>
-      <Navbar />
       <div className="prof-page">
         <div className="prof-inner">
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { useCart } from '../../context/CartContext'
-import Navbar from '../../components/NavBar/Navbar'
 import './CheckOut.css'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Axios from 'axios'
@@ -127,7 +126,6 @@ function CheckOut() {
 
   return (
     <>
-      <Navbar />
       <div className="co-page">
 
         {/* ── ORDER SUMMARY ── */}

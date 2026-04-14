@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import Axios from 'axios'
-import Navbar from './Navbar'
 import { useCart } from '../../context/CartContext'
 import './Search.css'
 
@@ -113,7 +112,6 @@ function SearchResults() {
 
   return (
     <>
-      <Navbar />
 
       <div className="sr-page">
 

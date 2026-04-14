@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import Axios from 'axios'
-import Navbar from '../../components/NavBar/Navbar'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLoaderData, useNavigation } from 'react-router-dom'
 import './DedicatedPage.css'
 import ProductVendorsBanner from '../../components/ProductVendorBanner/ProductVendorsBanner'
 import Logo from '../../assets/logo.png'
@@ -17,26 +16,31 @@ function fixedWeightLabel(fw) {
   return parts.join(" · ")
 }
 
+export const dedicatedLoader = async ({ params }) => {
+  try {
+    const res = await Axios.get(
+      `${import.meta.env.VITE_Product_Api_Url}/product/${params.id}`
+    )
+
+    return res.data.product
+  } catch (err) {
+    console.error(err)
+    throw new Response("Failed to load product", { status: 500 })
+  }
+}
 function DedicatedPage() {
   const { id } = useParams()
-  const [product, setProduct] = useState(null)
   const [selectedVendor, setSelectedVendor] = useState(null)
   const [selectedQuantity, setSelectedQuantity] = useState(1)
   const { cart, addToCart } = useCart()
   const [hasVendors, setHasVendors] = useState(true)
   const navigate = useNavigate()
+  const navigation = useNavigation()
+  const isLoading = navigation.state === "loading"  && navigation.location
 
-  useEffect(() => {
-    const getProduct = async () => {
-      try {
-        const res = await Axios.get(`${import.meta.env.VITE_Product_Api_Url}/product/${id}`)
-        setProduct(res.data.product)
-      } catch (err) {
-        console.error(err)
-      }
-    }
-    getProduct()
-  }, [id])
+  const product = useLoaderData()
+
+  
 
   useEffect(() => {
     // Reset vendor and quantity when navigating to a different product
@@ -76,7 +80,7 @@ function DedicatedPage() {
       return
     }
 
-    const existingItem = cart.find(item => item.productId === product._id)
+    const existingItem = cart.find(item => item.productId === product?._id)
     const existingQty = existingItem ? existingItem.quantity : 0
     const totalQty = existingQty + selectedQuantity
     const MAX_QTY = 4
@@ -121,11 +125,12 @@ function DedicatedPage() {
     })
   }
 
+  if (isLoading) {
+    return <div className="dp-skeleton">Loading product...</div>
+  }
+
   return (
     <>
-      <Navbar />
-
-      {product && (
         <div className="dp-page">
 
           {/* ── HERO IMAGE ── */}
@@ -275,7 +280,6 @@ function DedicatedPage() {
           </div>
 
         </div>
-      )}
     </>
   )
 }

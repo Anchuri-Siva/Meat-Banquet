@@ -2,7 +2,6 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './Cart.css'
 import { useCart } from '../../context/CartContext'
-import Navbar from '../../components/NavBar/Navbar'
 import CartVendorsBanner from '../../components/CartVendorBanner/CartVendorBanner'
 import CartMultiVendorsBanner from '../../components/CartMultiVendorBanner/CartMultiVendorBanner'
 
@@ -62,7 +61,6 @@ function Cart() {
 
   return (
     <>
-      <Navbar />
 
       <div className="cart-container">
         <h1>Your Cart</h1>
