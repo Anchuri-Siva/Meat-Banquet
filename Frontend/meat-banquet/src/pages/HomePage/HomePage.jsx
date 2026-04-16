@@ -1,4 +1,3 @@
-import Navbar from "../../components/NavBar/Navbar"
 import VendorsBanner from "../../components/VendorsBanner/VendorsBanner"
 import Axios from 'axios'
 import { Link, useLoaderData } from "react-router-dom"
@@ -16,20 +15,29 @@ function fixedWeightLabel(fw) {
   return parts.join(" · ")
 }
 
-let cachedProducts = null
 
 export const homeLoader = async () => {
-  if (cachedProducts) {
-    return cachedProducts
+  const cached = localStorage.getItem("products")
+  const cachedTime = localStorage.getItem("products_time")
+
+  const now = Date.now()
+  const TEN_MINUTES = 10 * 60 * 1000
+
+  // ✅ Use cache if it's fresh
+  if (cached && cachedTime && (now - cachedTime < TEN_MINUTES)) {
+    return JSON.parse(cached)
   }
 
   try {
     const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
-    cachedProducts = response.data.products
-    return cachedProducts
+
+    localStorage.setItem("products", JSON.stringify(response.data.products))
+    localStorage.setItem("products_time", now)
+
+    return response.data.products
   } catch (error) {
     console.log(error)
-    return []
+    return cached ? JSON.parse(cached) : []
   }
 }
 

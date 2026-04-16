@@ -34,23 +34,41 @@ import ResetPasswordVendor from './pages/ForgotPasswordVendors/ResetPasswordVend
 import ForgotPasswordVendor from './pages/ForgotPasswordVendors/ForgotPasswordVendor'
 import { homeLoader } from './pages/HomePage/HomePage'
 import { dedicatedLoader } from './pages/DedicatedPage/DedicatedPage'
+import UserLayout from './layout/UserLayout.jsx'
 
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<App />}>
-      <Route index element={<HomePage />} loader={homeLoader} shouldRevalidate={() => false} />
-      <Route path="signup" element={<Signup />} />
-      <Route path="login" element={<Login />} />
-      <Route path="product/:id" element={<DedicatedPage />} loader={dedicatedLoader} />
-      <Route path="vendor/:id" element={<VendorDedicatedPage />} />
-      <Route path="cart" element={<Cart />} />
-      <Route path="checkout" element={<CheckOut />} />
-      <Route path="profile" element={<ProfilePage />} />
 
+      {/* ✅ USER LAYOUT ROUTES */}
+      <Route element={<UserLayout />}>
+        <Route index element={<HomePage />} loader={homeLoader} shouldRevalidate={() => false} />
+        <Route path="signup" element={<Signup />} />
+        <Route path="login" element={<Login />} />
+        <Route path="product/:id" element={<DedicatedPage />} loader={dedicatedLoader} />
+        <Route path="vendor/:id" element={<VendorDedicatedPage />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="checkout" element={<CheckOut />} />
+        <Route path="profile" element={<ProfilePage />} />
+
+        <Route path="search" element={<SearchResults />} />
+        <Route path="terms/user" element={<UserTerms />} />
+        <Route path="allvendors" element={<AllVendors />} />
+        <Route path="aboutus" element={<AboutPage />} />
+
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="verify-otp" element={<VerifyOtp />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+      </Route>
+
+      {/* ❌ NO USER NAVBAR BELOW */}
+
+      {/* Vendor Auth */}
       <Route path="vendor/register" element={<VendorRegistrationPage />} />
       <Route path="vendor/login" element={<VendorLoginPage />} />
 
+      {/* Vendor Dashboard */}
       <Route path="vendor/dashboard" element={
         <VendorProtectedRoute>
           <VendorDashboard />
@@ -59,6 +77,7 @@ const router = createBrowserRouter(
 
       <Route path="vendor/edit-product/:id" element={<EditProductPage />} />
 
+      {/* Admin */}
       <Route path="admin/login" element={<AdminLoginPage />} />
       <Route path="admin/dashboard" element={
         <AdminProtectedRoute>
@@ -66,19 +85,11 @@ const router = createBrowserRouter(
         </AdminProtectedRoute>
       } />
 
-      <Route path="search" element={<SearchResults />} />
-      <Route path="terms/user" element={<UserTerms />} />
-      <Route path="terms/vendor" element={<VendorTerms />} />
-      <Route path="allvendors" element={<AllVendors />} />
-      <Route path="aboutus" element={<AboutPage />} />
-
-      <Route path="forgot-password" element={<ForgotPassword />} />
-      <Route path="verify-otp" element={<VerifyOtp />} />
-      <Route path="reset-password" element={<ResetPassword />} />
-
+      {/* Vendor forgot password */}
       <Route path="vendor/forgot-password" element={<ForgotPasswordVendor />} />
       <Route path="vendor/verify-otp" element={<VerifyOtpVendor />} />
       <Route path="vendor/reset-password" element={<ResetPasswordVendor />} />
+
     </Route>
   )
 )
