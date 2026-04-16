@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import './ErrorPage.css'
+import './Errorpage.css'
 
 function ErrorPage({ message }) {
   const navigate = useNavigate()
