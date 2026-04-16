@@ -17,27 +17,12 @@ function fixedWeightLabel(fw) {
 
 
 export const homeLoader = async () => {
-  const cached = localStorage.getItem("products")
-  const cachedTime = localStorage.getItem("products_time")
-
-  const now = Date.now()
-  const TEN_MINUTES = 10 * 60 * 1000
-
-  // ✅ Use cache if it's fresh
-  if (cached && cachedTime && (now - cachedTime < TEN_MINUTES)) {
-    return JSON.parse(cached)
-  }
-
   try {
     const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
-
-    localStorage.setItem("products", JSON.stringify(response.data.products))
-    localStorage.setItem("products_time", now)
-
     return response.data.products
   } catch (error) {
     console.log(error)
-    return cached ? JSON.parse(cached) : []
+    return []
   }
 }
 
@@ -54,52 +39,56 @@ function HomePage() {
             </div>
 
             <div className="row g-3">
-              {products?.map((product) => {
-                const isFixed = product.weightType === 'fixed'
-                const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
+              {products && products.length > 0 ? (
+                products.map((product) => {
+                  const isFixed = product.weightType === 'fixed'
+                  const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
 
-                return (
-                  <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                    <Link to={`/product/${product.productId}`}>
-                      <div className="card h-100 shadow-sm">
-                        <img
-                          src={product.image|| Logo}
-                          alt={product.name}
-                          className="card-img-top"
-                          style={{ height: '180px', objectFit: 'cover' }}
-                        />
-                        <div className="card-body">
-                          <h5 className="card-title">{product.name}</h5>
+                  return (
+                    <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
+                      <Link to={`/product/${product.productId}`}>
+                        <div className="card h-100 shadow-sm">
+                          <img
+                            src={product.image || Logo}
+                            alt={product.name}
+                            className="card-img-top"
+                            style={{ height: '180px', objectFit: 'cover' }}
+                          />
+                          <div className="card-body">
+                            <h5 className="card-title">{product.name}</h5>
 
-                          {isFixed ? (
-                            <>
-                              <p className="card-text text-muted">
-                                ₹{product.lowestPrice} / pack
-                              </p>
-                              {weightInfo && (
-                                <p className="card-text" style={{ fontSize: '12px', color: '#888' }}>
-                                  📦 {weightInfo}
+                            {isFixed ? (
+                              <>
+                                <p className="card-text text-muted">
+                                  ₹{product.lowestPrice} / pack
                                 </p>
-                              )}
-                            </>
-                          ) : (
-                            <p className="card-text text-muted">
-                              Starting from ₹{product.lowestPrice}/{product.unit}
-                            </p>
-                          )}
+                                {weightInfo && (
+                                  <p className="card-text" style={{ fontSize: '12px', color: '#888' }}>
+                                    📦 {weightInfo}
+                                  </p>
+                                )}
+                              </>
+                            ) : (
+                              <p className="card-text text-muted">
+                                Starting from ₹{product.lowestPrice}/{product.unit}
+                              </p>
+                            )}
 
-                          <button
-                            className="btn btn-sm w-100"
-                            style={{ background: '#7A1E1E', color: 'white' }}
-                          >
-                            View Vendors
-                          </button>
+                            <button
+                              className="btn btn-sm w-100"
+                              style={{ background: '#7A1E1E', color: 'white' }}
+                            >
+                              View Vendors
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    </Link>
-                  </div>
-                )
-              })}
+                      </Link>
+                    </div>
+                  )
+                })
+              ) : (
+                <h4>No products available</h4>
+              )}
             </div>
           </>
       </main>

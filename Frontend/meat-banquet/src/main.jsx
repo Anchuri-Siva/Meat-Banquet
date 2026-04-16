@@ -35,19 +35,19 @@ import ForgotPasswordVendor from './pages/ForgotPasswordVendors/ForgotPasswordVe
 import { homeLoader } from './pages/HomePage/HomePage'
 import { dedicatedLoader } from './pages/DedicatedPage/DedicatedPage'
 import UserLayout from './layout/UserLayout.jsx'
-
+import ErrorPage from './pages/ErrorPage/ErrorPage.jsx'
 
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route path="/" element={<App />}>
+    <Route path="/" element={<App />} errorElement={<ErrorPage message="Something went wrong 😢" />}>
 
       {/* ✅ USER LAYOUT ROUTES */}
       <Route element={<UserLayout />}>
-        <Route index element={<HomePage />} loader={homeLoader} shouldRevalidate={() => false} />
+        <Route index element={<HomePage />} loader={homeLoader} errorElement={<ErrorPage message="Failed to load products 😢" />} />
         <Route path="signup" element={<Signup />} />
         <Route path="login" element={<Login />} />
-        <Route path="product/:id" element={<DedicatedPage />} loader={dedicatedLoader} />
-        <Route path="vendor/:id" element={<VendorDedicatedPage />} />
+        <Route path="product/:id" element={<DedicatedPage />} loader={dedicatedLoader} errorElement={<ErrorPage message="Product not available ❌" />} />
+        <Route path="vendor/:id" element={<VendorDedicatedPage />}  errorElement={<ErrorPage message="Vendor not available ❌" />}/>
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<CheckOut />} />
         <Route path="profile" element={<ProfilePage />} />
@@ -89,6 +89,11 @@ const router = createBrowserRouter(
       <Route path="vendor/forgot-password" element={<ForgotPasswordVendor />} />
       <Route path="vendor/verify-otp" element={<VerifyOtpVendor />} />
       <Route path="vendor/reset-password" element={<ResetPasswordVendor />} />
+
+      <Route 
+        path="*" 
+        element={<ErrorPage message="Page not found 🚫" />} 
+      />
 
     </Route>
   )

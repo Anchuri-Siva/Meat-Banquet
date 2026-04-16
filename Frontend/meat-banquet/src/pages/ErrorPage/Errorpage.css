@@ -1,0 +1,42 @@
+.error-container {
+  text-align: center;
+  margin-top: 80px;
+}
+
+.error-title {
+  font-size: 24px;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.error-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.retry-btn {
+  padding: 10px 20px;
+  background: #7A1E1E;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.home-btn {
+  padding: 10px 20px;
+  border: 1px solid #7A1E1E;
+  background: white;
+  color: #7A1E1E;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.retry-btn:hover {
+  background: #5e1515;
+}
+
+.home-btn:hover {
+  background: #f8f8f8;
+}
