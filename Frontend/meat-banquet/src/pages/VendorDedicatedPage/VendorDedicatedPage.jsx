@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import Axios from 'axios'
-import Navbar from '../../components/NavBar/Navbar'
 import './VendorDedicatedPage.css'
 import { useParams } from 'react-router-dom'
 import { useCart } from '../../context/CartContext'
@@ -38,7 +37,6 @@ function VendorDedicatedPage() {
 
   return (
     <>
-      <Navbar />
 
       {vendor && (
         <>
