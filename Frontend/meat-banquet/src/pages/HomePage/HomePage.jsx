@@ -70,7 +70,7 @@ function HomePage() {
                               </>
                             ) : (
                               <p className="card-text text-muted">
-                                Starting from ₹{product.lowestPrice}/{product.unit}
+                                Starting from ₹{(product.lowestPrice / 2).toFixed(0)} / 500g
                               </p>
                             )}
 

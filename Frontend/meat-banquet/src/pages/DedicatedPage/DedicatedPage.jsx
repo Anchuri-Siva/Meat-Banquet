@@ -31,7 +31,7 @@ export const dedicatedLoader = async ({ params }) => {
 function DedicatedPage() {
   const { id } = useParams()
   const [selectedVendor, setSelectedVendor] = useState(null)
-  const [selectedQuantity, setSelectedQuantity] = useState(1)
+  const [selectedQuantity, setSelectedQuantity] = useState(0.5)
   const { cart, addToCart } = useCart()
   const [hasVendors, setHasVendors] = useState(true)
   const navigate = useNavigate()
@@ -45,7 +45,7 @@ function DedicatedPage() {
   useEffect(() => {
     // Reset vendor and quantity when navigating to a different product
     setSelectedVendor(null)
-    setSelectedQuantity(1)
+    setSelectedQuantity(0.5)
   }, [id])
 
   const isFixed = product?.weightType === 'fixed'
@@ -166,8 +166,13 @@ function DedicatedPage() {
                 </div>
               </div>
               <div className="dp-price-block">
-                <span className="dp-price">₹{activePrice}</span>
-                <span className="dp-unit">{isFixed ? '/ pack' : `/ ${product.unit}`}</span>
+                <span className="dp-price">
+                  ₹{(activePrice * selectedQuantity)}
+                </span>
+
+                <span className="dp-unit">
+                  {isFixed ? '/ pack' : (selectedQuantity === 0.5) ? '/ 500g' : `/ ${selectedQuantity} kg`}
+                </span>
               </div>
             </div>
 
@@ -189,7 +194,7 @@ function DedicatedPage() {
             {/* QUANTITY — variable only */}
             {!isFixed && (
               <div className="dp-qty-section">
-                <p className="dp-section-label">Select Quantity</p>
+                <p className="dp-section-label">Choose Quantity (Start with 500g)</p>
                 <div className="dp-qty-chips">
                   {quantityOptions.map((opt) => (
                     <button
@@ -262,7 +267,9 @@ function DedicatedPage() {
             <div className="dp-bottom-summary">
               {isFixed
                 ? <span className="dp-bottom-qty">1 pack</span>
-                : <span className="dp-bottom-qty">{selectedQuantity < 1 ? '500g' : `${selectedQuantity}kg`}</span>
+                : <span className="dp-bottom-qty">
+                    {`${selectedQuantity} kg`}
+                  </span>
               }
               <span className="dp-bottom-total">₹{totalPrice}</span>
             </div>
