@@ -5,7 +5,15 @@ const Vendor = require('../models/Vendor')
 const { authenticateVendor } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 
-// ── HELPER: build fixedWeight object from req.body ────────────
+// ── CACHE ─────────────────────────────────────────────────────
+const lowestCache = { data: null, at: 0, TTL: 60_000 }
+
+function invalidateCache() {
+    lowestCache.data = null
+    lowestCache.at = 0
+}
+// ──────────────────────────────────────────────────────────────
+
 const parseFixedWeight = (body) => {
     const fw = {}
     if (body.minWeight !== undefined && body.minWeight !== "")
@@ -20,20 +28,10 @@ const parseFixedWeight = (body) => {
 // ─── ADD PRODUCT ─────────────────────────────────────────────
 productRoutes.post("/addproduct", authenticateVendor, upload.single("image"), async (req, res) => {
     try {
-        const {
-            name,
-            price,
-            preparationTime,
-            description,
-            weightType,  // "variable" | "fixed"
-            unit,        // only for variable
-            category
-        } = req.body
-
+        const { name, price, preparationTime, description, weightType, unit, category } = req.body
         const vendorId = req.vendor.id
         const image = req.file?.path
 
-        // Duplicate check
         const existingProduct = await Product.findOne({
             name: { $regex: new RegExp(`^${name}$`, "i") },
             vendorId
@@ -44,18 +42,15 @@ productRoutes.post("/addproduct", authenticateVendor, upload.single("image"), as
 
         const type = weightType === 'fixed' ? 'fixed' : 'variable'
 
-        // Validate unit for variable products
         if (type === 'variable' && !unit) {
             return res.status(400).json({ message: "Unit is required for variable weight products" })
         }
 
         const productData = {
-            name,
-            image,
+            name, image,
             price: Number(price),
             preparationTime: preparationTime ? Number(preparationTime) : undefined,
-            description,
-            vendorId,
+            description, vendorId,
             isAvailable: true,
             weightType: type,
             category: category || 'General'
@@ -64,7 +59,6 @@ productRoutes.post("/addproduct", authenticateVendor, upload.single("image"), as
         if (type === 'variable') {
             productData.unit = unit
         } else {
-            // Parse fixedWeight fields
             const fw = parseFixedWeight(req.body)
             if (!fw || Object.keys(fw).length === 0) {
                 return res.status(400).json({
@@ -76,11 +70,11 @@ productRoutes.post("/addproduct", authenticateVendor, upload.single("image"), as
 
         const addProduct = new Product(productData)
         const saveProduct = await addProduct.save()
-
         await Vendor.findByIdAndUpdate(vendorId, { $push: { itemMenu: saveProduct._id } })
 
-        res.status(201).json({ message: "Item saved", item: saveProduct })
+        invalidateCache() // 👈 bust cache when product is added
 
+        res.status(201).json({ message: "Item saved", item: saveProduct })
     } catch (err) {
         console.log(err)
         res.status(500).json({ error: err.message })
@@ -97,9 +91,19 @@ productRoutes.get('/allproducts', async (req, res) => {
     }
 })
 
-// ─── LOWEST PRICE (for home feed) ───────────────────────────
+// ─── LOWEST PRICE ────────────────────────────────────────────
 productRoutes.get('/lowest', async (req, res) => {
     try {
+        // ── serve from cache if still fresh ──────────────────
+        if (lowestCache.data && Date.now() - lowestCache.at < lowestCache.TTL) {
+            return res.status(200).json({
+                message: "Products with lowest price.",
+                Count: lowestCache.data.length,
+                products: lowestCache.data
+            })
+        }
+
+        // ── hit DB ────────────────────────────────────────────
         const products = await Product.aggregate([
             {
                 $addFields: {
@@ -134,6 +138,10 @@ productRoutes.get('/lowest', async (req, res) => {
             { $sort: { name: 1 } }
         ])
 
+        // ── store in cache ────────────────────────────────────
+        lowestCache.data = products
+        lowestCache.at = Date.now()
+
         res.status(200).json({
             message: "Products with lowest price.",
             Count: products.length,
@@ -165,43 +173,26 @@ productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req
         const vendorId = req.vendor.id
 
         const product = await Product.findById(id)
-        if (!product) {
-            return res.status(404).json({ message: "Product not found" })
-        }
-        if (product.vendorId.toString() !== vendorId) {
-            return res.status(403).json({ message: "Unauthorized" })
-        }
+        if (!product) return res.status(404).json({ message: "Product not found" })
+        if (product.vendorId.toString() !== vendorId) return res.status(403).json({ message: "Unauthorized" })
 
-        const {
-            name,
-            price,
-            preparationTime,
-            unit,
-            description,
-            isAvailable,
-            weightType,
-            category
-        } = req.body
+        const { name, price, preparationTime, unit, description, isAvailable, weightType, category } = req.body
 
-        // Update common fields
-        if (name)             product.name = name
-        if (price)            product.price = Number(price)
-        if (description !== undefined) product.description = description
-        if (preparationTime)  product.preparationTime = Number(preparationTime)
-        if (isAvailable !== undefined) product.isAvailable = isAvailable
-        if (category)         product.category = category
+        if (name)                          product.name = name
+        if (price)                         product.price = Number(price)
+        if (description !== undefined)     product.description = description
+        if (preparationTime)               product.preparationTime = Number(preparationTime)
+        if (isAvailable !== undefined)     product.isAvailable = isAvailable
+        if (category)                      product.category = category
 
-        // Handle type switch or same-type update
         const newType = weightType || product.weightType
-
         if (newType === 'variable') {
             product.weightType = 'variable'
             if (unit) product.unit = unit
-            product.fixedWeight = undefined  // clear if switching from fixed
+            product.fixedWeight = undefined
         } else if (newType === 'fixed') {
             product.weightType = 'fixed'
-            product.unit = undefined  // clear if switching from variable
-
+            product.unit = undefined
             const fw = parseFixedWeight(req.body)
             if (fw && Object.keys(fw).length > 0) {
                 product.fixedWeight = {
@@ -211,14 +202,13 @@ productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req
             }
         }
 
-        if (req.file) {
-            product.image = req.file.path
-        }
+        if (req.file) product.image = req.file.path
 
         const updatedProduct = await product.save()
 
-        res.status(200).json({ message: "Product updated successfully", product: updatedProduct })
+        invalidateCache() // 👈 bust cache when product is updated
 
+        res.status(200).json({ message: "Product updated successfully", product: updatedProduct })
     } catch (error) {
         res.status(500).json({ message: error.message })
     }
@@ -231,18 +221,15 @@ productRoutes.delete("/:id", authenticateVendor, async (req, res) => {
         const vendorId = req.vendor.id
 
         const product = await Product.findById(id)
-        if (!product) {
-            return res.status(404).json({ message: "Product not found" })
-        }
-        if (product.vendorId.toString() !== vendorId) {
-            return res.status(403).json({ message: "Unauthorized" })
-        }
+        if (!product) return res.status(404).json({ message: "Product not found" })
+        if (product.vendorId.toString() !== vendorId) return res.status(403).json({ message: "Unauthorized" })
 
         await Product.findByIdAndDelete(id)
         await Vendor.findByIdAndUpdate(vendorId, { $pull: { itemMenu: id } })
 
-        res.status(200).json({ message: "Product deleted successfully" })
+        invalidateCache() // 👈 bust cache when product is deleted
 
+        res.status(200).json({ message: "Product deleted successfully" })
     } catch (error) {
         res.status(500).json({ message: error.message })
     }
@@ -252,9 +239,7 @@ productRoutes.delete("/:id", authenticateVendor, async (req, res) => {
 productRoutes.get('/:id', async (req, res) => {
     try {
         const product = await Product.findById(req.params.id)
-        if (!product) {
-            return res.status(404).json({ message: "Product not found" })
-        }
+        if (!product) return res.status(404).json({ message: "Product not found" })
         res.status(200).json({ message: "Single Product", product })
     } catch (error) {
         res.status(500).json({ message: error.message })

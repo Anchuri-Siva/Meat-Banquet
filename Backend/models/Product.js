@@ -43,6 +43,9 @@ const schema = mongoose.Schema({
 
 }, { timestamps: true })
 
+schema.index({ name: 1, price: 1 })
+
+
 const Product = mongoose.model("Product", schema)
 
 module.exports = Product

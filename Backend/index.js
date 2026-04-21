@@ -78,7 +78,12 @@ const startServer = async () => {
     });
 
     console.log("✅ Database Connected");
-    console.log("MONGO_URI:", process.env.MONGO_URI);
+
+    await mongoose.connection.collection('products').createIndex(
+      { name: 1, price: 1 },
+      { background: true }
+    )
+    console.log("✅ Product index ensured")
 
     server.listen(port, () => {
       console.log(`🚀 Server running on ${port}`);
