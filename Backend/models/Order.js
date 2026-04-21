@@ -50,7 +50,7 @@ const schema = mongoose.Schema({
 
     deliveryCharges: {
         type: Number,
-        default: 30
+        default: 20
     },
 
     totalAmount: Number,

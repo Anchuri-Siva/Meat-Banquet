@@ -69,12 +69,18 @@ function CheckOut() {
   const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value })
 
   // Packaging charge
-  const packagingCharge = cart.reduce((total, item) => {
-    if (item.weightType === 'fixed') return total + 10
-    return total + 10 + (item.quantity - 1) * 5
+ const packagingCharge = cart.reduce((total, item) => {
+
+    if (item.weightType === 'fixed') {
+      return total + 10
+    }
+
+    // variable products
+    return total + (item.quantity * 10)
+
   }, 0)
 
-  const deliveryCharge = 30
+  const deliveryCharge = 20
   const finalAmount = totalAmount + packagingCharge + deliveryCharge
 
   const canPlaceOrder =
