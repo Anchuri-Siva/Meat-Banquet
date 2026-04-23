@@ -48,8 +48,9 @@ function HomePage() {
                     <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
                       <Link to={`/product/${product.productId}`}>
                         <div className="card h-100 shadow-sm">
+                        
                           <img
-                            src={product.image || Logo}
+                            src={product.image ? `${product.image}?v=${new Date(product.updatedAt).getTime()}` : Logo}
                             alt={product.name}
                             className="card-img-top"
                             style={{ height: '180px', objectFit: 'cover' }}

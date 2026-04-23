@@ -10,6 +10,7 @@ const Product = require('../models/Product')
 const User = require('../models/User')
 const {verifyAdmin} = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
+const { invalidateCache } = require('../utils/cache')
 
 // ── HELPER ────────────────────────────────────────────────────
 const parseFixedWeight = (body) => {
@@ -676,7 +677,10 @@ adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), asy
         const saved = await product.save()
  
         vendor.itemMenu.push(saved._id)
+        
         await vendor.save()
+
+        invalidateCache()
  
         res.status(201).json({ success: true, data: saved })
  
@@ -733,7 +737,11 @@ adminRouter.put("/product/:id", verifyAdmin, upload.single("image"), async (req,
         }
  
         const updated = await product.save()
- 
+
+        // ✅ INVALIDATE CACHE HERE
+        invalidateCache()
+
+        
         res.json({ success: true, data: updated })
  
     } catch (err) {
@@ -752,7 +760,7 @@ adminRouter.delete("/vendor/:vendorId/product/:productId", verifyAdmin, async (r
     await Vendor.findByIdAndUpdate(vendorId, {
       $pull: { itemMenu: productId }
     })
-
+    invalidateCache()  
     res.json({ success: true, message: "Product deleted" })
 
   } catch (err) {

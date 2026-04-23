@@ -4,14 +4,11 @@ const Product = require('../models/Product')
 const Vendor = require('../models/Vendor')
 const { authenticateVendor } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
+const {lowestCache, invalidateCache} = require('../utils/cache')
 
-// ── CACHE ─────────────────────────────────────────────────────
-const lowestCache = { data: null, at: 0, TTL: 60_000 }
 
-function invalidateCache() {
-    lowestCache.data = null
-    lowestCache.at = 0
-}
+
+
 // ──────────────────────────────────────────────────────────────
 
 const parseFixedWeight = (body) => {
@@ -110,7 +107,7 @@ productRoutes.get('/lowest', async (req, res) => {
                     normalizedName: { $toLower: { $trim: { input: "$name" } } }
                 }
             },
-            { $sort: { price: 1 } },
+            { $sort: { price: 1, updatedAt: -1 } },
             {
                 $group: {
                     _id: "$normalizedName",
@@ -120,7 +117,8 @@ productRoutes.get('/lowest', async (req, res) => {
                     unit:        { $first: "$unit" },
                     weightType:  { $first: "$weightType" },
                     fixedWeight: { $first: "$fixedWeight" },
-                    lowestPrice: { $first: "$price" }
+                    lowestPrice: { $first: "$price" },
+                    updatedAt: { $max: "$updatedAt" }
                 }
             },
             {
@@ -132,7 +130,8 @@ productRoutes.get('/lowest', async (req, res) => {
                     unit: 1,
                     weightType: 1,
                     fixedWeight: 1,
-                    lowestPrice: 1
+                    lowestPrice: 1,
+                    updatedAt: 1 
                 }
             },
             { $sort: { name: 1 } }
@@ -202,7 +201,9 @@ productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req
             }
         }
 
-        if (req.file) product.image = req.file.path
+        if (req.file?.path) {
+            product.image = req.file.path
+        }
 
         const updatedProduct = await product.save()
 
