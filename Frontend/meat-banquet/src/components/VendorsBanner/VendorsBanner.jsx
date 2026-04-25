@@ -31,73 +31,76 @@ function VendorsBanner() {
   }, [])
 
   return (
-    <main className="vendors-wrapper">
+  <main className="vendors-wrapper">
 
-      {loading ? (
-        <h2>Loading...</h2>
-      ) : (
-        <>
-          <h2 className="vendors-title">
-            Active Vendors At this moment
-          </h2>
+    {loading ? (
+      <h2>Loading...</h2>
+    ) : activeVendors.length === 0 ? (
+      
+      // ✅ EMPTY STATE UI
+      <div className="no-vendors">
+        <h2>No Vendors Available Right Now 😔</h2>
+        <p>
+          Currently, no vendors are active.
+        </p>
+        <p>
+          🕒 You can place orders between <strong>7:00 AM – 9:00 PM</strong>
+        </p>
+        <p>
+          🛒 Add items to your cart and come back during active hours!
+        </p>
+      </div>
 
-          <div className="row g-3">
+    ) : (
+      <>
+        <h2 className="vendors-title">
+          Active Vendors At this moment
+        </h2>
 
-            {activeVendors.map((vendor) => (
+        <div className="row g-3">
+          {activeVendors.map((vendor) => (
+            <div key={vendor._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
 
-              <div key={vendor._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
+              <Link to={`/vendor/${vendor._id}`}>
+                <div className="vendor-card">
 
-                <Link to={`/vendor/${vendor._id}`}>
+                  <div className="image-wrapper">
+                    <img
+                      src={vendor.shopImage}
+                      alt={vendor.shopName}
+                      className="vendor-img"
+                    />
 
-                  <div className="vendor-card">
-
-                    {/* IMAGE */}
-                    <div className="image-wrapper">
-
-                      <img
-                        src={vendor.shopImage}
-                        alt={vendor.shopName}
-                        className="vendor-img"
-                      />
-
-                      {/* ✅ STATUS BADGE */}
-                      <span className={`status-badge ${vendor.isActive ? "open" : "closed"}`}>
-                        {vendor.isActive ? "Open" : "Closed"}
-                      </span>
-
-                    </div>
-
-                    {/* BODY */}
-                    <div className="vendor-body">
-
-                      <h5 className="vendor-title">
-                        {vendor.shopName}
-                      </h5>
-
-                      <p className="vendor-city">
-                        📍 {vendor.shopAddress?.area}, {vendor.shopAddress?.city}
-                      </p>
-
-                      <button className="vendor-btn">
-                        View Shop
-                      </button>
-
-                    </div>
-
+                    <span className={`status-badge ${vendor.isActive ? "open" : "closed"}`}>
+                      {vendor.isActive ? "Open" : "Closed"}
+                    </span>
                   </div>
 
-                </Link>
+                  <div className="vendor-body">
+                    <h5 className="vendor-title">
+                      {vendor.shopName}
+                    </h5>
 
-              </div>
+                    <p className="vendor-city">
+                      📍 {vendor.shopAddress?.area}, {vendor.shopAddress?.city}
+                    </p>
 
-            ))}
+                    <button className="vendor-btn">
+                      View Shop
+                    </button>
+                  </div>
 
-          </div>
-        </>
-      )}
+                </div>
+              </Link>
 
-    </main>
-  )
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+
+  </main>
+)
 }
 
 export default VendorsBanner
