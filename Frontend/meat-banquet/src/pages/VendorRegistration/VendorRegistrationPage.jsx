@@ -196,7 +196,7 @@ function VendorRegistrationPage() {
                 checked={isChecked}
                 onChange={(e)=>setIsChecked(e.target.checked)} />
               <label>
-                I agree to <Link to="/terms/vendor">Policies</Link>
+                 I agree to <Link to="/terms/vendor">Policies</Link>
               </label>
             </div>
 

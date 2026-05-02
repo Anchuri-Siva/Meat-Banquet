@@ -54,6 +54,7 @@ const router = createBrowserRouter(
 
         <Route path="search" element={<SearchResults />} />
         <Route path="terms/user" element={<UserTerms />} />
+        <Route path="terms/vendor" element={<VendorTerms />} />
         <Route path="allvendors" element={<AllVendors />} />
         <Route path="aboutus" element={<AboutPage />} />
 
