@@ -256,13 +256,22 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
     const result = {};
 
     orders.forEach((order) => {
-      const date = new Date(order.createdAt).toLocaleDateString();
+      const rawDate = new Date(order.createdAt).toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata"
+      }); // YYYY-MM-DD ✅
+
+      const [year, month, day] = rawDate.split("-");
+
+      const displayDate = `${month}-${day}-${year}`;
+      const date = rawDate; // ✅ use this as key
       const vendorId = order.vendorId._id.toString();
 
       if (!result[date]) {
         result[date] = {
+          displayDate, 
           totalOrders: 0,
           totalCommission: 0,
+          totalItemsTotal: 0, // ✅ ADD THIS
           totalDelivery: 0,
           totalPackaging: 0,
           totalRevenue: 0,
@@ -274,6 +283,7 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
         result[date].vendors[vendorId] = {
           vendor: order.vendorId,
           totalOrders: 0,
+          totalItemsTotal: 0,
           totalCommission: 0,
           totalDelivery: 0,
           totalPackaging: 0,
@@ -282,7 +292,7 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
       }
 
       const itemsTotal = order.itemsTotal || 0;
-      const commission = Math.round(itemsTotal * 0.08);
+      const commission = Number((itemsTotal * 0.08).toFixed(2));
       const delivery = order.deliveryCharges || 0;
       const packaging = order.packagingCharge || 0;
 
@@ -296,6 +306,7 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
 
       // 🔹 VENDOR TOTALS
       result[date].vendors[vendorId].totalOrders += 1;
+      result[date].vendors[vendorId].totalItemsTotal += itemsTotal;
       result[date].vendors[vendorId].totalCommission += commission;
       result[date].vendors[vendorId].totalDelivery += delivery;
       result[date].vendors[vendorId].totalPackaging += packaging;
@@ -303,6 +314,7 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
       // 🔹 DAY TOTALS
       result[date].totalOrders += 1;
       result[date].totalCommission += commission;
+      result[date].totalItemsTotal += itemsTotal;
       result[date].totalDelivery += delivery;
       result[date].totalPackaging += packaging;
     });
@@ -310,7 +322,7 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
     // 🔥 FINAL DAY REVENUE
     Object.keys(result).forEach(date => {
       result[date].totalRevenue =
-        result[date].totalCommission +
+        result[date].totalItemsTotal +
         result[date].totalDelivery +
         result[date].totalPackaging;
     });

@@ -54,7 +54,7 @@ function MyEarnings() {
 
               {/* 📅 DAY HEADER */}
               <div className="day-header">
-                <h3>{date}</h3>
+                <h3>{day.displayDate}</h3>
 
                 <div className="day-summary">
                   <p>Total Orders</p>
