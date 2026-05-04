@@ -244,11 +244,10 @@ adminRouter.post("/mark-settlement-paid", verifyAdmin, async (req, res) => {
   }
 });
 
+// ─── MY EARNINGS ─────────────────────────────────────────────
 adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
   try {
-    const orders = await Order.find({
-      status: "delivered"
-    })
+    const orders = await Order.find({ status: "delivered" })
       .populate("vendorId", "shopName")
       .populate("items.productId", "name")
       .sort({ createdAt: -1 });
@@ -258,73 +257,77 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
     orders.forEach((order) => {
       const rawDate = new Date(order.createdAt).toLocaleDateString("en-CA", {
         timeZone: "Asia/Kolkata"
-      }); // YYYY-MM-DD ✅
+      });
 
       const [year, month, day] = rawDate.split("-");
-
       const displayDate = `${month}-${day}-${year}`;
-      const date = rawDate; // ✅ use this as key
       const vendorId = order.vendorId._id.toString();
 
-      if (!result[date]) {
-        result[date] = {
-          displayDate, 
-          totalOrders: 0,
+      // ✅ Always calculate from itemsTotal at 8%
+      const itemsTotal  = order.itemsTotal       || 0;
+      const delivery    = order.deliveryCharges  || 0;
+      const packaging   = order.packagingCharge  || 0;
+      const commission  = Number((itemsTotal * 0.08).toFixed(2)); // 120 × 0.08 = ₹9.60
+
+      if (!result[rawDate]) {
+        result[rawDate] = {
+          displayDate,
+          totalOrders:    0,
+          totalItemsTotal: 0,
           totalCommission: 0,
-          totalItemsTotal: 0, // ✅ ADD THIS
-          totalDelivery: 0,
-          totalPackaging: 0,
-          totalRevenue: 0,
+          totalDelivery:   0,
+          totalPackaging:  0,
+          totalRevenue:    0,
           vendors: {}
         };
       }
 
-      if (!result[date].vendors[vendorId]) {
-        result[date].vendors[vendorId] = {
-          vendor: order.vendorId,
-          totalOrders: 0,
+      if (!result[rawDate].vendors[vendorId]) {
+        result[rawDate].vendors[vendorId] = {
+          vendor:          order.vendorId,
+          totalOrders:     0,
           totalItemsTotal: 0,
           totalCommission: 0,
-          totalDelivery: 0,
-          totalPackaging: 0,
+          totalDelivery:   0,
+          totalPackaging:  0,
           orders: []
         };
       }
 
-      const itemsTotal = order.itemsTotal || 0;
-      const commission = Number((itemsTotal * 0.08).toFixed(2));
-      const delivery = order.deliveryCharges || 0;
-      const packaging = order.packagingCharge || 0;
-
-      // 🔹 ORDER PUSH
-      result[date].vendors[vendorId].orders.push({
-        ...order._doc,
-        commission,
+      // ✅ Push only the fields you need — never spread _doc
+      result[rawDate].vendors[vendorId].orders.push({
+        _id:        order._id,
+        items:      order.items,
+        itemsTotal,
         delivery,
-        packaging
+        packaging,
+        commission,   // ← ₹9.60 for your test order
+        status:       order.status,
+        createdAt:    order.createdAt,
+        deliveryAddress: order.deliveryAddress
       });
 
-      // 🔹 VENDOR TOTALS
-      result[date].vendors[vendorId].totalOrders += 1;
-      result[date].vendors[vendorId].totalItemsTotal += itemsTotal;
-      result[date].vendors[vendorId].totalCommission += commission;
-      result[date].vendors[vendorId].totalDelivery += delivery;
-      result[date].vendors[vendorId].totalPackaging += packaging;
+      // vendor totals
+      result[rawDate].vendors[vendorId].totalOrders     += 1;
+      result[rawDate].vendors[vendorId].totalItemsTotal += itemsTotal;
+      result[rawDate].vendors[vendorId].totalCommission += commission;
+      result[rawDate].vendors[vendorId].totalDelivery   += delivery;
+      result[rawDate].vendors[vendorId].totalPackaging  += packaging;
 
-      // 🔹 DAY TOTALS
-      result[date].totalOrders += 1;
-      result[date].totalCommission += commission;
-      result[date].totalItemsTotal += itemsTotal;
-      result[date].totalDelivery += delivery;
-      result[date].totalPackaging += packaging;
+      // day totals
+      result[rawDate].totalOrders     += 1;
+      result[rawDate].totalItemsTotal += itemsTotal;
+      result[rawDate].totalCommission += commission;
+      result[rawDate].totalDelivery   += delivery;
+      result[rawDate].totalPackaging  += packaging;
     });
 
-    // 🔥 FINAL DAY REVENUE
-    Object.keys(result).forEach(date => {
-      result[date].totalRevenue =
-        result[date].totalItemsTotal +
-        result[date].totalDelivery +
-        result[date].totalPackaging;
+    // final revenue per day
+    Object.keys(result).forEach((date) => {
+      const d = result[date];
+      d.totalRevenue = Number(
+        (d.totalItemsTotal + d.totalDelivery + d.totalPackaging).toFixed(2)
+      );
     });
 
     res.json({ success: true, data: result });
