@@ -26,7 +26,7 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         const productMap = {}
         products.forEach(p => { productMap[p._id.toString()] = p })
 
-        const deliveryCharges = 30
+        const deliveryCharges = 20
         let itemsTotal = 0
         const orderItems = []
 
@@ -86,7 +86,7 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
             packagingCharge: packagingCharge || 0,
             deliveryCharges,
             totalAmount,
-            estimatedDeliveryTime: 30,
+            estimatedDeliveryTime: 20,
             status: "placed"
         })
 
