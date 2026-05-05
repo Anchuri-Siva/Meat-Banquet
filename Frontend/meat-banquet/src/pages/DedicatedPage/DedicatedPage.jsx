@@ -102,28 +102,43 @@ function DedicatedPage() {
   // Vendor IS required. Passes item via navigation state so there
   // is no cart mutation / race condition.
   const handleBuyNow = () => {
-    if (!selectedVendor || !hasVendors) return
+    if (!selectedVendor || !hasVendors) return;
 
-    const qty = isFixed ? 1 : selectedQuantity
+    const token = localStorage.getItem("token");
+
+    const qty = isFixed ? 1 : selectedQuantity;
 
     const buyNowCart = [{
-      productId:      product._id,
-      name:           product.name,
-      price:          activePrice,
-      image:          product.image,
-      weightType:     product.weightType || 'variable',
-      fixedWeight:    product.fixedWeight || null,
-      unit:           product.unit || null,
-      vendorId:       selectedVendor._id,
-      vendorName:     selectedVendor.name || selectedVendor.shopName,
+      productId: product._id,
+      name: product.name,
+      price: activePrice,
+      image: product.image,
+      weightType: product.weightType || 'variable',
+      fixedWeight: product.fixedWeight || null,
+      unit: product.unit || null,
+      vendorId: selectedVendor._id,
+      vendorName: selectedVendor.name || selectedVendor.shopName,
       vendorShopName: selectedVendor.shopName,
-      quantity:       qty
-    }]
+      quantity: qty
+    }];
 
-    navigate('/checkout', {
-      state: { from: 'buyNow', buyNowCart }
-    })
+  // 🚨 If NOT logged in → go to signup
+  if (!token) {
+    navigate("/signup", {
+      state: {
+        redirectTo: "/checkout",
+        buyNowCart,
+        from: "buyNow"
+      }
+    });
+    return;
   }
+
+  // ✅ If logged in → go to checkout
+  navigate("/checkout", {
+    state: { from: "buyNow", buyNowCart }
+  });
+};
 
   if (isLoading) {
     return <div className="dp-skeleton">Loading product...</div>

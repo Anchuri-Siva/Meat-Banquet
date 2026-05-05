@@ -267,7 +267,7 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
       const itemsTotal  = order.itemsTotal       || 0;
       const delivery    = order.deliveryCharges  || 0;
       const packaging   = order.packagingCharge  || 0;
-      const commission  = Number((itemsTotal * 0.08).toFixed(2)); // 120 × 0.08 = ₹9.60
+      const commission = Math.ceil(itemsTotal * 0.08);// 120 × 0.08 = ₹10
 
       if (!result[rawDate]) {
         result[rawDate] = {

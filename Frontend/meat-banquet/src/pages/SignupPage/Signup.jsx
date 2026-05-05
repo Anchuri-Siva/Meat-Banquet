@@ -1,9 +1,10 @@
 import "./Signup.css"
 import React, { useState } from "react"
 import Axios from "axios"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useLocation } from "react-router-dom"
 
 function Signup() {
+  const location = useLocation()
   const navigate = useNavigate()
 
   const [isChecked, setIsChecked] = useState(false)
@@ -17,35 +18,48 @@ function Signup() {
   })
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+  e.preventDefault();
 
-    if (!formData.name || !formData.email || !formData.password) {
-      return alert("Please fill all fields")
-    }
-
-    if (!isChecked) {
-      return alert("Please accept terms & conditions")
-    }
-
-    try {
-      setLoading(true)
-
-      const response = await Axios.post(
-        import.meta.env.VITE_SignUp_Url,
-        formData
-      )
-
-      localStorage.setItem("token", response.data.token)
-
-      alert("Signup successful")
-      navigate("/")
-
-    } catch (error) {
-      alert(error.response?.data?.message || "Signup Failed")
-    } finally {
-      setLoading(false)
-    }
+  if (!formData.name || !formData.email || !formData.password) {
+    return alert("Please fill all fields");
   }
+
+  if (!isChecked) {
+    return alert("Please accept terms & conditions");
+  }
+
+  try {
+    setLoading(true);
+
+    const response = await Axios.post(
+      import.meta.env.VITE_SignUp_Url,
+      formData
+    );
+
+    localStorage.setItem("token", response.data.token);
+
+    alert("Signup successful");
+
+    // 👇 NEW LOGIC
+    const redirectData = location.state;
+
+    if (redirectData?.redirectTo === "/checkout") {
+      navigate("/checkout", {
+        state: {
+          from: redirectData.from || "cart",  
+          buyNowCart: redirectData.buyNowCart
+        }
+      });
+    } else {
+      navigate("/");
+    }
+
+  } catch (error) {
+    alert(error.response?.data?.message || "Signup Failed");
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div className="signup-container">
@@ -101,7 +115,7 @@ function Signup() {
               }
               required
             />
-            <label>Password</label>
+            <label>Create Password</label>
           </div>
 
           {/* Options */}
@@ -139,7 +153,9 @@ function Signup() {
         </form>
 
         <p className="signup-footer">
-          Already have an account? <Link to="/login">Login</Link>
+          Already have an account? <Link to="/login" state={location.state}> 
+            Login
+          </Link>
         </p>
 
       </div>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './Cart.css'
 import { useCart } from '../../context/CartContext'
 import CartVendorsBanner from '../../components/CartVendorBanner/CartVendorBanner'
@@ -15,11 +15,13 @@ function fixedWeightLabel(fw) {
   return parts.join(" · ")
 }
 
+
 function Cart() {
   const { cart, removeFromCart, clearCart, addToCart, updateVendor, totalAmount } = useCart()
   const [showVendorBanner, setShowVendorBanner] = useState(false)
 
   const productNames = cart.map(item => item.name)
+  const navigate = useNavigate()
 
   // How many distinct vendors are assigned across cart items
   const uniqueVendorIds = [...new Set(cart.map(item => item.vendorId).filter(Boolean))]
@@ -183,20 +185,58 @@ function Cart() {
             {/* ── CART SUMMARY ── */}
             <div className="cart-summary">
               <h2>Total: ₹{totalAmount}</h2>
-              <Link to="/checkout">
+              
                 <button
                   className="order-btn"
                   disabled={!canCheckout}
                   onClick={(e) => {
                     if (!canCheckout) {
-                      e.preventDefault()
                       setShowVendorBanner(true)
+                      return
                     }
+
+                    const token = localStorage.getItem("token")
+
+                    // Convert cart → checkout format (same as buyNowCart)
+                    const checkoutCart = cart.map(item => ({
+                      productId: item.productId,
+                      name: item.name,
+                      price: item.price,
+                      image: item.image,
+                      weightType: item.weightType,
+                      fixedWeight: item.fixedWeight || null,
+                      unit: item.unit || null,
+                      vendorId: item.vendorId,
+                      vendorName: item.vendorName,
+                      vendorShopName: item.vendorShopName,
+                      quantity: item.quantity
+                    }))
+
+                    // 🚨 NOT LOGGED IN
+                    if (!token) {
+                      navigate("/signup", {
+                        state: {
+                          redirectTo: "/checkout",
+                          buyNowCart: checkoutCart,
+                          from: "cart"  
+                        }
+                      })
+                      return
+                    }
+
+                    // ✅ LOGGED IN
+                    navigate("/checkout", {
+                      state: {
+                        from: "cart",
+                        buyNowCart: checkoutCart
+                        
+                      }
+                    })
                   }}
                 >
                   Proceed To Order
                 </button>
-              </Link>
+              
             </div>
           </>
         )}

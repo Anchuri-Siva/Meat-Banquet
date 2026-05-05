@@ -15,34 +15,45 @@ function Login() {
     password: ""
   })
 
-  const redirectTo = location.state?.redirectTo || "/"
+  const redirectData = location.state || {};
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+      e.preventDefault();
 
-    if (!formData.email || !formData.password) {
-      return alert("Please fill all fields")
-    }
+      if (!formData.email || !formData.password) {
+        return alert("Please fill all fields");
+      }
 
-    try {
-      setLoading(true)
+      try {
+        setLoading(true);
 
-      const response = await Axios.post(
-        import.meta.env.VITE_Login_Url,
-        formData
-      )
+        const response = await Axios.post(
+          import.meta.env.VITE_Login_Url,
+          formData
+        );
 
-      localStorage.setItem("token", response.data.token)
+        localStorage.setItem("token", response.data.token);
 
-      alert("Login successful")
-      navigate(redirectTo)
+        alert("Login successful");
 
-    } catch (error) {
-      alert(error.response?.data?.message || "Login Failed")
-    } finally {
-      setLoading(false)
-    }
-  }
+        // ✅ FIXED REDIRECT
+        if (redirectData?.redirectTo === "/checkout" && redirectData?.buyNowCart) {
+          navigate("/checkout", {
+            state: {
+              from: redirectData.from || "cart",
+              buyNowCart: redirectData.buyNowCart
+            }
+          });
+        } else {
+          navigate("/");
+        }
+
+      } catch (error) {
+        alert(error.response?.data?.message || "Login Failed");
+      } finally {
+        setLoading(false);
+      }
+    };
 
   return (
     <div className="login-container">

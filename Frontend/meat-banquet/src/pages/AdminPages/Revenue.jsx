@@ -28,8 +28,9 @@ function Revenue() {
       const date = new Date(order.createdAt).toLocaleDateString("en-GB");
 
       const delivery = order.deliveryCharges || 0;
+      const itemsTotal = order.itemsTotal || 0; 
       const packaging = order.packagingCharge || 0;
-      const commission = Math.round(order.totalAmount * 0.1);
+      const commission = Math.ceil(itemsTotal * 0.08);
 
       if (!grouped[date]) {
         grouped[date] = {
@@ -149,7 +150,7 @@ function Revenue() {
                 <p className="date">{d.date}</p>
                 <p className="orders">{d.orders} orders</p>
               </div>
-
+ 
               <div className="amounts">
                 <p>₹{d.revenue}</p>
                 <span>+{d.delivery} / +{d.packaging}</span>
