@@ -90,7 +90,7 @@ productRoutes.get('/allproducts', async (req, res) => {
 
 // ─── LOWEST PRICE ────────────────────────────────────────────
 productRoutes.get('/lowest', async (req, res) => {
-    try {
+    try { 
         // ── serve from cache if still fresh ──────────────────
         if (lowestCache.data && Date.now() - lowestCache.at < lowestCache.TTL) {
             return res.status(200).json({
@@ -102,6 +102,28 @@ productRoutes.get('/lowest', async (req, res) => {
 
         // ── hit DB ────────────────────────────────────────────
         const products = await Product.aggregate([
+            // 🔗 Join with Vendor collection
+            {
+                $lookup: {
+                    from: "vendors", // collection name in MongoDB
+                    localField: "vendorId",
+                    foreignField: "_id",
+                    as: "vendor"
+                }
+            },
+
+            // 📦 Convert array → object
+            {
+                $unwind: "$vendor"
+            },
+
+            // ✅ Filter only approved vendors
+            {
+                $match: {
+                    "vendor.status": "approved"
+                }
+            },
+
             {
                 $addFields: {
                     normalizedName: { $toLower: { $trim: { input: "$name" } } }
