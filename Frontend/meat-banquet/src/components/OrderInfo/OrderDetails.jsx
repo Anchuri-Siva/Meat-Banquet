@@ -133,6 +133,9 @@ function OrderDetails() {
                 <div className="od-bill-row"><span>Packaging</span><span>₹{order.packagingCharge || 0}</span></div>
                 <div className="od-bill-total"><span>Total</span><strong>₹{order.totalAmount}</strong></div>
               </div>
+              <p className="od-contact">
+                📞 Order enquiry: <a href="tel:9948978547">9948978547</a>
+              </p>
 
               <p className="od-address">
                 {[order.deliveryAddress?.street, order.deliveryAddress?.area,

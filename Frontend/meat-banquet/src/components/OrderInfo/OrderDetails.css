@@ -213,6 +213,17 @@
   border-top: 1px dashed #ddd;
 }
 
+.od-contact {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #444;
+}
+
+.od-contact a {
+  color: #e63946;
+  font-weight: 600;
+  text-decoration: none;
+}
 /* ADDRESS + DATE */
 .od-address {
   font-size: 12px;
