@@ -1,11 +1,14 @@
 const express = require('express')
+const admin = require('../FirebaseAdmin')
 const orderRouter = express.Router()
 const Order = require('../models/Order')
 const Product = require('../models/Product')
 const { authenticateUser, authenticateVendor } = require('../middleware/authmiddleware')
+const sendPushNotification = require("../utils/sendPushNotification");
 
 // ─── PLACE ORDER ─────────────────────────────────────────────
 orderRouter.post('/orders', authenticateUser, async (req, res) => {
+    
     try {
         const { vendorId, deliveryAddress, items, packagingCharge } = req.body
         const userId = req.user.id
@@ -16,6 +19,20 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
 
         if (!vendorId) {
             return res.status(400).json({ message: "Vendor not selected" })
+        }
+
+        // 🚨 DUPLICATE ORDER PROTECTION (ADD HERE)
+        const existingOrder = await Order.findOne({
+            userId,
+            vendorId,
+            "items.productId": items[0].productId,
+            createdAt: { $gte: new Date(Date.now() - 10000) } // last 10 sec
+        });
+
+        if (existingOrder) {
+            return res.status(409).json({
+                message: "Duplicate order detected. Please wait."
+            });
         }
 
         // Fetch all products in one query for validation only
@@ -96,7 +113,16 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         io.to(vendorId.toString()).emit("newOrder", savedOrder)
         io.to("admin").emit("newOrder", savedOrder)
 
-        res.status(201).json({ message: "Order placed successfully", order: savedOrder })
+        // 🔥🔥 ADD THIS BLOCK HERE
+        await sendPushNotification({
+            title: "🛒 New Order!",
+            body: `You received a new order worth ₹${order.totalAmount}`,
+            });
+        res.status(201).json({
+            success: true,
+            message: "Order placed successfully",
+            order: savedOrder
+        });
 
     } catch (error) {
         res.status(500).json({ message: error.message })

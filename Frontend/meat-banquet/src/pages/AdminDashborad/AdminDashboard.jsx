@@ -1,5 +1,8 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import Axios from "axios";
+import { messaging } from "../../firebase";   // adjust path if needed
+import { getToken } from "firebase/messaging";
 
 import AdminNavbar from "./AdminNavbar";
 import AdminSidebar from "./AdminSidebar";
@@ -37,7 +40,47 @@ function AdminDashboard() {
       default: return <CurrentOrders />;
     }
   };
+  
+  const requestPermission = async () => {
+    try {
+      const permission = await Notification.requestPermission();
 
+      if (permission === "granted") {
+        const token = await getToken(messaging, {
+          vapidKey: "BFQMAv20DwvYjM4K0dCfdX5giCLNErBB0SH7LgmpUMoVrDx3i_i6m9VguQDUiqdn2XwXxKC-9vCfFHr6IYEgQhs"
+        });
+
+        console.log("🔥 ADMIN TOKEN:", token);
+        await saveFCMToken(token);
+
+        // 👉 Next step: send to backend
+      } else {
+        console.log("❌ Permission denied");
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  };
+  useEffect(() => {
+    requestPermission();
+  }, []);
+
+    // After you get the FCM token, send it to backend
+  const saveFCMToken = async (fcmToken) => {
+    try {
+      const adminToken = localStorage.getItem("adminToken");
+      await Axios.post(
+        `${import.meta.env.VITE_ADMIN_BASE_URL}/save-fcm-token`,
+        { fcmToken },
+        { headers: { Authorization: `Bearer ${adminToken}` } }
+      );
+      console.log("✅ FCM token saved to backend");
+    } catch (err) {
+      console.log("❌ Failed to save FCM token:", err.message);
+    }
+  };
+
+ 
   return (
     <div className="ad-page">
     <div className="admin-dashboard-container">

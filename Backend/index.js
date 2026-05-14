@@ -26,13 +26,7 @@ const allowedOrigins = [
 ].filter(Boolean)
 
 const corsOptions = {
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true)
-    } else {
-      callback(new Error("Not allowed by CORS"))
-    }
-  },
+  origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   credentials: true
 }
@@ -47,7 +41,8 @@ const io = new Server(server, {
   cors: corsOptions,
   transports: ["websocket", "polling"],
   pingTimeout: 60000,      // wait 60s before closing idle connection
-  pingInterval: 25000      // ping every 25s to keep alive
+  pingInterval: 25000,      // ping every 25s to keep alive
+  allowEIO3: true 
 })
 
 app.set('io', io)

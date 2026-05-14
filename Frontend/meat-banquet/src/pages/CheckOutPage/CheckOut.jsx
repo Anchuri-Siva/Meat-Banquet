@@ -99,37 +99,42 @@ function CheckOut() {
     createOrder()
   }
 
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  
   const createOrder = async () => {
+    if (isPlacingOrder) return; // 🔒 prevent double call
+    setIsPlacingOrder(true);
+
     try {
       const token = localStorage.getItem("token")
+
       const orderData = {
         vendorId: cart[0]?.vendorId,
         deliveryAddress: address,
         packagingCharge,
         items: cart.map(item => ({
-          productId:  item.productId,
-          quantity:   item.quantity,
-          price:      item.price,
+          productId: item.productId,
+          quantity: item.quantity,
+          price: item.price,
           weightType: item.weightType || 'variable'
         }))
       }
-      const response = await Axios.post(import.meta.env.VITE_Place_Order_Url, orderData, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+
+      const response = await Axios.post(
+        import.meta.env.VITE_Place_Order_Url,
+        orderData,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+
       alert(response.data.message)
-      localStorage.setItem("lastUsedAddress", JSON.stringify(address))
-      localStorage.removeItem("checkoutAddress")
+      navigate("/profile", { replace: true })
 
-      // Only clear the persisted cart on a normal cart checkout,
-      // not on a buy-now flow (those items were never added to cart)
-      if (!isBuyNow) clearCart()
-
-      navigate("/profile")
     } catch (error) {
       alert(error.response?.data?.message || "Order failed. Try again.")
+    } finally {
+      setIsPlacingOrder(false)
     }
   }
-
   return (
     <>
       <div className="co-page">
@@ -310,8 +315,14 @@ function CheckOut() {
             <span className="co-footer-label">Total</span>
             <span className="co-footer-amount">₹{finalAmount}</span>
           </div>
-          <button className="co-place-btn" disabled={!canPlaceOrder} onClick={handlePlaceOrder}>
-            {!canPlaceOrder ? 'Fill required fields' : 'Place Order →'}
+          <button
+            className="co-place-btn"
+            disabled={!canPlaceOrder || isPlacingOrder}
+            onClick={handlePlaceOrder}
+          >
+            {isPlacingOrder ? "Placing Order..." :
+            !canPlaceOrder ? "Fill required fields" :
+            "Place Order →"}
           </button>
         </div>
 

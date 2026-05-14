@@ -3,7 +3,7 @@ node_modules/
 
 # Environment variables
 .env
-
+serviceAccountKey.json
 # Vite build output
 dist/
 

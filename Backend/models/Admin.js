@@ -27,6 +27,7 @@ const adminSchema = new mongoose.Schema({
         type:Boolean,
         default:true
     },
+    fcmToken: { type: String, default: "" },
 
     lastLogin:{
         type:Date

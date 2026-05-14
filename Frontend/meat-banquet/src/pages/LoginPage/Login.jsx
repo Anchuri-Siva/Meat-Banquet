@@ -39,6 +39,7 @@ function Login() {
         // ✅ FIXED REDIRECT
         if (redirectData?.redirectTo === "/checkout" && redirectData?.buyNowCart) {
           navigate("/checkout", {
+            replace: true,
             state: {
               from: redirectData.from || "cart",
               buyNowCart: redirectData.buyNowCart
@@ -120,7 +121,7 @@ function Login() {
         </form>
 
         <p className="login-footer">
-          New to Meat Banquet? <Link to="/signup">Sign up</Link>
+          New to Meat Banquet? <Link to="/signup" state={location.state}>Sign up</Link>
         </p>
 
       </div>

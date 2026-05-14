@@ -75,6 +75,7 @@ adminRouter.post('/login', async (req,res)=>{
         if(!match){
             return res.status(400).json({message:"Invalid password"})
         }
+        console.log("ADMIN SECRET:", process.env.Jwt_Admin_Secret)
 
         admin.lastLogin = new Date()
         await admin.save()
@@ -94,6 +95,17 @@ adminRouter.post('/login', async (req,res)=>{
         res.status(500).json({message:err.message})
     }
 })
+
+
+adminRouter.post("/save-fcm-token", verifyAdmin, async (req, res) => {
+  try {
+    const { fcmToken } = req.body;
+    await Admin.findByIdAndUpdate(req.admin._id, { fcmToken });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 
 // ✅ CURRENT ORDERS (NOT DELIVERED / CANCELLED)

@@ -45,6 +45,7 @@ function Signup() {
 
     if (redirectData?.redirectTo === "/checkout") {
       navigate("/checkout", {
+        replace: true,
         state: {
           from: redirectData.from || "cart",  
           buyNowCart: redirectData.buyNowCart

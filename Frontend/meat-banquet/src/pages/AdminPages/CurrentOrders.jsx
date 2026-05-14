@@ -54,20 +54,33 @@ function CurrentOrders() {
     }, {});
 
   const fetchOrders = async () => {
+    console.log("🔥 FETCH ORDERS FUNCTION CALLED");
+
     try {
       const token = localStorage.getItem("adminToken");
-      const res = await Axios.get(import.meta.env.VITE_ADMIN_CURRENT_ORDERS_URL, {
+      console.log("🔑 TOKEN:", token);
+
+      const url = import.meta.env.VITE_ADMIN_CURRENT_ORDERS_URL;
+      console.log("🌐 API URL:", url);
+
+      const res = await Axios.get(url, {
         headers: { Authorization: `Bearer ${token}` },
       });
+
+      console.log("✅ RESPONSE:", res.data);
+
       setGroupedOrders(groupByDate(res.data.orders || []));
     } catch (err) {
-      console.log(err.message);
+      console.log("❌ ERROR:", err.response || err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => { fetchOrders(); }, []);
+  useEffect(() => {
+  console.log("🚀 useEffect triggered");
+  fetchOrders();
+}, []);
 
   // Sound unlock on first click
   useEffect(() => {
@@ -81,19 +94,79 @@ function CurrentOrders() {
     window.addEventListener("click", unlock);
     return () => window.removeEventListener("click", unlock);
   }, []);
+  useEffect(() => {
+  if ("Notification" in window) {
+    if (Notification.permission !== "granted") {
+      Notification.requestPermission().then((permission) => {
+        console.log("🔔 Notification permission:", permission);
+      });
+    }
+  }
+}, []);
 
   // Socket
   useEffect(() => {
-    if (socketRef.current?.connected) return;
-    const socket = io(import.meta.env.VITE_SOCKET_URL, { transports: ["websocket"], withCredentials: true });
-    socketRef.current = socket;
-    socket.on("connect", () => socket.emit("joinAdminRoom"));
-    socket.on("newOrder", () => {
-      if (interacted.current) { audioRef.current.currentTime = 0; audioRef.current.play().catch(() => {}); }
-      fetchOrders();
+  let socket;
+
+  const connectSocket = async () => {
+    try {
+      // 🔥 Wake up backend (VERY IMPORTANT for Render)
+      await fetch(import.meta.env.VITE_SOCKET_URL);
+
+      socket = io(import.meta.env.VITE_SOCKET_URL, {
+        path: "/socket.io",
+        transports: ["polling", "websocket"], // 👈 polling FIRST (important)
+        withCredentials: true,
+        reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 2000,
+      });
+
+      socketRef.current = socket;
+
+      socket.on("connect", () => {
+        console.log("✅ Socket connected:", socket.id);
+        socket.emit("joinAdminRoom");
+      });
+
+      socket.on("newOrder", (order) => {
+  console.log("🔥 New order received", order);
+
+  // 🔔 NOTIFICATION
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("🛒 New Order!", {
+      body: order?.userId?.name 
+        ? `Order from ${order.userId.name}` 
+        : "You got a new order",
+      icon: "/logo.png",
     });
-    return () => socket.disconnect();
-  }, []);
+  }
+
+  // 🔊 SOUND (already good)
+  if (interacted.current) {
+    audioRef.current.currentTime = 0;
+    audioRef.current.play().catch(() => {});
+  }
+
+  // 🔄 OPTIONAL (keep or remove)
+  fetchOrders();
+});
+
+      socket.on("connect_error", (err) => {
+        console.log("❌ Socket error:", err.message);
+      });
+
+    } catch (err) {
+      console.log("Wake-up error:", err.message);
+    }
+  };
+
+  connectSocket();
+
+  return () => {
+    if (socket) socket.disconnect();
+  };
+}, []);
 
   const updateStatus = async (id, status) => {
     try {
