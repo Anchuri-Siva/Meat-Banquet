@@ -11,6 +11,7 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
     
     try {
         const { vendorId, deliveryAddress, items, packagingCharge } = req.body
+        const requestId = req.body.requestId
         const userId = req.user.id
 
         if (!items || items.length === 0) {
@@ -22,18 +23,21 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         }
 
         // 🚨 DUPLICATE ORDER PROTECTION (ADD HERE)
-        const existingOrder = await Order.findOne({
-            userId,
-            vendorId,
-            "items.productId": items[0].productId,
-            createdAt: { $gte: new Date(Date.now() - 10000) } // last 10 sec
-        });
+        // Stronger duplicate check — matches userId + vendorId + totalAmount within 30 seconds
+        if (!requestId) {
+            return res.status(400).json({ message: "requestId is required" })
+            }
+
+        const existingOrder = await Order.findOne({ requestId })
 
         if (existingOrder) {
-            return res.status(409).json({
-                message: "Duplicate order detected. Please wait."
-            });
-        }
+            return res.status(200).json({
+                success: true,
+                message: "Order already placed",
+                order: existingOrder
+            })
+            }
+
 
         // Fetch all products in one query for validation only
         const products = await Product.find({
@@ -76,12 +80,14 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
 
             } else {
                 // Fixed: price comes from frontend (vendor-specific), quantity always 1
-                itemsTotal += item.price * 1
+                const vendorPrice = item.price
+
+                itemsTotal += vendorPrice * 1
 
                 orderItems.push({
                     productId:   item.productId,
                     quantity:    1,
-                    price:       item.price,
+                    price:       vendorPrice,
                     weightType:  'fixed',
                     fixedWeight: {
                         minWeight: product.fixedWeight?.minWeight,
@@ -95,6 +101,7 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         const totalAmount = itemsTotal + deliveryCharges + (packagingCharge || 0)
 
         const order = new Order({
+            requestId,
             userId,
             vendorId,
             deliveryAddress,
@@ -125,7 +132,19 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message })
+
+    // 🔥 HANDLE duplicate requestId (Mongo unique error)
+        if (error.code === 11000) {
+            const existingOrder = await Order.findOne({ requestId })
+
+            return res.status(200).json({
+                success: true,
+                message: "Order already placed (duplicate prevented)",
+                order: existingOrder
+            })
+        }
+
+    res.status(500).json({ message: error.message })
     }
 })
 

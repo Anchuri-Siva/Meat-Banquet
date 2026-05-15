@@ -1,6 +1,11 @@
 const mongoose = require('mongoose')
 
 const schema = mongoose.Schema({
+    requestId: {
+        type: String,
+        unique: true,
+        sparse: true 
+        },
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Users-Data'
@@ -78,6 +83,8 @@ const schema = mongoose.Schema({
     estimatedDeliveryTime: Number
 
 }, { timestamps: true })
+
+
 
 const Order = mongoose.model("Order", schema)
 module.exports = Order

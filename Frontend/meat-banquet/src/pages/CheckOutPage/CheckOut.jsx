@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useCart } from '../../context/CartContext'
 import './CheckOut.css'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -99,23 +99,29 @@ function CheckOut() {
     createOrder()
   }
 
-  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+
   
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const isPlacingRef = useRef(false)
+
   const createOrder = async () => {
-    if (isPlacingOrder) return; // 🔒 prevent double call
-    setIsPlacingOrder(true);
+    if (isPlacingRef.current) return
+    isPlacingRef.current = true
+    setIsPlacingOrder(true)
 
     try {
       const token = localStorage.getItem("token")
+      const requestId = Date.now() + "-" + Math.random().toString(36).substring(2, 9)
 
       const orderData = {
+        requestId,
         vendorId: cart[0]?.vendorId,
         deliveryAddress: address,
         packagingCharge,
         items: cart.map(item => ({
           productId: item.productId,
-          quantity: item.quantity,
           price: item.price,
+          quantity: item.quantity,
           weightType: item.weightType || 'variable'
         }))
       }
@@ -126,12 +132,14 @@ function CheckOut() {
         { headers: { Authorization: `Bearer ${token}` } }
       )
 
+      localStorage.setItem("lastUsedAddress", JSON.stringify(address))
+      if (!isBuyNow) clearCart()
       alert(response.data.message)
       navigate("/profile", { replace: true })
 
     } catch (error) {
       alert(error.response?.data?.message || "Order failed. Try again.")
-    } finally {
+      isPlacingRef.current = false
       setIsPlacingOrder(false)
     }
   }
