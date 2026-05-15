@@ -1,15 +1,10 @@
-// Import Firebase core
 import { initializeApp } from "firebase/app";
-
-// 🔥 IMPORT THIS
-import { getMessaging } from "firebase/messaging";
-
-// (Optional)
+import { getMessaging, onMessage } from "firebase/messaging";
 import { getAnalytics } from "firebase/analytics";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCP_u5OX5tNYV8NuMx2LZjak1pAMFWHPeE",
-  authDomain: "meatbanquet-a8faa.firebaseapp.com", // ✅ FIX THIS (remove brackets)
+  authDomain: "meatbanquet-a8faa.firebaseapp.com",
   projectId: "meatbanquet-a8faa",
   storageBucket: "meatbanquet-a8faa.firebasestorage.app",
   messagingSenderId: "331512833653",
@@ -17,11 +12,19 @@ const firebaseConfig = {
   measurementId: "G-X956FDBSJ5"
 };
 
-// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-
-// 🔥 ADD THIS (MOST IMPORTANT)
 export const messaging = getMessaging(app);
 
-// Optional
+// 🔥 THIS IS WHAT YOU'RE MISSING
+// Handles notifications when the admin tab IS open
+onMessage(messaging, (payload) => {
+  console.log("🔥 Foreground FCM received:", payload);
+  if (Notification.permission === "granted") {
+    new Notification(payload.notification.title, {
+      body: payload.notification.body,
+      icon: "/logo.png",
+    });
+  }
+});
+
 const analytics = getAnalytics(app);

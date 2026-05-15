@@ -118,8 +118,11 @@ function CurrentOrders() {
         transports: ["polling", "websocket"], // 👈 polling FIRST (important)
         withCredentials: true,
         reconnection: true,
-        reconnectionAttempts: 5,
+        reconnectionAttempts: Infinity,
         reconnectionDelay: 2000,
+        reconnectionDelayMax: 10000,     // ← add this
+        timeout: 20000,                  // ← add this
+
       });
 
       socketRef.current = socket;
