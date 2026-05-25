@@ -13,6 +13,7 @@ const vendor = require('./routes/vendorRoutes')
 const product = require('./routes/productRoutes')
 const order = require('./routes/orderRoutes')
 const admin = require('./routes/adminRoutes')
+const review = require('./routes/reviewRoutes')
 
 // SERVER
 const server = http.createServer(app)
@@ -35,6 +36,7 @@ const corsOptions = {
 app.use(cors(corsOptions))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+
 
 // SOCKET.IO
 const io = new Server(server, {
@@ -102,7 +104,7 @@ app.use('/api/vendors', vendor)
 app.use('/api/product', product)
 app.use('/api', order)
 app.use('/api/admin', admin)
-
+app.use('/api', review)
 // GLOBAL ERROR HANDLING
 process.on("uncaughtException", console.error)
 process.on("unhandledRejection", console.error)

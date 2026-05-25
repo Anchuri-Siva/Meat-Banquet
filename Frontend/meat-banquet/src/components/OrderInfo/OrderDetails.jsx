@@ -17,28 +17,99 @@ const statusSteps = [
   "placed",
   "preparing",
   "out for delivery",
-  "delivered"
+  "delivered" 
 ];
 
+
+
 function OrderDetails() {
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [loading, setLoading] = useState(false);
+
   const [orders, setOrders] = useState([]);
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const token = localStorage.getItem("token");
-        const res = await Axios.get(
-          import.meta.env.VITE_Order_Details_Url,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        setOrders(res.data?.myorders || []);
-      } catch (err) {
-        console.log(err.response?.data?.message);
-      }
-    };
+  const submitReview = async () => {
+    if (!rating) return;
 
-    fetchOrders();
-  }, []);
+    try {
+      setLoading(true);
+
+      const token = localStorage.getItem("token");
+
+      await Axios.post(
+        import.meta.env.VITE_BASE_REVIEW_URL + "/review",
+        {
+          orderId: selectedOrder._id,
+          rating,
+          comment
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+
+      alert("✅ Thanks for your feedback!");
+
+      // update UI
+      setOrders((prev) =>
+        prev.map((o) =>
+          o._id === selectedOrder._id ? { ...o, reviewed: true } : o
+        )
+      );
+
+      setSelectedOrder(null);
+      setComment("");
+      setRating(5);
+
+    } catch (err) {
+      alert(err.response?.data?.message || "Error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+  const fetchOrders = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await Axios.get(
+        import.meta.env.VITE_Order_Details_Url,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      const ordersData = res.data?.myorders || [];
+
+      // 🔥 Check review status for each order
+      const updatedOrders = await Promise.all(
+        ordersData.map(async (order) => {
+          try {
+            const check = await Axios.get(
+              import.meta.env.VITE_BASE_REVIEW_URL + `/review/check/${order._id}`,
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+
+            return {
+              ...order,
+              reviewed: check.data.reviewed
+            };
+          } catch {
+            return { ...order, reviewed: false };
+          }
+        })
+      );
+
+      setOrders(updatedOrders);
+
+    } catch (err) {
+      console.log(err.response?.data?.message);
+    }
+  };
+
+  fetchOrders();
+}, []);
 
   const getStatusClass = (status) => {
     const clean = status?.toLowerCase().trim().replace(/\s+/g, "-");
@@ -136,6 +207,22 @@ function OrderDetails() {
               <p className="od-contact">
                 📞 Order enquiry: <a href="tel:9948978547">9948978547</a>
               </p>
+              {order.status === "delivered" && (
+                <>
+                  {!order.reviewed ? (
+                    <button
+                      className="od-review-btn"
+                      onClick={() => setSelectedOrder(order)}
+                    >
+                      ⭐ Give Review
+                    </button>
+                  ) : (
+                    <p style={{ color: "green", fontSize: "13px", marginTop: "8px" }}>
+                      ⭐ Thanks for your review
+                    </p>
+                  )}
+                </>
+              )}
 
               <p className="od-address">
                 {[order.deliveryAddress?.street, order.deliveryAddress?.area,
@@ -148,6 +235,47 @@ function OrderDetails() {
             </div>
           );
         })}
+      </div>
+    )}
+    {selectedOrder && (
+      <div className="review-modal">
+        <div className="review-box">
+          <h3>Rate your order</h3>
+
+          {/* ⭐ Stars */}
+          <div className="stars">
+            {[1,2,3,4,5].map((star) => (
+              <span
+                key={star}
+                onClick={() => setRating(star)}
+                style={{
+                  cursor: "pointer",
+                  fontSize: "24px",
+                  color: star <= rating ? "gold" : "gray"
+                }}
+              >
+                ★
+              </span>
+            ))}
+          </div>
+
+          {/* Comment */}
+          <textarea
+            placeholder="Write your feedback (optional)"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+
+          <div className="review-actions">
+            <button onClick={() => setSelectedOrder(null)}>
+              Cancel
+            </button>
+
+            <button onClick={submitReview} disabled={loading}>
+              {loading ? "Submitting..." : "Submit"}
+            </button>
+          </div>
+        </div>
       </div>
     )}
   </div>
