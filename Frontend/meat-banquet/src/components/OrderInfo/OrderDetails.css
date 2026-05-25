@@ -265,28 +265,66 @@
   align-items: center;
   justify-content: center;
 }
+.review-actions button {
+  flex: 1;
+  padding: 10px;
+  margin: 0 5px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
+/* Cancel button */
+.review-actions button:first-child {
+  background: #eee;
+  color: #333;
+}
+
+.review-actions button:first-child:hover {
+  background: #ddd;
+}
+
+/* Submit button */
+.review-actions button:last-child {
+  background: #111;
+  color: #fff;
+}
+
+.review-actions button:last-child:hover {
+  background: #333;
+}
+
+/* Disabled state */
+.review-actions button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
 .review-box {
   background: #fff;
   padding: 20px;
   border-radius: 12px;
-  width: 300px;
+  width: 90%;
+  max-width: 350px;
   text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
 .review-box textarea {
   width: 100%;
   margin-top: 10px;
-  padding: 8px;
+  padding: 10px;
   border-radius: 6px;
+  border: 1px solid #ddd;
+  resize: none;
 }
 
 .review-actions {
   display: flex;
-  justify-content: space-between;
+  gap: 10px;
   margin-top: 10px;
 }
-
 /* MOBILE */
 @media (max-width: 480px) {
   .od-card {
