@@ -36,6 +36,21 @@ function AdminReviews() {
   useEffect(() => {
     fetchReviews();
   }, []);
+  // Add this function inside AdminReviews, after fetchReviews
+    const toggleVendorActive = async (vendorId, currentStatus) => {
+    try {
+        const fd = new FormData()
+        fd.append("isActive", !currentStatus)
+        await Axios.put(
+        `${import.meta.env.VITE_UPDATE_VENDOR_URL}/${vendorId}`,
+        fd,
+        { headers: { Authorization: `Bearer ${token}` } }
+        )
+        fetchReviews()
+    } catch (err) {
+        alert(err.response?.data?.message || "Failed to update vendor")
+    }
+    }
 
   const toggleVisibility = async (reviewId, current) => {
     try {
@@ -54,7 +69,7 @@ function AdminReviews() {
     if (!window.confirm("Delete this review permanently?")) return;
     try {
       await Axios.delete(
-        `${import.meta.env.VITE_ADMIN_BASE_URL}/api/admin/review/${reviewId}`,
+        `${import.meta.env.VITE_BASE_REVIEW_URL}/admin/review/${reviewId}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       fetchReviews();
@@ -101,15 +116,27 @@ function AdminReviews() {
             </div>
 
             <div className="ar-vendor-stats">
-              <span className="ar-stat">
-                ⭐ {vendor.rating?.toFixed(1) || "0.0"}
-              </span>
-              <span className="ar-stat">{totalReviews} reviews</span>
-              <span className="ar-stat ar-visible">{visibleCount} visible</span>
-              <span className="ar-chevron">
-                {expandedVendor === vendor._id ? "▲" : "▼"}
-              </span>
-            </div>
+                <span className="ar-stat">
+                    ⭐ {vendor.rating?.toFixed(1) || "0.0"}
+                </span>
+                <span className="ar-stat">{totalReviews} reviews</span>
+                <span className="ar-stat ar-visible">{visibleCount} visible</span>
+
+                {/* ── ACTIVE TOGGLE ── */}
+                <button
+                    className={`ar-active-btn ${vendor.isActive ? "ar-active-btn--on" : "ar-active-btn--off"}`}
+                    onClick={(e) => {
+                    e.stopPropagation() // prevent expanding/collapsing vendor
+                    toggleVendorActive(vendor._id, vendor.isActive)
+                    }}
+                >
+                    {vendor.isActive ? "🟢 Active" : "🔴 Inactive"}
+                </button>
+
+                <span className="ar-chevron">
+                    {expandedVendor === vendor._id ? "▲" : "▼"}
+                </span>
+                </div>
           </div>
 
           {/* REVIEWS LIST — shown when expanded */}

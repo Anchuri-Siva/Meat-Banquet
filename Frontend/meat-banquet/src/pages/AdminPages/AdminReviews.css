@@ -180,6 +180,29 @@
   cursor: pointer;
   font-weight: 500;
 }
+.ar-active-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.ar-active-btn:hover {
+  opacity: 0.8;
+}
+
+.ar-active-btn--on {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.ar-active-btn--off {
+  background: #ffebee;
+  color: #c62828;
+}
 
 .ar-btn--hide  { background: #fff3e0; color: #e65100; }
 .ar-btn--show  { background: #e8f5e9; color: #2e7d32; }
