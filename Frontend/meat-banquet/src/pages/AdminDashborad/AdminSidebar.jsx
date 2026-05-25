@@ -70,7 +70,12 @@ function AdminSidebar({ activePage, setActivePage }) {
         >
           👥 Customers
         </li>
-
+      <li
+        className={activePage === "reviews" ? "active-menu" : ""}
+        onClick={() => handleNav("reviews")}
+      >
+        ⭐ Reviews
+      </li>
       </ul>
 
     </div>

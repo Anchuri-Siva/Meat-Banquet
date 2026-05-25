@@ -15,6 +15,7 @@ import VendorManagement from "../AdminPages/VendorManagement";
 import AddVendor from "../AdminPages/AddVendor";
 import Customers from "../AdminPages/Customers";
 import VendorSettlements from "../AdminPages/VendorSettlements";
+import AdminReviews from "../AdminPages/AdminReviews";
 
 import "./AdminDashboard.css";
 
@@ -37,6 +38,7 @@ function AdminDashboard() {
       case "vendors": return <VendorManagement />;
       case "newVendor": return <AddVendor />;
       case "customers": return <Customers />;
+      case "reviews": return <AdminReviews />;
       default: return <CurrentOrders />;
     }
   };

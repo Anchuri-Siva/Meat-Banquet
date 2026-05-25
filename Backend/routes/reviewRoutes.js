@@ -143,6 +143,36 @@ reviewRouter.get('/admin/reviews', verifyAdmin, async (req, res) => {
   }
 })
 
+// ─── ADMIN: GET APPROVED VENDORS WITH THEIR REVIEWS ──────────
+reviewRouter.get('/admin/reviews/by-vendor', verifyAdmin, async (req, res) => {
+  try {
+    const vendors = await Vendor.find({ status: 'approved' })
+      .select('shopName name rating totalRatings shopImage')
+      .sort({ shopName: 1 })
+
+    const result = await Promise.all(
+      vendors.map(async (vendor) => {
+        const reviews = await Review.find({ vendorId: vendor._id })
+          .populate('userId', 'name')
+          .populate('orderId', 'totalAmount createdAt')
+          .sort({ createdAt: -1 })
+
+        return {
+          vendor,
+          reviews,
+          totalReviews: reviews.length,
+          visibleCount: reviews.filter(r => r.isVisible).length
+        }
+      })
+    )
+
+    res.json({ success: true, data: result })
+
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
 // ─── ADMIN: HIDE/SHOW REVIEW ──────────────────────────────────
 reviewRouter.patch('/admin/review/:id/visibility', verifyAdmin, async (req, res) => {
   try {

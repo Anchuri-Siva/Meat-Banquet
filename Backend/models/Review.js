@@ -11,6 +11,13 @@ const reviewSchema = new mongoose.Schema({
     ref: 'Vendor',
     required: true
   },
+  productId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Product'
+  },
+  productName: {
+    type: String
+  },
   orderId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Order',

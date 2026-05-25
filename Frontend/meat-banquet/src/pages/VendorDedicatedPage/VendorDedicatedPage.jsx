@@ -21,6 +21,22 @@ function VendorDedicatedPage() {
   const { id } = useParams()
   const { addToCart } = useCart()
 
+  const [reviews, setReviews] = useState([])
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(true)
+
+  const fetchReviews = async () => {
+    try {
+      const res = await Axios.get(
+        `${import.meta.env.VITE_BASE_REVIEW_URL}/reviews/vendor/${id}?page=1`
+      )
+
+      setReviews(res.data.reviews)
+      setHasMore(res.data.hasMore)
+    } catch (err) {
+      console.log(err)
+    }
+  }
   useEffect(() => {
     const getVendor = async () => {
       try {
@@ -32,8 +48,14 @@ function VendorDedicatedPage() {
         setIsLoading(false)
       }
     }
+    if (id) {
     getVendor()
+    fetchReviews()
+  }
+    
   }, [id])
+  
+
 
   return (
     <>
@@ -56,7 +78,14 @@ function VendorDedicatedPage() {
               <div>
                 <h6>About Us:</h6>
                 <p className="description">{vendor.description}</p>
-                <span className="vendor-badge">Trusted Vendor</span>
+
+                <div className="vendor-meta">
+                  <span className="vendor-badge">Trusted Vendor</span>
+
+                  <span className="vendor-rating">
+                    ⭐ {vendor.rating?.toFixed(1) || "0.0"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -122,7 +151,39 @@ function VendorDedicatedPage() {
                   )
                 })}
               </div>
+              
             )}
+            <section className="reviews-section">
+              <h3>Customer Reviews</h3>
+
+              {reviews.filter(r => r.comment).length === 0 ? (
+                <p>No written reviews yet</p>
+              ) : (
+                reviews
+                  .filter(r => r.comment)
+                  .map((review) => (
+                    <div key={review._id} className="review-card">
+                      
+                      <div className="review-top">
+                        <span className="review-user">
+                          😊 {review.userId?.name}
+                        </span>
+                        <span className="verified-badge">✔ Verified</span>
+
+                        <span className="review-rating">
+                          ⭐ {review.rating}
+                        </span>
+                      </div>
+
+                      <p className="review-text">{review.comment}</p>
+
+                      <p className="review-date">
+                        {new Date(review.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  ))
+              )}
+            </section>
           </main>
         </>
       )}
