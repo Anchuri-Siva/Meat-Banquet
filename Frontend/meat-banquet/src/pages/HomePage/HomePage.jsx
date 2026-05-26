@@ -4,6 +4,8 @@ import { Link, useLoaderData } from "react-router-dom"
 import './HomePage.css'
 import Footer from "../Footer/Footer"
 import Logo from '../../assets/logo.png'
+import { useEffect, useState } from "react"
+
 
 function fixedWeightLabel(fw) {
   if (!fw) return ""
@@ -26,18 +28,49 @@ export const homeLoader = async () => {
   }
 }
 
+
 function HomePage() {
   const products = useLoaderData();
+
+  const [reviews, setReviews] = useState([])
+  const [page, setPage] = useState(1)
+  const [hasMore, setHasMore] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+
+  useEffect(() => {
+  fetchReviews(1)
+}, [])
+
+const fetchReviews = async (pageNum) => {
+  try {
+    setLoadingMore(true)
+
+    const res = await Axios.get(`${import.meta.env.VITE_BASE_REVIEW_URL}?page=${pageNum}`)
+
+    if (pageNum === 1) {
+      setReviews(res.data.reviews)
+    } else {
+      setReviews(prev => [...prev, ...res.data.reviews])
+    }
+
+    setHasMore(res.data.hasMore)
+  } catch (err) {
+    console.log(err)
+  } finally {
+    setLoadingMore(false)
+  }
+}
+const handleLoadMore = () => {
+  const nextPage = page + 1
+  setPage(nextPage)
+  fetchReviews(nextPage)
+}
+
   return (
     <>
 
       <main className="container mt-4 body">
           <>
-            <div className="hero-text">
-              <h1>Fresh Meat <span>From Trusted Local Vendors</span></h1>
-              <p>Best quality. Market price. Delivered fresh to your doorstep.</p>
-            </div>
-
             <div className="row g-3">
               {products && products.length > 0 ? (
                 products.map((product) => {
@@ -87,12 +120,61 @@ function HomePage() {
                     </div>
                   )
                 })
-              ) : (
+              ) : ( 
                 <h4>No products available</h4>
               )}
             </div>
           </>
+               {/* 🔥 REVIEWS SECTION */}
+        <div className="reviews-section">
+          <h4 className="section-label">Customer Reviews</h4>
+
+          <div className="row g-3">
+            {reviews.length > 0 ? (
+              reviews.map((rev) => (
+                <div key={rev._id} className="col-12 col-md-6 col-lg-4">
+                  <div className="review-card">
+                    <div className="review-top">
+                      <strong>{rev.userId?.name || "User"}</strong>
+                      <span className="rating">
+                        {"⭐".repeat(rev.rating)}
+                      </span>
+                    </div>
+
+                    <p className="vendor-name">
+                      {rev.vendorId?.shopName}
+                    </p>
+
+                    {rev.comment && (
+                      <p className="review-text">
+                        {rev.comment}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-center text-muted mt-2">
+                No reviews yet. Be the first to review!
+              </p>
+            )}
+          </div>
+
+          {hasMore && (
+            <div className="text-center mt-2">
+              <button
+                className="btn btn-sm"
+                onClick={handleLoadMore}
+                disabled={loadingMore}
+                style={{ background: '#7A1E1E', color: 'white' }}
+              >
+                {loadingMore ? "Loading..." : "See More"}
+              </button>
+            </div>
+          )}
+        </div>
       </main>
+ 
 
       <div className="active-serving-vendors">
         <VendorsBanner />

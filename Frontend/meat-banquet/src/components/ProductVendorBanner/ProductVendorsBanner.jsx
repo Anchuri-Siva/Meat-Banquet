@@ -17,7 +17,7 @@ function ProductVendorsBanner({ productId, onVendorSelect, selectedVendorId, set
                 )
                 const vendors = response.data.products || []
                 setActiveServingVendors(vendors)
-                setLowestPrice(response.data.lowestPrice)
+                setLowestPrice(response.data.lowestPrice) 
                 setHasVendors(vendors.length > 0)
             } catch (error) {
                 console.log(error)
@@ -95,6 +95,25 @@ function ProductVendorsBanner({ productId, onVendorSelect, selectedVendorId, set
                                                 </span>
                                             )}
                                         </p>
+                                        {/* ⭐ Rating Section */}
+                                        <div style={{ marginTop: '6px' }}>
+                                        {vendor.vendorId.totalRatings > 0 ? (
+                                            <span style={{ fontSize: '14px' }}>
+                                            ⭐ {vendor.vendorId.rating} ({vendor.vendorId.totalRatings})
+                                            </span>
+                                        ) : (
+                                            <span style={{
+                                            fontSize: '12px',
+                                            color: '#777',
+                                            background: '#f1f1f1',
+                                            padding: '2px 6px',
+                                            borderRadius: '6px'
+                                            }}>
+                                            ⭐ New
+                                            </span>
+                                        )}
+                                        </div>
+
                                         <Link to={`/vendor/${vendor.vendorId?._id}`}>
                                             <button
                                                 className="btn btn-sm w-100"

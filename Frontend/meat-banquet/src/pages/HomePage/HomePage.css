@@ -155,7 +155,49 @@ a {
     color: #999;
     font-weight: 500;
 }
+/* REVIEWS SECTION */
+.reviews-section {
+    margin-top: 18px; /* 🔥 small gap from products */
+}
 
+/* REVIEW CARD */
+.review-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    height: 100%;
+}
+
+/* TOP ROW */
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+/* RATING */
+.rating {
+    color: #f4b400;
+    font-weight: 600;
+}
+
+/* VENDOR NAME */
+.vendor-name {
+    font-size: 12px;
+    color: #7A1E1E;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+/* REVIEW TEXT */
+.review-text {
+    font-size: 12px;
+    color: #666;
+    line-height: 1.4;
+}
 /* MOBILE — PRIMARY TARGET */
 @media (max-width: 480px) {
 

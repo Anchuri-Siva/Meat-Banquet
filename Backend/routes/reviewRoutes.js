@@ -119,6 +119,33 @@ reviewRouter.get('/review/check/:orderId', authenticateUser, async (req, res) =>
   }
 })
 
+// ─── PUBLIC: GET ALL REVIEWS (FOR HOMEPAGE) ───────────────
+reviewRouter.get('/reviews', async (req, res) => {
+  try {
+    const page = Number(req.query.page) || 1
+    const limit = 5   // 🔥 homepage limit
+    const skip = (page - 1) * limit
+
+    const reviews = await Review.find({ isVisible: true })
+      .populate('userId', 'name')
+      .populate('vendorId', 'shopName')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+
+    const total = await Review.countDocuments({ isVisible: true })
+
+    res.json({
+      success: true,
+      reviews,
+      hasMore: skip + reviews.length < total
+    })
+
+  } catch (err) {
+    res.status(500).json({ message: err.message })
+  }
+})
+
 // ─── ADMIN: GET ALL REVIEWS ───────────────────────────────────
 reviewRouter.get('/admin/reviews', verifyAdmin, async (req, res) => {
   try {

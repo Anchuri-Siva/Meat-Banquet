@@ -259,7 +259,8 @@ vendorRouter.get('/products/:productId', async (req, res) => {
       isAvailable: true
     }).populate({
       path: 'vendorId',
-      match: { isActive: true }
+      match: { isActive: true },
+      select: 'shopName shopImage isActive rating totalRatings'
     });
 
     const filteredProducts = products.filter(p => p.vendorId?.isActive);

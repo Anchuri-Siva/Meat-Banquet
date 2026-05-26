@@ -24,6 +24,12 @@ function VendorDedicatedPage() {
   const [reviews, setReviews] = useState([])
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
+  const [showAllReviews, setShowAllReviews] = useState(false)
+
+  const visibleReviews = showAllReviews
+  ? reviews
+  : reviews.slice(0, 5)
+  const [showFullDesc, setShowFullDesc] = useState(false)
 
   const fetchReviews = async () => {
     try {
@@ -77,7 +83,17 @@ function VendorDedicatedPage() {
               </div>
               <div>
                 <h6>About Us:</h6>
-                <p className="description">{vendor.description}</p>
+                <p className={`description ${showFullDesc ? "" : "description--clamped"}`}>
+                  {vendor.description}
+                </p>
+                {vendor.description?.length > 200 && (
+                  <button
+                    className="desc-toggle-btn"
+                    onClick={() => setShowFullDesc(!showFullDesc)}
+                  >
+                    {showFullDesc ? "See Less ▲" : "See More ▼"}
+                  </button>
+                )}
 
                 <div className="vendor-meta">
                   <span className="vendor-badge">Trusted Vendor</span>
@@ -89,6 +105,65 @@ function VendorDedicatedPage() {
               </div>
             </div>
           </div>
+
+          <section className="reviews-section">
+            <h3>Customer Reviews</h3>
+
+            {reviews.filter(r => r.comment).length === 0 ? (
+              <p>No written reviews yet</p>
+            ) : (
+              <>
+                {visibleReviews
+                  .filter(r => r.comment)
+                  .map((review) => (
+                    <div key={review._id} className="review-card">
+
+                      <div className="review-top">
+                        <span className="review-user">
+                          😊 {review.userId?.name}
+                        </span>
+
+                        <span className="verified-badge">✔ Verified</span>
+
+                        <span className="review-rating">
+                          ⭐ {review.rating}
+                        </span>
+                      </div>
+
+                      <p className="review-text">{review.comment}</p>
+
+                      <p className="review-date">
+                        {new Date(review.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  ))}
+
+                {/* 👇 SEE MORE BUTTON */}
+                {reviews.length > 5 && !showAllReviews && (
+                  <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => setShowAllReviews(true)}
+                    >
+                      See More Reviews
+                    </button>
+                  </div>
+                )}
+
+                {/* 👇 SHOW LESS BUTTON */}
+                {showAllReviews && (
+                  <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => setShowAllReviews(false)}
+                    >
+                      Show Less
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
 
           {/* MENU */}
           <main className="vendor-menu">
@@ -153,37 +228,7 @@ function VendorDedicatedPage() {
               </div>
               
             )}
-            <section className="reviews-section">
-              <h3>Customer Reviews</h3>
-
-              {reviews.filter(r => r.comment).length === 0 ? (
-                <p>No written reviews yet</p>
-              ) : (
-                reviews
-                  .filter(r => r.comment)
-                  .map((review) => (
-                    <div key={review._id} className="review-card">
-                      
-                      <div className="review-top">
-                        <span className="review-user">
-                          😊 {review.userId?.name}
-                        </span>
-                        <span className="verified-badge">✔ Verified</span>
-
-                        <span className="review-rating">
-                          ⭐ {review.rating}
-                        </span>
-                      </div>
-
-                      <p className="review-text">{review.comment}</p>
-
-                      <p className="review-date">
-                        {new Date(review.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))
-              )}
-            </section>
+            
           </main>
         </>
       )}
