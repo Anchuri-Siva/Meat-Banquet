@@ -38,143 +38,140 @@ function HomePage() {
   const [loadingMore, setLoadingMore] = useState(false)
 
   useEffect(() => {
-  fetchReviews(1)
-}, [])
+    fetchReviews(1)
+  }, [])
 
-const fetchReviews = async (pageNum) => {
-  try {
-    setLoadingMore(true)
-
-    const res = await Axios.get(`${import.meta.env.VITE_BASE_REVIEW_URL}?page=${pageNum}`)
-
-    if (pageNum === 1) {
-      setReviews(res.data.reviews)
-    } else {
-      setReviews(prev => [...prev, ...res.data.reviews])
+  const fetchReviews = async (pageNum) => {
+    try {
+      setLoadingMore(true)
+      const res = await Axios.get(`${import.meta.env.VITE_BASE_REVIEW_URL}/reviews?page=${pageNum}`)
+      if (pageNum === 1) {
+        setReviews(res.data.reviews)
+      } else {
+        setReviews(prev => [...prev, ...res.data.reviews])
+      }
+      setHasMore(res.data.hasMore)
+    } catch (err) {
+      console.log(err)
+    } finally {
+      setLoadingMore(false)
     }
-
-    setHasMore(res.data.hasMore)
-  } catch (err) {
-    console.log(err)
-  } finally {
-    setLoadingMore(false)
   }
-}
-const handleLoadMore = () => {
-  const nextPage = page + 1
-  setPage(nextPage)
-  fetchReviews(nextPage)
-}
+
+  const handleLoadMore = () => {
+    const nextPage = page + 1
+    setPage(nextPage)
+    fetchReviews(nextPage)
+  }
 
   return (
     <>
-
       <main className="container mt-4 body">
-          <>
-            <div className="row g-3">
-              {products && products.length > 0 ? (
-                products.map((product) => {
-                  const isFixed = product.weightType === 'fixed'
-                  const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
 
-                  return (
-                    <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                      <Link to={`/product/${product.productId}`}>
-                        <div className="card h-100 shadow-sm">
-                        
-                          <img
-                            src={product.image ? `${product.image}?v=${new Date(product.updatedAt).getTime()}` : Logo}
-                            alt={product.name}
-                            className="card-img-top"
-                            style={{ height: '180px', objectFit: 'cover' }}
-                          />
-                          <div className="card-body">
-                            <h5 className="card-title">{product.name}</h5>
+        {/* PRODUCTS GRID */}
+        <div className="row g-3">
+          {products && products.length > 0 ? (
+            products.map((product) => {
+              const isFixed = product.weightType === 'fixed'
+              const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
 
-                            {isFixed ? (
-                              <>
-                                <p className="card-text text-muted">
-                                  ₹{product.lowestPrice} / pack
-                                </p>
-                                {weightInfo && (
-                                  <p className="card-text" style={{ fontSize: '12px', color: '#888' }}>
-                                    📦 {weightInfo}
-                                  </p>
-                                )}
-                              </>
-                            ) : (
-                              <p className="card-text text-muted">
-                                Starting from ₹{(product.lowestPrice / 2).toFixed(0)} / 500g
+              return (
+                <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
+                  <Link to={`/product/${product.productId}`}>
+                    <div className="card h-100 shadow-sm">
+                      <img
+                        src={product.image ? `${product.image}?v=${new Date(product.updatedAt).getTime()}` : Logo}
+                        alt={product.name}
+                        className="card-img-top"
+                        style={{ height: '180px', objectFit: 'cover' }}
+                      />
+                      <div className="card-body">
+                        <h5 className="card-title">{product.name}</h5>
+
+                        {isFixed ? (
+                          <>
+                            <p className="card-text text-muted">₹{product.lowestPrice} / pack</p>
+                            {weightInfo && (
+                              <p className="card-text" style={{ fontSize: '12px', color: '#888' }}>
+                                📦 {weightInfo}
                               </p>
                             )}
+                          </>
+                        ) : (
+                          <p className="card-text text-muted">
+                            Starting from ₹{(product.lowestPrice / 2).toFixed(0)} / 500g
+                          </p>
+                        )}
 
-                            <button
-                              className="btn btn-sm w-100"
-                              style={{ background: '#7A1E1E', color: 'white' }}
-                            >
-                              View Vendors
-                            </button>
-                          </div>
-                        </div>
-                      </Link>
+                        <button
+                          className="btn btn-sm w-100"
+                          style={{ background: '#7A1E1E', color: 'white' }}
+                        >
+                          View Vendors
+                        </button>
+                      </div>
                     </div>
-                  )
-                })
-              ) : ( 
-                <h4>No products available</h4>
-              )}
-            </div>
-          </>
-               {/* 🔥 REVIEWS SECTION */}
+                  </Link>
+                </div>
+              )
+            })
+          ) : (
+            <h4>No products available</h4>
+          )}
+        </div>
+
+        {/* REVIEWS SECTION */}
         <div className="reviews-section">
           <h4 className="section-label">Customer Reviews</h4>
 
-          <div className="row g-3">
+          <div className="reviews-grid">
             {reviews.length > 0 ? (
               reviews.map((rev) => (
-                <div key={rev._id} className="col-12 col-md-6 col-lg-4">
-                  <div className="review-card">
-                    <div className="review-top">
-                      <strong>{rev.userId?.name || "User"}</strong>
-                      <span className="rating">
-                        {"⭐".repeat(rev.rating)}
-                      </span>
-                    </div>
+                <div key={rev._id} className="review-card">
 
-                    <p className="vendor-name">
-                      {rev.vendorId?.shopName}
-                    </p>
-
-                    {rev.comment && (
-                      <p className="review-text">
-                        {rev.comment}
-                      </p>
-                    )}
+                  {/* TOP ROW — name + stars */}
+                  <div className="review-top">
+                    <span className="review-username">{rev.userId?.name || "User"}</span>
+                    <span className="review-stars">{"⭐".repeat(rev.rating)}</span>
                   </div>
+
+                  {/* VENDOR NAME */}
+                  <p className="review-vendor">{rev.vendorId?.shopName}</p>
+
+                  {/* COMMENT */}
+                  {rev.comment && (
+                    <p className="review-text">"{rev.comment}"</p>
+                  )}
+
+                  {/* DATE */}
+                  <p className="review-date">
+                    {new Date(rev.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric"
+                    })}
+                  </p>
+
                 </div>
               ))
             ) : (
-              <p className="text-center text-muted mt-2">
-                No reviews yet. Be the first to review!
-              </p>
+              <p className="reviews-empty">No reviews yet. Be the first to review!</p>
             )}
           </div>
 
           {hasMore && (
-            <div className="text-center mt-2">
+            <div className="reviews-load-more">
               <button
-                className="btn btn-sm"
                 onClick={handleLoadMore}
                 disabled={loadingMore}
-                style={{ background: '#7A1E1E', color: 'white' }}
               >
-                {loadingMore ? "Loading..." : "See More"}
+                {loadingMore ? "Loading..." : "See More Reviews"}
               </button>
             </div>
           )}
         </div>
+
       </main>
- 
 
       <div className="active-serving-vendors">
         <VendorsBanner />
