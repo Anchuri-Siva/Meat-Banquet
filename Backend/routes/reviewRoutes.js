@@ -147,7 +147,7 @@ reviewRouter.get('/admin/reviews', verifyAdmin, async (req, res) => {
 reviewRouter.get('/admin/reviews/by-vendor', verifyAdmin, async (req, res) => {
   try {
     const vendors = await Vendor.find({ status: 'approved' })
-      .select('shopName name rating totalRatings shopImage')
+      .select('shopName name rating totalRatings shopImage isActive')
       .sort({ shopName: 1 })
 
     const result = await Promise.all(
