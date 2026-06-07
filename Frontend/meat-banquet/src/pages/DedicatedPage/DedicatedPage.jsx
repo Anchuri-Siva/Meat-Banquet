@@ -182,7 +182,7 @@ function DedicatedPage() {
               </div>
               <div className="dp-price-block">
                 <span className="dp-price">
-                  ₹{(activePrice * selectedQuantity)}
+                  ₹{isFixed ? activePrice : (activePrice * selectedQuantity)}
                 </span>
 
                 <span className="dp-unit">
@@ -206,7 +206,7 @@ function DedicatedPage() {
 
             <div className="dp-divider" />
 
-            {/* QUANTITY — variable only */}
+            {/* QUANTITY — variable only */} 
             {!isFixed && (
               <div className="dp-qty-section">
                 <p className="dp-section-label">Choose Quantity (Start with 500g)</p>

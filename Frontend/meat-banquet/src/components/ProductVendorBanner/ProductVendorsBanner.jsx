@@ -9,7 +9,7 @@ function ProductVendorsBanner({ productId, onVendorSelect, selectedVendorId, set
     const [lowestPrice, setLowestPrice] = useState(0)
     const [loading, setLoading] = useState(true)
 
-    useEffect(() => {
+    useEffect(() => { 
         const fetchVendors = async () => {
             try {
                 const response = await Axios.get(

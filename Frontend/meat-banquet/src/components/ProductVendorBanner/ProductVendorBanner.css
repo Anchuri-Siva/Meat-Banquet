@@ -41,11 +41,35 @@ a {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
-/* Selected */
+/* 🔥 SELECTED CARD (STRONG UI FEEDBACK) */
+.card.selected {
+  position: relative;
+  border: 2px solid #E23744 !important;
+  box-shadow: 0 8px 22px rgba(226, 55, 68, 0.35) !important;
+  transform: translateY(-4px);
+}
+
+/* 🔴 LEFT RED STRIP */
+.card.selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width:4 px;
+  background: #E23744;
+  border-radius: 12px 0 0 12px;
+}
+
+/* ✨ OPTIONAL: subtle background highlight */
+.card.selected .card-body {
+  background: #fff5f6;
+}
+/* 
 .card.selected {
   border: 2px solid #7A1E1E;
   box-shadow: 0 0 12px rgba(122, 30, 30, 0.5);
-}
+} */
 
 /* Click */
 .card:active {
