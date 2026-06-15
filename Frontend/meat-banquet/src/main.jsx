@@ -36,7 +36,37 @@ import { homeLoader } from './pages/HomePage/HomePage'
 import { dedicatedLoader } from './pages/DedicatedPage/DedicatedPage'
 import UserLayout from './layout/UserLayout.jsx'
 import ErrorPage from './pages/ErrorPage/ErrorPage.jsx'
+import Axios from 'axios'
 
+Axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLoginRoute = error.config?.url?.includes('/login') || 
+                         error.config?.url?.includes('/signup') ||
+                         error.config?.url?.includes('/verify-otp') ||
+                         error.config?.url?.includes('/reset-password') ||
+                         error.config?.url?.includes('/forgot-password')
+
+    if (error.response?.status === 401 && !isLoginRoute) {
+    localStorage.removeItem("token")
+
+    // detect role (optional improvement)
+    const currentPath = window.location.pathname + window.location.search;
+
+    if (currentPath.startsWith("/vendor")) {
+      window.location.href = "/vendor/login?expired=true"
+    } else if (currentPath.startsWith("/admin")) {
+      window.location.href = "/admin/login?expired=true"
+    } else {
+      
+
+      window.location.href = `/login?expired=true&redirect=${encodeURIComponent(currentPath)}`
+    }
+  }
+      
+    return Promise.reject(error)
+  }
+)
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path="/" element={<App />} errorElement={<ErrorPage message="Something went wrong 😢" />}>

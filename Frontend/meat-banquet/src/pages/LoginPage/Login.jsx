@@ -6,9 +6,11 @@ import { useNavigate, Link, useLocation } from "react-router-dom"
 function Login() {
   const navigate = useNavigate()
   const location = useLocation()
-
+  const searchParams = new URLSearchParams(window.location.search)
+  const isExpired = searchParams.get('expired') === 'true'
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const redirectFromQuery = searchParams.get("redirect");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -46,7 +48,10 @@ function Login() {
             }
           });
         } else {
-          navigate("/");
+          navigate(
+            redirectData?.redirectTo || redirectFromQuery || "/",
+            { replace: true }
+          );
         }
 
       } catch (error) {
@@ -68,6 +73,11 @@ function Login() {
         <p className="login-subtitle">
           Login to continue your experience
         </p>
+        {isExpired && (
+          <p style={{ color: 'red', textAlign: 'center', marginBottom: '10px', fontSize: '14px' }}>
+            ⚠️ Your session has expired. Please login again.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit}>
 
