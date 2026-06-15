@@ -44,7 +44,7 @@ function VendorsBanner() {
           Currently, no vendors are active.
         </p>
         <p>
-          🕒 You can place orders between <strong>7:00 AM – 9:00 PM</strong>
+          🕒 You can place orders between <strong>7:00 AM – 6:00 PM</strong>
         </p>
         <p>
           🛒 Add items to your cart and come back during active hours!
