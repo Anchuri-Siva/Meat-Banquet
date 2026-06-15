@@ -281,62 +281,72 @@ vendorRouter.get('/products/:productId', async (req, res) => {
 
 // ─── Replace the existing vendorRouter.post('/common', ...) with this ───────
 
+
 vendorRouter.post('/common', async (req, res) => {
     try {
         const { productNames } = req.body
-
         if (!productNames || productNames.length === 0) {
             return res.status(400).json({ message: "Product names required" })
         }
 
-        // Normalize input names to lowercase for comparison
-        const normalizedInput = productNames.map(n => n.trim().toLowerCase())
+        const normalize = (str) => str.trim().toLowerCase().replace(/\s+/g, " ")
 
-        // Step 1: Find all products matching any of the requested names (case-insensitive)
-        const matchingProducts = await Product.find({
-            name: {
-                $in: normalizedInput.map(name => new RegExp(`^${name}$`, "i"))
-            },
-            isAvailable: true
-        }).lean()
+        const normalizedInput = productNames.map(normalize)
+        console.log("📥 normalizedInput:", normalizedInput)
 
-        if (matchingProducts.length === 0) {
+        const allProducts = await Product.find({ isAvailable: true }).lean()
+
+        const filteredProducts = allProducts.filter(product =>
+            normalizedInput.includes(normalize(product.name))
+        )
+
+        console.log("📦 filteredProducts:", filteredProducts.map(p => ({
+            name: p.name,
+            vendorId: p.vendorId
+        })))
+
+        if (filteredProducts.length === 0) {
             return res.status(200).json({ message: "No vendors found", vendors: [] })
         }
 
-        // Step 2: Group by vendorId — collect which product names each vendor has
         const vendorProductMap = {}
-        matchingProducts.forEach(product => {
+        filteredProducts.forEach(product => {
             const vendorId = product.vendorId.toString()
-            const normalizedProductName = product.name.trim().toLowerCase()
-
+            const normalizedProductName = normalize(product.name)
             if (!vendorProductMap[vendorId]) {
                 vendorProductMap[vendorId] = new Set()
             }
             vendorProductMap[vendorId].add(normalizedProductName)
         })
 
-        // Step 3: Keep only vendors who have ALL requested products
+        console.log("🗺️ vendorProductMap:", JSON.stringify(
+            Object.fromEntries(Object.entries(vendorProductMap).map(([k, v]) => [k, [...v]]))
+        ))
+
         const qualifyingVendorIds = Object.entries(vendorProductMap)
-            .filter(([vendorId, productSet]) =>
+            .filter(([_, productSet]) =>
                 normalizedInput.every(name => productSet.has(name))
             )
             .map(([vendorId]) => vendorId)
+
+        console.log("✅ qualifyingVendorIds:", qualifyingVendorIds)
 
         if (qualifyingVendorIds.length === 0) {
             return res.status(200).json({ message: "No common vendors", vendors: [] })
         }
 
-        // Step 4: Fetch those vendors (must be active + approved)
         const vendors = await Vendor.find({
             _id: { $in: qualifyingVendorIds },
             isActive: true,
             status: "approved"
         }).select("-password").lean()
 
+        console.log("🏪 vendors returned:", vendors.map(v => v.shopName))
+
         res.status(200).json({ message: "Common vendors", vendors })
 
     } catch (error) {
+        console.error("❌ /common error:", error.message)
         res.status(500).json({ message: error.message })
     }
 })

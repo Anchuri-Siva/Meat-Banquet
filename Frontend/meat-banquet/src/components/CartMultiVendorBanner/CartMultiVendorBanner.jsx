@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react' 
 import Axios from 'axios'
 import './CartMultiVendorBanner.css'
 import { Link } from 'react-router-dom'
@@ -13,10 +13,12 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
     useEffect(() => {
         const fetchVendors = async () => {
             try {
+                console.log("🚀 Sending productNames:", ProductNames) 
                 const response = await Axios.post(
                     import.meta.env.VITE_Common_Vendors_Url,
                     { productNames: ProductNames }
                 )
+                console.log("✅ Backend response:", response.data)
                 setActiveServingVendors(response.data.vendors || [])
             } catch (error) {
                 console.log(error)
