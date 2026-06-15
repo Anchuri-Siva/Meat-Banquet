@@ -285,20 +285,33 @@ vendorRouter.get('/products/:productId', async (req, res) => {
 vendorRouter.post('/common', async (req, res) => {
     try {
         const { productNames } = req.body
+
         if (!productNames || productNames.length === 0) {
             return res.status(400).json({ message: "Product names required" })
         }
 
-        const normalize = (str) => str.trim().toLowerCase().replace(/\s+/g, " ")
+        // 🔧 Normalize function
+        const normalize = (str) =>
+            str
+                .toLowerCase()
+                .replace(/[()\-]/g, " ")   // remove brackets & hyphens
+                .replace(/\s+/g, " ")
+                .trim()
 
         const normalizedInput = productNames.map(normalize)
         console.log("📥 normalizedInput:", normalizedInput)
 
         const allProducts = await Product.find({ isAvailable: true }).lean()
 
-        const filteredProducts = allProducts.filter(product =>
-            normalizedInput.includes(normalize(product.name))
-        )
+        // 🔥 FLEXIBLE MATCHING (FIXED)
+        const filteredProducts = allProducts.filter(product => {
+            const productName = normalize(product.name)
+
+            return normalizedInput.some(input =>
+                productName.includes(input) ||
+                input.includes(productName)
+            )
+        })
 
         console.log("📦 filteredProducts:", filteredProducts.map(p => ({
             name: p.name,
@@ -309,23 +322,35 @@ vendorRouter.post('/common', async (req, res) => {
             return res.status(200).json({ message: "No vendors found", vendors: [] })
         }
 
+        // 🗺️ Build vendor-product map
         const vendorProductMap = {}
+
         filteredProducts.forEach(product => {
             const vendorId = product.vendorId.toString()
-            const normalizedProductName = normalize(product.name)
+            const productName = normalize(product.name)
+
             if (!vendorProductMap[vendorId]) {
                 vendorProductMap[vendorId] = new Set()
             }
-            vendorProductMap[vendorId].add(normalizedProductName)
+
+            vendorProductMap[vendorId].add(productName)
         })
 
-        console.log("🗺️ vendorProductMap:", JSON.stringify(
-            Object.fromEntries(Object.entries(vendorProductMap).map(([k, v]) => [k, [...v]]))
-        ))
+        console.log("🗺️ vendorProductMap:",
+            Object.fromEntries(
+                Object.entries(vendorProductMap).map(([k, v]) => [k, [...v]])
+            )
+        )
 
+        // 🔥 FLEXIBLE QUALIFYING LOGIC (FIXED)
         const qualifyingVendorIds = Object.entries(vendorProductMap)
             .filter(([_, productSet]) =>
-                normalizedInput.every(name => productSet.has(name))
+                normalizedInput.every(input =>
+                    [...productSet].some(product =>
+                        product.includes(input) ||
+                        input.includes(product)
+                    )
+                )
             )
             .map(([vendorId]) => vendorId)
 
@@ -343,7 +368,10 @@ vendorRouter.post('/common', async (req, res) => {
 
         console.log("🏪 vendors returned:", vendors.map(v => v.shopName))
 
-        res.status(200).json({ message: "Common vendors", vendors })
+        res.status(200).json({
+            message: "Common vendors",
+            vendors
+        })
 
     } catch (error) {
         console.error("❌ /common error:", error.message)
