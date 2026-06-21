@@ -14,7 +14,7 @@ const product = require('./routes/productRoutes')
 const order = require('./routes/orderRoutes')
 const admin = require('./routes/adminRoutes')
 const review = require('./routes/reviewRoutes')
-
+const marketPriceRoutes = require('./routes/marketPriceRoutes')
 // SERVER
 const server = http.createServer(app)
 
@@ -105,6 +105,7 @@ app.use('/api/product', product)
 app.use('/api', order)
 app.use('/api/admin', admin)
 app.use('/api', review)
+app.use('/api/market-price', marketPriceRoutes)
 // GLOBAL ERROR HANDLING
 process.on("uncaughtException", console.error)
 process.on("unhandledRejection", console.error)

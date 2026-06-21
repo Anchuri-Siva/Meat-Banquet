@@ -37,8 +37,11 @@ function HomePage() {
   const [hasMore, setHasMore] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
 
+  const [marketPrice, setMarketPrice] = useState(null)
+
   useEffect(() => {
     fetchReviews(1)
+    fetchMarketPrice()
   }, [])
 
   const fetchReviews = async (pageNum) => {
@@ -58,6 +61,17 @@ function HomePage() {
     }
   }
 
+  const fetchMarketPrice = async () => {
+    try {
+      const res = await Axios.get(
+        `${import.meta.env.VITE_BASE_URL}/market-price`
+      )
+      setMarketPrice(res.data)
+    } catch (err) {
+      console.log(err)
+    }
+  }
+
   const handleLoadMore = () => {
     const nextPage = page + 1
     setPage(nextPage)
@@ -67,6 +81,27 @@ function HomePage() {
   return (
     <>
       <main className="container mt-4 body">
+
+        {/* MARKET PRICE CARD */}
+        <div className="market-price-card">
+          <h4>🐔 Today Chicken Price</h4>
+
+          {marketPrice ? (
+            <>
+              <p className="today-price">
+                ₹{marketPrice.todayPrice ?? "--"} / kg
+              </p>
+
+              {marketPrice.yesterdayPrice !== null && (
+                <p className="yesterday-price">
+                  Yesterday: ₹{marketPrice.yesterdayPrice}
+                </p>
+              )}
+            </>
+          ) : (
+            <p style={{ opacity: 0.6 }}>Fetching latest market price...</p>
+          )}
+        </div>
 
         {/* PRODUCTS GRID */}
         <div className="row g-3">

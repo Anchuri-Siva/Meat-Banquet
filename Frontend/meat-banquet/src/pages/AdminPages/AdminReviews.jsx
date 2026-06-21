@@ -17,6 +17,9 @@ function AdminReviews() {
   const [loading, setLoading] = useState(true);
   const [expandedVendor, setExpandedVendor] = useState(null);
 
+  const [price, setPrice] = useState("")
+  const [updating, setUpdating] = useState(false)
+
   const token = localStorage.getItem("adminToken");
 
   const fetchReviews = async () => {
@@ -32,6 +35,24 @@ function AdminReviews() {
       setLoading(false);
     }
   };
+  const updateMarketPrice = async () => {
+    try {
+      setUpdating(true)
+
+      await Axios.put(
+        `${import.meta.env.VITE_BASE_URL}/market-price/chicken`,
+        { price },
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+
+      alert("Price updated successfully")
+      setPrice("")
+    } catch (err) {
+      alert(err.response?.data?.message || "Failed to update price")
+    } finally {
+      setUpdating(false)
+    }
+  }
 
   useEffect(() => {
     fetchReviews();
@@ -81,7 +102,22 @@ function AdminReviews() {
   if (loading) return <p className="ar-empty">Loading reviews...</p>;
 
   return (
+    
     <div className="ar-page">
+      <div className="market-update-box">
+        <h3>Update Chicken Price</h3>
+
+        <input
+          type="number"
+          placeholder="Enter price (₹/kg)"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+        />
+
+        <button onClick={updateMarketPrice} disabled={updating}>
+          {updating ? "Updating..." : "Update Price"}
+        </button>
+      </div>
       <div className="ar-header">
         <h2 className="ar-title">Reviews Management</h2>
         <p className="ar-sub">{data.length} approved vendors</p>
