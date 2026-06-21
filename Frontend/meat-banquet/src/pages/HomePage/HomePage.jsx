@@ -83,25 +83,80 @@ function HomePage() {
       <main className="container mt-4 body">
 
         {/* MARKET PRICE CARD */}
-        <div className="market-price-card">
-          <h4>🐔 Today Chicken Price</h4>
+{marketPrice && marketPrice.todayPrice !== null && (() => {
+  const { todayPrice, yesterdayPrice, updatedAt } = marketPrice
 
-          {marketPrice ? (
-            <>
-              <p className="today-price">
-                ₹{marketPrice.todayPrice ?? "--"} / kg
-              </p>
+  const delta =
+    yesterdayPrice != null
+      ? +(todayPrice - yesterdayPrice).toFixed(2)
+      : null
 
-              {marketPrice.yesterdayPrice !== null && (
-                <p className="yesterday-price">
-                  Yesterday: ₹{marketPrice.yesterdayPrice}
-                </p>
-              )}
-            </>
-          ) : (
-            <p style={{ opacity: 0.6 }}>Fetching latest market price...</p>
-          )}
+  const dir =
+    delta === null
+      ? 'price-flat'
+      : delta > 0
+      ? 'price-up'
+      : delta < 0
+      ? 'price-down'
+      : 'price-flat'
+
+  const timeStr = updatedAt
+    ? new Date(updatedAt).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    : null
+
+  return (
+    <div className={`market-price-card ${dir}`}>
+
+      {/* LEFT */}
+      <div className="market-left">
+        <div className="market-eyebrow">
+          <span className="market-live-dot" />
+          Today's rate
         </div>
+
+        <div className="market-title">
+          Chicken market price
+        </div>
+
+        <div className="market-note">
+          We set our prices based on the daily market rate — so you always know why they change.
+        </div>
+      </div>
+
+      {/* RIGHT */}
+      <div className="market-right">
+        <div className="market-main">
+          <span className="market-rupee">₹</span>
+          <span className="today-price">{todayPrice}</span>
+          <span className="per-kg">/ kg</span>
+        </div>
+
+        {delta !== null && (
+          <div className="market-change">
+            {delta > 0 && `▲ ₹${delta} from yesterday`}
+            {delta < 0 && `▼ ₹${Math.abs(delta)} from yesterday`}
+            {delta === 0 && `━ No change today`}
+          </div>
+        )}
+
+        {timeStr && (
+          <div className="market-updated">
+            Updated {timeStr}
+          </div>
+        )}
+      </div>
+
+    </div>
+  )
+})()}
+  {!marketPrice && (
+    <div className="market-price-card">
+      <p className="loading-text">Fetching latest market price...</p>
+    </div>
+  )}
 
         {/* PRODUCTS GRID */}
         <div className="row g-3">

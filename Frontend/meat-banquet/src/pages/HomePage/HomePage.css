@@ -207,29 +207,200 @@ main {
   margin-right: auto;
 }
 
+/* ── MARKET PRICE CARD ──────────────────────
+   Drop-in replacement for the old .market-price-card block
+============================================= */
+
 .market-price-card {
   background: #fff;
+  border: 1px solid #ebebeb;
   border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 14px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-  text-align: center;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  overflow: hidden;
 }
 
-.market-price-card h4 {
-  font-size: 14px;
-  margin-bottom: 6px;
+/* Left accent stripe — colour swapped by JS class */
+.market-price-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  border-radius: 14px 0 0 14px;
+}
+.market-price-card.price-up::before   { background: #e24b4a; }
+.market-price-card.price-down::before { background: #639922; }
+.market-price-card.price-flat::before { background: #ba7517; }
+
+/* Left content block */
+.market-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding-left: 8px;
+}
+
+.market-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.market-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  animation: dot-blink 1.4s ease-in-out infinite;
+}
+.price-up   .market-live-dot { background: #e24b4a; }
+.price-down .market-live-dot { background: #639922; }
+.price-flat .market-live-dot { background: #ba7517; }
+
+@keyframes dot-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.15; }
+}
+
+.market-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111; 
+}
+
+.market-note {
+  font-size: 12px;
+  color: #666;
+  line-height: 1.4;
+  max-width: 280px;
+}
+
+/* Right block — price + delta */
+.market-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.market-main {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.market-rupee {
+  font-size: 18px;
+  font-weight: 700;
+  color: #888;
 }
 
 .today-price {
-  font-size: 20px;
-  font-weight: 700;
-  color: #7A1E1E;
+  font-size: 40px;
+  font-weight: 800;
+  color: #1a1a1a;
+  letter-spacing: -2px;
+  line-height: 1;
 }
 
-.yesterday-price {
+.per-kg {
+  font-size: 13px;
+  color: #aaa;
+  margin-left: 3px;
+}
+
+/* Delta pill */
+.market-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
-  color: #888;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.price-up   .market-change { background: #fff0f0; color: #a32d2d; }
+.price-down .market-change { background: #f1f8e9; color: #3b6d11; }
+.price-flat .market-change { background: #fffbf0; color: #854f0b; }
+
+/* Timestamp */
+.market-updated {
+  font-size: 11px;
+  color: #bbb;
+}
+
+/* Loading */
+.loading-text {
+  font-size: 13px;
+  color: #bbb;
+  padding-left: 8px;
+}
+
+.price-up .today-price {
+  color: #d32f2f;
+}
+
+.price-up .market-change {
+  color: #d32f2f;
+}
+
+.price-up .market-eyebrow {
+  color: #b71c1c;
+}
+
+.price-down .today-price {
+  color: #2e7d32;
+}
+
+.price-down .market-change {
+  color: #2e7d32;
+}
+
+.price-down .market-eyebrow {
+  color: #1b5e20;
+}
+.price-flat .today-price {
+  color: #ef6c00;
+}
+
+.price-flat .market-change {
+  color: #ef6c00;
+}
+
+.price-flat .market-eyebrow {
+  color: #bf360c;
+}
+/* ── MOBILE ───────────────────────────────── */
+@media (max-width: 480px) {
+  .market-price-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .market-right {
+    align-items: flex-start;
+  }
+
+  .today-price {
+    font-size: 32px;
+  }
+
+  .market-note {
+    max-width: 100%;
+  }
 }
 
 /* ── MOBILE (up to 480px) ─────────────────── */
