@@ -1,12 +1,11 @@
 import React from 'react'
 import './AboutPage.css'
 import Logo from '../../assets/logo.png'
-
+import FounderImg from '../../assets/founder.png'
 
 function AboutPage() {
   return (
     <>
-
       <div className="ab-page">
 
         {/* ── HERO ── */}
@@ -72,6 +71,33 @@ function AboutPage() {
                   <p className="ab-feature-body">{f.body}</p>
                 </div>
               ))}
+            </div>
+          </section>
+
+          {/* ── FOUNDER ── */}
+          <section className="ab-section ab-founder">
+            <div className="ab-section-label">Founder</div>
+
+            <div className="ab-founder-box">
+              <div className="ab-founder-photo-wrap">
+                <img src={FounderImg} alt="Siva Anchuri, founder of Meat Banquet" className="ab-founder-img" />
+                
+              </div>
+
+              <div className="ab-founder-info">
+                <h3 className="ab-founder-name">Siva Anchuri</h3>
+                <p className="ab-founder-role">MERN Stack Developer</p>
+
+                <div className="ab-founder-body">
+                <p>
+                  I completed my MCA in 2025 and soon after began building Meat Banquet with a clear vision — to simplify how people access fresh meat while empowering local vendors through technology. From designing the platform to working closely with vendors and customers, this journey has been about creating a reliable and seamless experience for everyone involved.
+                </p>
+
+                <p>
+                  Meat Banquet is built with a strong focus on quality, trust, and convenience. Every order reflects our commitment to freshness and customer satisfaction. As we continue to grow, the goal remains the same — to strengthen local businesses, improve delivery efficiency, and build a platform people can depend on every day.
+                </p>
+              </div>
+              </div>
             </div>
           </section>
 
