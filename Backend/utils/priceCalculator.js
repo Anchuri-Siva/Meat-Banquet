@@ -2,26 +2,22 @@
 
 const calculatePrice = (product, currentMarketPrice) => {
 
-    // 🛑 Manual override
     if (product.pricingMode === 'manual') {
         return product.price
     }
 
-    const base = product.basePrice || product.price
     const lastMarket = product.lastMarketPrice || 0
 
-    if (lastMarket === 0) return base
+    if (lastMarket === 0) return product.price
     
     const marketDiff = currentMarketPrice - lastMarket
 
-    let finalPrice = base + marketDiff
+    let finalPrice = product.price + marketDiff
 
-    // Adjustment (+/-)
     if (product.priceAdjustment) {
         finalPrice += product.priceAdjustment
     }
 
-    // Factor (optional)
     if (product.priceFactor && product.priceFactor !== 1) {
         finalPrice *= product.priceFactor
     }
