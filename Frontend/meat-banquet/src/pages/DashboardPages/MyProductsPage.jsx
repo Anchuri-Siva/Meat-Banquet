@@ -97,9 +97,17 @@ function MyProductsPage({ vendor }) {
                     {getDisplayLabel(product)}
                   </p>
 
+
                   {/* OPTIONAL META */}
                   <p className="product-meta">
                     {product.weightType === "fixed" ? "Fixed Pack" : "Variable"}
+                    <span style={{
+                      fontSize: "11px",
+                      fontWeight: 600,
+                      color: product.pricingMode === "market" ? "#1565c0" : "#5c1515"
+                    }}>
+                      {product.pricingMode === "market" ? "📈 Auto-price" : "✍️ Manual"}
+                    </span>
                   </p>
 
                   <button

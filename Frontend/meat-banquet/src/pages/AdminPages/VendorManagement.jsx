@@ -23,8 +23,8 @@ function VendorManagement() {
   const [vendorForm, setVendorForm]           = useState({});
   const [productForm, setProductForm]         = useState({});
   const [newProductForm, setNewProductForm]   = useState({
-    name: "", price: "", description: "", category: "General",
-    preparationTime: "", weightType: "variable",
+    name: "", price: "", description: "", category: "general",
+    preparationTime: "", weightType: "variable",pricingMode: "market",
     unit: "kg", minWeight: "", maxWeight: "", pieces: ""
   });
   const [productImage, setProductImage]       = useState(null);
@@ -104,6 +104,7 @@ function VendorManagement() {
     setProductForm({
       ...product,
       // flatten fixedWeight fields for easier editing
+      pricingMode: product.pricingMode || "manual",
       minWeight: product.fixedWeight?.minWeight || "",
       maxWeight: product.fixedWeight?.maxWeight || "",
       pieces:    product.fixedWeight?.pieces    || ""
@@ -113,43 +114,64 @@ function VendorManagement() {
 
   // ─── SAVE PRODUCT EDIT ───────────────────────────────────────
   const saveProductEdit = async () => {
-    try {
-      setSaving(true);
-      const fd = new FormData();
+  try {
+    setSaving(true)
+    const fd = new FormData()
 
-      // Common flat fields
-      const commonFields = ["name","price","description","category","preparationTime","isAvailable","weightType"];
-      commonFields.forEach(k => {
-        if (productForm[k] !== undefined && productForm[k] !== null && typeof productForm[k] !== "object") {
-          fd.append(k, productForm[k]);
-        }
-      });
-
-      // Type-specific fields
-      if (productForm.weightType === "variable") {
-        if (productForm.unit) fd.append("unit", productForm.unit);
-      } else {
-        if (productForm.minWeight !== "") fd.append("minWeight", productForm.minWeight);
-        if (productForm.maxWeight !== "") fd.append("maxWeight", productForm.maxWeight);
-        if (productForm.pieces    !== "") fd.append("pieces",    productForm.pieces);
-      }
-
-      if (productImage) fd.append("image", productImage);
-
-      await Axios.put(
-        `${import.meta.env.VITE_UPDATE_PRODUCT_URL}/${selectedProduct._id}`,
-        fd,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      setSelectedProduct(null);
-      setProductImage(null);
-      fetchVendors();
-    } catch (err) {
-      console.log(err.message);
-    } finally {
-      setSaving(false);
+    if (productForm.price !== undefined && productForm.price !== "") {
+      fd.append("price", productForm.price)
     }
-  };
+
+    const otherFields = [
+      "name",
+      "description",
+      "category",
+      "preparationTime",
+      "isAvailable",
+      "weightType",
+      "pricingMode"
+    ]
+
+    otherFields.forEach(k => {
+      if (
+        productForm[k] !== undefined &&
+        productForm[k] !== null &&
+        typeof productForm[k] !== "object"
+      ) {
+        fd.append(k, productForm[k])
+      }
+    })
+
+    // ✅ KEEP THIS (you said unchanged — just confirming)
+    if (productForm.weightType === "variable") {
+      if (productForm.unit) fd.append("unit", productForm.unit)
+    } else {
+      if (productForm.minWeight !== "") fd.append("minWeight", productForm.minWeight)
+      if (productForm.maxWeight !== "") fd.append("maxWeight", productForm.maxWeight)
+      if (productForm.pieces !== "") fd.append("pieces", productForm.pieces)
+    }
+
+    if (productImage) fd.append("image", productImage)
+
+    await Axios.put(
+      `${import.meta.env.VITE_UPDATE_PRODUCT_URL}/${selectedProduct._id}`,
+      fd,
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+
+    // ❌ REMOVE THIS (correct decision)
+    // await Axios.patch(...)
+
+    setSelectedProduct(null)
+    setProductImage(null)
+    fetchVendors()
+
+  } catch (err) {
+    console.log(err.message)
+  } finally {
+    setSaving(false)
+  }
+}
 
   // ─── ADD NEW PRODUCT ─────────────────────────────────────────
   const addProduct = async (vendorId) => {
@@ -157,7 +179,7 @@ function VendorManagement() {
       setSaving(true);
       const fd = new FormData();
 
-      const commonFields = ["name","price","description","category","preparationTime","weightType"];
+      const commonFields = ["name","price","description","category","preparationTime","weightType","pricingMode" ];
       commonFields.forEach(k => {
         if (newProductForm[k] !== "") fd.append(k, newProductForm[k]);
       });
@@ -180,8 +202,8 @@ function VendorManagement() {
 
       setShowAddProduct(null);
       setNewProductForm({
-        name: "", price: "", description: "", category: "General",
-        preparationTime: "", weightType: "variable",
+        name: "", price: "", description: "", category: "general",
+        preparationTime: "", weightType: "variable",pricingMode: "market",
         unit: "kg", minWeight: "", maxWeight: "", pieces: ""
       });
       setNewProductImage(null);
@@ -303,7 +325,7 @@ function VendorManagement() {
                 <div className="vm-product-table">
                   <div className="vm-product-table-head">
                     <span>Image</span><span>Name</span><span>Price</span>
-                    <span>Type / Unit</span><span>Category</span><span>Status</span><span>Actions</span>
+                    <span>Type / Unit</span><span>Category</span><span>Pricing</span> <span>Status</span><span>Actions</span>
                   </div>
                   {v.itemMenu.map((p) => (
                     <div key={p._id} className="vm-product-table-row">
@@ -318,7 +340,10 @@ function VendorManagement() {
                           : <span>{p.unit}</span>
                         }
                       </span>
-                      <span>{p.category || "General"}</span>
+                      <span>{p.category || "general"}</span>
+                      <span className="vm-pill vm-pill-blue">
+                        {p.pricingMode === "market" ? "📈 Market" : "✍️ Manual"}
+                      </span>
                       <span className={`vm-pill ${p.isAvailable ? "vm-pill-green" : "vm-pill-red"}`}>
                         {p.isAvailable ? "In Stock" : "Out of Stock"}
                       </span>
@@ -356,6 +381,19 @@ function VendorManagement() {
                       ))}
                     </div>
                   </div>
+                  <p className="vm-section-label">Pricing Mode</p>
+                    <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                      {["market", "manual"].map(mode => (
+                        <button
+                          key={mode}
+                          type="button"
+                          className={`vm-btn ${newProductForm.pricingMode === mode ? "vm-btn-primary" : "vm-btn-ghost"}`}
+                          onClick={() => setNPF("pricingMode", mode)}
+                        >
+                          {mode === "market" ? "📈 Market Price" : "✍️ Manual Price"}
+                        </button>
+                      ))}
+                    </div>
 
                   <div className="vm-form-grid">
                     <div className="vm-field vm-field-full">
@@ -364,7 +402,12 @@ function VendorManagement() {
                     </div>
                     <div className="vm-field">
                       <label>Price (₹) *</label>
-                      <input type="number" value={newProductForm.price} onChange={e => setNPF("price", e.target.value)} />
+                      <input
+                        type="number"
+                        value={newProductForm.price}
+                        onChange={e => setNPF("price", e.target.value)}
+                        disabled={newProductForm.pricingMode === "market"} // ✅ ADD
+                      />
                     </div>
 
                     {/* Variable-only: unit */}
@@ -398,7 +441,14 @@ function VendorManagement() {
                       </>
                     )}
 
-                    <div className="vm-field"><label>Category</label><input value={newProductForm.category} onChange={e => setNPF("category", e.target.value)} /></div>
+                    <div className="vm-field"><label>Category</label><select className="vm-select" 
+                            value={newProductForm.category} 
+                            onChange={e => setNPF("category", e.target.value)}>
+                            <option value="general">General</option>
+                            <option value="chicken">Chicken</option>
+                            <option value="mutton">Mutton</option>
+                            <option value="fish">Fish</option>
+                          </select></div>
                     <div className="vm-field"><label>Prep Time (mins)</label><input type="number" value={newProductForm.preparationTime} onChange={e => setNPF("preparationTime", e.target.value)} /></div>
                     <div className="vm-field vm-field-full">
                       <label>Description</label>
@@ -520,6 +570,22 @@ function VendorManagement() {
 
               {/* WEIGHT TYPE TOGGLE */}
               <p className="vm-section-label">Product Type</p>
+              
+              <p className="vm-section-label">Pricing Mode</p>
+              
+              
+              <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+                {["market","manual"].map(mode => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={`vm-btn ${productForm.pricingMode === mode ? "vm-btn-primary" : "vm-btn-ghost"}`}
+                    onClick={() => setPF("pricingMode", mode)}
+                  >
+                    {mode === "market" ? "📈 Market" : "✍️ Manual"}
+                  </button>
+                ))}
+              </div>
               <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
                 {["variable","fixed"].map(t => (
                   <button
@@ -535,7 +601,12 @@ function VendorManagement() {
 
               <div className="vm-form-grid">
                 <div className="vm-field vm-field-full"><label>Product Name</label><input value={productForm.name || ""} onChange={e => setPF("name", e.target.value)} /></div>
-                <div className="vm-field"><label>Price (₹)</label><input type="number" value={productForm.price || ""} onChange={e => setPF("price", Number(e.target.value))} /></div>
+                <div className="vm-field"><label>Price (₹)</label><input
+                    type="number"
+                    value={productForm.price || ""}
+                    onChange={e => setPF("price", Number(e.target.value))}
+                    disabled={productForm.pricingMode === "market"} // ✅ ADD THIS
+                  /></div>
 
                 {productForm.weightType === "variable" ? (
                   <div className="vm-field">
@@ -556,7 +627,14 @@ function VendorManagement() {
                 )}
 
                 <div className="vm-field"><label>Prep Time (mins)</label><input type="number" value={productForm.preparationTime || ""} onChange={e => setPF("preparationTime", Number(e.target.value))} /></div>
-                <div className="vm-field"><label>Category</label><input value={productForm.category || ""} onChange={e => setPF("category", e.target.value)} /></div>
+                <div className="vm-field"><label>Category</label><select className="vm-select" 
+                  value={productForm.category || "general"}
+                  onChange={e => setPF("category", e.target.value)}>
+                  <option value="general">General</option>
+                  <option value="chicken">Chicken</option>
+                  <option value="mutton">Mutton</option>
+                  <option value="fish">Fish</option>
+                </select></div>
                 <div className="vm-field vm-field-full"><label>Description</label><textarea value={productForm.description || ""} onChange={e => setPF("description", e.target.value)} rows={3} /></div>
                 <div className="vm-field vm-field-full">
                   <label>Change Image</label>

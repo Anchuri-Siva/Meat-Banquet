@@ -1,6 +1,8 @@
 // routes/chickenPriceRoutes.js
 const express = require('express')
 const router = express.Router()
+const Product = require('../models/Product')
+const { calculatePrice } = require('../utils/priceCalculator')
 const ChickenPrice = require('../models/MarketPrice')
 const { authenticateVendor, verifyAdmin } = require('../middleware/authmiddleware')
 
@@ -53,7 +55,7 @@ router.put('/:item', verifyAdmin, async (req, res) => {
     let { item } = req.params
     item = item.toLowerCase().trim()
 
-    const allowedItems = ['chicken']
+    const allowedItems = ['chicken', 'mutton', 'fish']
 
     if (!allowedItems.includes(item)) {
         return res.status(400).json({ message: "Invalid item type" })
@@ -88,6 +90,18 @@ router.put('/:item', verifyAdmin, async (req, res) => {
     }
 
     await record.save()
+    // 🔥 Update all products linked to this item
+    const products = await Product.find({ category: item }) // OR better mapping later
+
+    for (let product of products) {
+
+        const calculatedPrice = calculatePrice(product, newPrice)
+
+        product.price = calculatedPrice
+        product.lastMarketPrice = newPrice
+
+        await product.save()
+    }
 
     res.status(200).json(record)
   } catch (err) {

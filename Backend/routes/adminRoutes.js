@@ -11,7 +11,8 @@ const User = require('../models/User')
 const {verifyAdmin} = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 const { invalidateCache } = require('../utils/cache')
-
+const MarketPrice = require('../models/MarketPrice')
+const { calculatePrice } = require('../utils/priceCalculator')
 // ── HELPER ────────────────────────────────────────────────────
 const parseFixedWeight = (body) => {
     const fw = {}
@@ -75,8 +76,7 @@ adminRouter.post('/login', async (req,res)=>{
         if(!match){
             return res.status(400).json({message:"Invalid password"})
         }
-        console.log("ADMIN SECRET:", process.env.Jwt_Admin_Secret)
-
+        
         admin.lastLogin = new Date()
         await admin.save()
 
@@ -675,13 +675,29 @@ adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), asy
         if (type === 'variable' && !unit) {
             return res.status(400).json({ message: "Unit is required for variable weight products" })
         }
- 
+        const normalizedCategory = category?.toLowerCase() || 'general'
+
+        const market = await MarketPrice.findOne({ item: normalizedCategory })
+        const currentMarketPrice = market?.todayPrice || 0
+        const calculatedPrice = calculatePrice(
+            {
+                basePrice: Number(price),
+                lastMarketPrice: currentMarketPrice,
+                pricingMode: 'market'
+            },
+            currentMarketPrice
+        )
         const productData = {
             vendorId,
             name,
-            price: Number(price),
+            price: calculatedPrice,
+
+            basePrice: Number(price),              // ✅ ADD THIS
+            lastMarketPrice: currentMarketPrice,   // ✅ ADD THIS
+            pricingMode: 'market',                 // ✅ ADD THIS
+
             description,
-            category: category || "General",
+            category: normalizedCategory,
             preparationTime: Number(preparationTime) || 0,
             image: req.file?.path || "",
             isAvailable: true,
@@ -718,71 +734,122 @@ adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), asy
 })
  
 // ─── ADMIN UPDATE PRODUCT ────────────────────────────────────
-adminRouter.put("/product/:id", verifyAdmin, upload.single("image"), async (req, res) => {
+adminRouter.put("/product/:id", verifyAdmin,upload.single("image"),async (req, res) => {
     try {
-        const productId = req.params.id
- 
-        const product = await Product.findById(productId)
-        if (!product) return res.status(404).json({ message: "Product not found" })
- 
-        const {
-            name, price, description, category,
-            preparationTime, isAvailable, weightType, unit
-        } = req.body
- 
-        if (name)             product.name = name
-        if (price)            product.price = Number(price)
-        if (description !== undefined) product.description = description
-        if (category)         product.category = category
-        if (preparationTime)  product.preparationTime = Number(preparationTime)
-        if (isAvailable !== undefined) {
-            // Handle string "true"/"false" from FormData
-            product.isAvailable = isAvailable === true || isAvailable === "true"
-        }
- 
-        const newType = weightType || product.weightType
- 
-        if (newType === 'variable') {
-            product.weightType = 'variable'
-            if (unit) product.unit = unit
-            product.fixedWeight = undefined
-        } else if (newType === 'fixed') {
-            product.weightType = 'fixed'
-            product.unit = undefined
- 
-            const fw = parseFixedWeight(req.body)
-            if (fw) {
-                product.fixedWeight = {
-                    ...product.fixedWeight?.toObject?.() ?? product.fixedWeight ?? {},
-                    ...fw
-                }
-            }
-        }
- 
-        if (req.file?.path) {
-            product.image = req.file.path
-        }
- 
-        const updated = await product.save()
+      const productId = req.params.id;
 
-        // ✅ INVALIDATE CACHE HERE
-        invalidateCache()
 
-        
-        res.json({ success: true, data: updated })
- 
+      const product = await Product.findById(productId);
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      const body = req.body;
+      console.log("BODY:", req.body)
+
+      // ── HELPER: STRING → BOOLEAN ─────────────────────────
+      const toBool = (val, fallback) => {
+        if (val === undefined || val === null || val === "") return fallback;
+        if (typeof val === "boolean") return val;
+        return val === "true" || val === "1";
+      };
+
+      // ── BASIC FIELDS UPDATE ──────────────────────────────
+      if (body.name !== undefined) product.name = body.name;
+
+      if (body.category !== undefined) {
+        product.category = body.category.toLowerCase();
+      }
+
+      if (body.description !== undefined) {
+        product.description = body.description;
+      }
+
+      if (body.preparationTime !== undefined) {
+        product.preparationTime = Number(body.preparationTime) || 0;
+      }
+
+      if (body.isAvailable !== undefined) {
+        product.isAvailable = toBool(body.isAvailable, product.isAvailable);
+      }
+
+      // ── HANDLE PRICING MODE + PRICE ──────────────────────
+      // Update pricing mode first
+      // Replace the pricing block with this clean version:
+
+      if (body.pricingMode && ["market", "manual"].includes(body.pricingMode)) {
+        product.pricingMode = body.pricingMode
+      }
+
+      // Always update basePrice if price is sent
+      if (body.price !== undefined && body.price !== "") {
+        product.basePrice = Number(body.price)
+      }
+
+      // If basePrice still missing (old product), seed it from current price
+      if (!product.basePrice) {
+        product.basePrice = product.price
+      }
+
+      const market = await MarketPrice.findOne({ item: product.category })
+      const currentMarketPrice = market?.todayPrice || 0
+
+      if (product.pricingMode === "market") {
+        product.price = calculatePrice(product, currentMarketPrice)
+        product.lastMarketPrice = currentMarketPrice
+      } else {
+        if (body.price !== undefined && body.price !== "") {
+          product.price = Number(body.price)
+        }
+      }
+      // ── WEIGHT HANDLING ──────────────────────────────────
+      const newType = body.weightType || product.weightType;
+
+      if (newType === "variable") {
+        product.weightType = "variable";
+        if (body.unit) product.unit = body.unit;
+        product.fixedWeight = undefined;
+      } else if (newType === "fixed") {
+        product.weightType = "fixed";
+        product.unit = undefined;
+
+        const fw = parseFixedWeight(body);
+        if (fw) {
+          product.fixedWeight = {
+            ...(product.fixedWeight?.toObject?.() ?? product.fixedWeight ?? {}),
+            ...fw,
+          };
+        }
+      }
+
+      // ── IMAGE UPDATE ─────────────────────────────────────
+      if (req.file?.path) {
+        product.image = req.file.path;
+      }
+
+      const updated = await product.save();
+
+      // ── CACHE INVALIDATION ───────────────────────────────
+      invalidateCache();
+
+      res.json({ success: true, data: updated });
+
     } catch (err) {
-        console.log(err.message)
-        res.status(500).json({ message: "Product update failed" })
+      console.log("Product update error:", err.message);
+      res.status(500).json({ message: "Product update failed" });
     }
-})
-
+  }
+);
 // DELETE PRODUCT FROM VENDOR
 adminRouter.delete("/vendor/:vendorId/product/:productId", verifyAdmin, async (req, res) => {
   try {
     const { vendorId, productId } = req.params
 
-    await Product.findByIdAndDelete(productId)
+    const deleted = await Product.findByIdAndDelete(productId)
+
+    if (!deleted) {
+        return res.status(404).json({ message: "Product not found" })
+    }
 
     await Vendor.findByIdAndUpdate(vendorId, {
       $pull: { itemMenu: productId }

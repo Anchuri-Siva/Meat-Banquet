@@ -5,7 +5,8 @@ const Vendor = require('../models/Vendor')
 const { authenticateVendor } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 const {lowestCache, invalidateCache} = require('../utils/cache')
-
+const MarketPrice = require('../models/MarketPrice')
+const { calculatePrice } = require('../utils/priceCalculator')
 
 
 // ──────────────────────────────────────────────────────────────
@@ -42,15 +43,32 @@ productRoutes.post("/addproduct", authenticateVendor, upload.single("image"), as
             return res.status(400).json({ message: "Unit is required for variable weight products" })
         }
 
+        const normalizedCategory = category?.toLowerCase() || 'general'
+
+        const market = await MarketPrice.findOne({ item: normalizedCategory })
+
+        const currentMarketPrice = market?.todayPrice || 0
+        const calculatedPrice = calculatePrice(
+                {
+                    basePrice: Number(price),
+                    lastMarketPrice: currentMarketPrice,
+                    pricingMode: 'market'
+                },
+                currentMarketPrice
+            )
         const productData = {
-            name, image,
-            price: Number(price),
-            preparationTime: preparationTime ? Number(preparationTime) : undefined,
-            description, vendorId,
-            isAvailable: true,
-            weightType: type,
-            category: category || 'General'
-        }
+                name,
+                image,
+                price: calculatedPrice,
+                basePrice: Number(price),
+                lastMarketPrice: currentMarketPrice,
+                preparationTime: preparationTime ? Number(preparationTime) : undefined,
+                description,
+                vendorId,
+                isAvailable: true,
+                weightType: type,
+                category: normalizedCategory
+            }
 
         if (type === 'variable') {
             productData.unit = unit
@@ -199,11 +217,24 @@ productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req
         const { name, price, preparationTime, unit, description, isAvailable, weightType, category } = req.body
 
         if (name)                          product.name = name
-        if (price)                         product.price = Number(price)
-        if (description !== undefined)     product.description = description
+        if (category) {
+            product.category = category.toLowerCase()
+        }
+        if (price!== undefined) {
+            if (product.pricingMode === 'market') {
+                const market = await MarketPrice.findOne({ item: product.category })
+                const currentMarketPrice = market?.todayPrice || 0
+
+                product.basePrice = Number(price)
+                product.price = calculatePrice(product, currentMarketPrice)
+                product.lastMarketPrice = currentMarketPrice
+            } else {
+                product.price = Number(price)
+            }
+        }
+                if (description !== undefined)     product.description = description
         if (preparationTime)               product.preparationTime = Number(preparationTime)
         if (isAvailable !== undefined)     product.isAvailable = isAvailable
-        if (category)                      product.category = category
 
         const newType = weightType || product.weightType
         if (newType === 'variable') {
@@ -233,6 +264,47 @@ productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req
         res.status(200).json({ message: "Product updated successfully", product: updatedProduct })
     } catch (error) {
         res.status(500).json({ message: error.message })
+    }
+})
+
+// PATCH /product/:id/pricing-mode
+
+productRoutes.patch("/:id/pricing-mode", authenticateVendor, async (req, res) => {
+    try {
+        const { mode } = req.body // 'market' or 'manual'
+
+        const product = await Product.findById(req.params.id)
+        if (!product) return res.status(404).json({ message: "Product not found" })
+        if (product.vendorId.toString() !== req.vendor.id) {
+            return res.status(403).json({ message: "Unauthorized" })
+        }
+
+        if (!['market', 'manual'].includes(mode)) {
+            return res.status(400).json({ message: "Invalid mode" })
+        }
+
+        product.pricingMode = mode
+
+        if (mode === 'market') {
+
+            const market = await MarketPrice.findOne({ item: product.category })
+            const currentMarketPrice = market?.todayPrice || 0
+
+            product.price = calculatePrice(product, currentMarketPrice)
+            product.lastMarketPrice = currentMarketPrice
+        }
+
+        if (mode === 'manual') {
+            // lock current price
+            product.price = product.price
+        }
+
+        await product.save()
+
+        res.json({ message: "Pricing mode updated", product })
+
+    } catch (err) {
+        res.status(500).json({ error: err.message })
     }
 })
 

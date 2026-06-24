@@ -6,7 +6,7 @@ function AddProductPage() {
 
   const [weightType, setWeightType] = useState("variable")
   const [loading, setLoading] = useState(false)
-
+  const [pricingMode, setPricingMode] = useState("market") 
   const [formData, setFormData] = useState({
     name: "",
     price: "",
@@ -42,11 +42,13 @@ function AddProductPage() {
 
       const token = localStorage.getItem("vendorToken")
       const payload = new FormData()
+      
 
       payload.append("name", formData.name)
       payload.append("price", Number(formData.price))
       payload.append("description", formData.description)
       payload.append("weightType", weightType)
+      payload.append("pricingMode", pricingMode)
 
       if (formData.preparationTime) {
         payload.append("preparationTime", Number(formData.preparationTime))
@@ -135,8 +137,32 @@ function AddProductPage() {
           <label>Product Name *</label>
           <input name="name" value={formData.name} onChange={handleChange} required />
 
+          <label>Pricing Mode</label>
+            <div className="ap-type-toggle">
+              <button type="button"
+                className={`ap-type-btn ${pricingMode === "market" ? "active" : ""}`}
+                onClick={() => setPricingMode("market")}
+              >
+                📈 Market Price
+                <span>Auto-updates with market rate</span>
+              </button>
+              <button type="button"
+                className={`ap-type-btn ${pricingMode === "manual" ? "active" : ""}`}
+                onClick={() => setPricingMode("manual")}
+              >
+                ✍️ Manual Price
+                <span>You control the price</span>
+              </button>
+            </div>
           <label>Price (₹) *</label>
-          <input name="price" type="number" value={formData.price} onChange={handleChange} required />
+          <input
+              name="price"
+              type="number"
+              value={formData.price}
+              onChange={handleChange}
+              placeholder={pricingMode === "market" ? "Set your base price" : ""}
+              required
+            />
 
           {weightType === "variable" && (
             <>
@@ -168,7 +194,12 @@ function AddProductPage() {
           <input name="preparationTime" type="number" value={formData.preparationTime} onChange={handleChange} />
 
           <label>Category</label>
-          <input name="category" value={formData.category} onChange={handleChange} />
+          <select name="category" value={formData.category} onChange={handleChange}>
+            <option value="general">General</option>
+            <option value="chicken">Chicken</option>
+            <option value="mutton">Mutton</option>
+            <option value="fish">Fish</option>
+          </select>
 
           <label>Description</label>
           <textarea name="description" value={formData.description} onChange={handleChange} />

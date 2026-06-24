@@ -1,4 +1,4 @@
-// models/ChickenPrice.js
+// models/Marketprice.js
 const mongoose = require('mongoose')
 
 const chickenPriceSchema = new mongoose.Schema({

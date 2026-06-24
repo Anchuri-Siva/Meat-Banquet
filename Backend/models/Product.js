@@ -8,6 +8,8 @@ const schema = mongoose.Schema({
     name: { type: String, trim: true, required: true, index: true },
     image: String,
     price: { type: Number, required: true },
+    basePrice: Number,    // vendor entered price (original)
+    lastMarketPrice: Number, // market price when last updated
 
     // ── PRODUCT TYPE ──────────────────────────────────────────
     // "variable" = old behaviour (customer picks kg quantity)
@@ -39,7 +41,27 @@ const schema = mongoose.Schema({
     preparationTime: Number,
     description: { type: String, trim: true },
     isAvailable: { type: Boolean, default: true },
-    category: { type: String, default: 'General' }
+    category: {
+        type: String,
+        enum: ['chicken', 'mutton', 'fish', 'general'],
+        default: 'general'
+        },
+    pricingMode: {
+        type: String,
+        enum: ['market', 'manual'],
+        default: 'market'
+        },
+
+    priceAdjustment: {
+        type: Number,
+        default: 0 // +10, -20 etc
+        },
+
+    // OPTIONAL (future powerful feature)
+    priceFactor: {
+        type: Number,
+        default: 1 // multiply price (e.g. 1.1 for 10% increase)
+        }
 
 }, { timestamps: true })
 
