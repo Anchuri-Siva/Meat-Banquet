@@ -179,10 +179,17 @@ function VendorManagement() {
       setSaving(true);
       const fd = new FormData();
 
-      const commonFields = ["name","price","description","category","preparationTime","weightType","pricingMode" ];
-      commonFields.forEach(k => {
-        if (newProductForm[k] !== "") fd.append(k, newProductForm[k]);
-      });
+      const commonFields = ["name","description","category","preparationTime","weightType","pricingMode"];
+        commonFields.forEach(k => {
+          if (newProductForm[k] !== "") fd.append(k, newProductForm[k]);
+        });
+
+        // price needs special handling since it's disabled/empty in market mode
+        if (newProductForm.pricingMode === "market") {
+          fd.append("price", newProductForm.price === "" ? "0" : newProductForm.price);
+        } else {
+          if (newProductForm.price !== "") fd.append("price", newProductForm.price);
+        }
 
       if (newProductForm.weightType === "variable") {
         if (newProductForm.unit) fd.append("unit", newProductForm.unit);
@@ -318,7 +325,15 @@ function VendorManagement() {
             <div className="vm-products-section">
               <div className="vm-products-header">
                 <p className="vm-products-title">📦 Products ({v.itemMenu?.length || 0})</p>
-                <button className="vm-btn vm-btn-primary vm-btn-sm" onClick={() => setShowAddProduct(v._id)}>+ Add Product</button>
+                <button
+                  className="vm-btn vm-btn-primary"
+                  onClick={() => addProduct(v._id)}
+                  disabled={
+                    saving ||
+                    !newProductForm.name ||
+                    (newProductForm.pricingMode === "manual" && !newProductForm.price)
+                  }
+                >+ Add Product</button>
               </div>
 
               {v.itemMenu?.length > 0 ? (

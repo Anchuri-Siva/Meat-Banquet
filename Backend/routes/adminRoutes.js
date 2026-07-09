@@ -661,41 +661,51 @@ adminRouter.put("/vendor/:id", verifyAdmin, upload.single("shopImage"), async (r
 adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), async (req, res) => {
     try {
         const vendorId = req.params.id
- 
+
         const vendor = await Vendor.findById(vendorId)
         if (!vendor) return res.status(404).json({ message: "Vendor not found" })
- 
+
         const {
             name, price, description, category,
-            preparationTime, weightType, unit
+            preparationTime, weightType, unit, pricingMode   // ✅ pricingMode added
         } = req.body
- 
+
         const type = weightType === 'fixed' ? 'fixed' : 'variable'
- 
+        const mode = pricingMode === 'manual' ? 'manual' : 'market'   // ✅ default to market, but read it properly
+
         if (type === 'variable' && !unit) {
             return res.status(400).json({ message: "Unit is required for variable weight products" })
         }
-        const normalizedCategory = category?.toLowerCase() || 'general'
 
+        const normalizedCategory = category?.toLowerCase() || 'general'
         const market = await MarketPrice.findOne({ item: normalizedCategory })
         const currentMarketPrice = market?.todayPrice || 0
-        const calculatedPrice = calculatePrice(
-            {
-                basePrice: Number(price),
-                lastMarketPrice: currentMarketPrice,
-                pricingMode: 'market'
-            },
-            currentMarketPrice
-        )
+
+        let finalPrice, basePriceValue
+
+        if (mode === 'market') {
+            // price field here = margin/base over market price; default to 0 if not sent
+            basePriceValue = Number(price) || 0
+            finalPrice = calculatePrice(
+                { basePrice: basePriceValue, lastMarketPrice: currentMarketPrice, pricingMode: 'market' },
+                currentMarketPrice
+            )
+        } else {
+            // manual mode requires an actual price
+            if (price === undefined || price === "") {
+                return res.status(400).json({ message: "Price is required for manual pricing" })
+            }
+            finalPrice = Number(price)
+            basePriceValue = finalPrice
+        }
+
         const productData = {
             vendorId,
             name,
-            price: calculatedPrice,
-
-            basePrice: Number(price),              // ✅ ADD THIS
-            lastMarketPrice: currentMarketPrice,   // ✅ ADD THIS
-            pricingMode: 'market',                 // ✅ ADD THIS
-
+            price: finalPrice,
+            basePrice: basePriceValue,
+            lastMarketPrice: currentMarketPrice,
+            pricingMode: mode,                     // ✅ uses actual selected mode, not hardcoded
             description,
             category: normalizedCategory,
             preparationTime: Number(preparationTime) || 0,
@@ -703,7 +713,7 @@ adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), asy
             isAvailable: true,
             weightType: type
         }
- 
+
         if (type === 'variable') {
             productData.unit = unit
         } else {
@@ -715,18 +725,17 @@ adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), asy
             }
             productData.fixedWeight = fw
         }
- 
+
         const product = new Product(productData)
         const saved = await product.save()
- 
+
         vendor.itemMenu.push(saved._id)
-        
         await vendor.save()
 
         invalidateCache()
- 
+
         res.status(201).json({ success: true, data: saved })
- 
+
     } catch (err) {
         console.log(err.message)
         res.status(500).json({ message: "Add product failed" })
