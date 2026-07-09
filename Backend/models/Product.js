@@ -8,8 +8,10 @@ const schema = mongoose.Schema({
     name: { type: String, trim: true, required: true, index: true },
     image: String,
     price: { type: Number, required: true },
-    basePrice: Number,    // vendor entered price (original)
-    lastMarketPrice: Number, // market price when last updated
+    lastMarketPrice: {
+            type: Number,
+            default: null
+            }, // market price when last updated
 
     // ── PRODUCT TYPE ──────────────────────────────────────────
     // "variable" = old behaviour (customer picks kg quantity)
@@ -61,7 +63,13 @@ const schema = mongoose.Schema({
     priceFactor: {
         type: Number,
         default: 1 // multiply price (e.g. 1.1 for 10% increase)
-        }
+        },
+    basePrice: {
+            type: Number,
+            required: function () {
+                return this.pricingMode === 'market'
+            }
+    }
 
 }, { timestamps: true })
 

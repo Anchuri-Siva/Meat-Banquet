@@ -53,9 +53,12 @@ function HomePage() {
   const [marketPrice, setMarketPrice] = useState(null)
 
   useEffect(() => {
-    fetchReviews(1)
-    fetchMarketPrice()
+  fetchReviews(1)
   }, [])
+
+  useEffect(() => {
+    fetchMarketPrice(category)
+  }, [category])
 
   const fetchReviews = async (pageNum) => {
     try {
@@ -74,16 +77,16 @@ function HomePage() {
     }
   }
 
-  const fetchMarketPrice = async () => {
-    try {
-      const res = await Axios.get(
-        `${import.meta.env.VITE_BASE_URL}/market-price`
-      )
-      setMarketPrice(res.data)
-    } catch (err) {
-      console.log(err)
-    }
+  const fetchMarketPrice = async (category) => {
+  try {
+    const res = await Axios.get(
+      `${import.meta.env.VITE_BASE_URL}/market-price?category=${category}`
+    ) 
+    setMarketPrice(res.data)
+  } catch (err) {
+    console.log(err)
   }
+}
 
   const handleLoadMore = () => {
     const nextPage = page + 1
@@ -131,7 +134,7 @@ function HomePage() {
         </div>
 
         <div className="market-title">
-          Chicken market price
+          {category.charAt(0).toUpperCase() + category.slice(1)} market price market price
         </div>
 
         <div className="market-note">
@@ -174,7 +177,7 @@ function HomePage() {
       <div className="category-filter">
         <button
           className={category === "chicken" ? "active" : ""}
-          onClick={() => window.location.href = "/?category=chicken"}
+          onClick={() => navigate("/?category=chicken")}
         >
           Chicken
         </button>

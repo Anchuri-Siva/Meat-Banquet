@@ -21,6 +21,7 @@ function AdminReviews() {
   const [updating, setUpdating] = useState(false)
 
   const token = localStorage.getItem("adminToken");
+  const [category, setCategory] = useState("chicken")
 
   const fetchReviews = async () => {
     try {
@@ -40,7 +41,7 @@ function AdminReviews() {
       setUpdating(true)
 
       await Axios.put(
-        `${import.meta.env.VITE_BASE_URL}/market-price/chicken`,
+        `${import.meta.env.VITE_BASE_URL}/market-price/${category}`,
         { price },
         { headers: { Authorization: `Bearer ${token}` } }
       )
@@ -105,7 +106,11 @@ function AdminReviews() {
     
     <div className="ar-page">
       <div className="market-update-box">
-        <h3>Update Chicken Price</h3>
+        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="chicken">Chicken</option>
+          <option value="mutton">Mutton</option>
+        </select>
+        <h3>Update {category.charAt(0).toUpperCase() + category.slice(1)} Price</h3>
 
         <input
           type="number"

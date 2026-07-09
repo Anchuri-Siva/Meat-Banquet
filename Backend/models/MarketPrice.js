@@ -19,13 +19,13 @@ const chickenPriceSchema = new mongoose.Schema({
     ref: 'Vendor'
   },
   item: {
-  type: String, // "chicken", "mutton"
-  required: true,
-  unique: true,
-  index: true
-}
+    type: String, // "chicken", "mutton"
+    required: true,
+    unique: true,
+    index: true
+  }
 })
 
 // Only ever one document — singleton pattern
-const ChickenPrice = mongoose.model('ChickenPrice', chickenPriceSchema)
-module.exports = ChickenPrice
+const MarketPrice = mongoose.model('MarketPrice', chickenPriceSchema)
+module.exports = MarketPrice
