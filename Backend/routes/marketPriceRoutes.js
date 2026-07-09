@@ -42,19 +42,20 @@ router.put('/:item', verifyAdmin, async (req, res) => {
   try {
     const { price } = req.body
     let { item } = req.params
+
     item = item.toLowerCase().trim()
 
     const allowedItems = ['chicken', 'mutton', 'fish']
-
     if (!allowedItems.includes(item)) {
-        return res.status(400).json({ message: "Invalid item type" })
-        }
-    const newPrice = Number(price)
+      return res.status(400).json({ message: "Invalid item type" })
+    }
 
+    const newPrice = Number(price)
     if (!Number.isFinite(newPrice) || newPrice <= 0) {
       return res.status(400).json({ message: "Enter a valid price" })
     }
 
+    // ✅ Update market price
     let record = await MarketPrice.findOne({ item })
 
     if (!record) {
@@ -79,35 +80,51 @@ router.put('/:item', verifyAdmin, async (req, res) => {
     }
 
     await record.save()
-    // 🔥 Update all products linked to this item
-    const products = await Product.find({
-  category: item
-})// OR better mapping later
 
-  const bulkOps = products
-  .filter(product => product.pricingMode !== 'manual')
-  .map(product => {
-    const calculatedPrice = calculatePrice(product, newPrice)
+    // ✅ Fetch products
+    const products = await Product.find({ category: item })
 
-    return {
-      updateOne: {
-        filter: { _id: product._id },
-        update: {
-          price: calculatedPrice,
-          basePrice: calculatedPrice,      // ✅ ADD THIS — re-anchor so next diff is correct
-          lastMarketPrice: newPrice
+    console.log("ITEM:", item)
+    console.log("PRODUCT COUNT:", products.length)
+
+    // ✅ Safe bulk update
+    const bulkOps = products
+      .filter(p => p.pricingMode !== 'manual')
+      .map(product => {
+        try {
+          const calculatedPrice = calculatePrice(product, newPrice)
+
+          if (!Number.isFinite(calculatedPrice)) {
+            console.log("❌ Invalid price:", product._id)
+            return null
+          }
+
+          return {
+            updateOne: {
+              filter: { _id: product._id },
+              update: {
+                price: calculatedPrice,
+                basePrice: calculatedPrice,
+                lastMarketPrice: newPrice
+              }
+            }
+          }
+        } catch (err) {
+          console.log("❌ Error in product:", product._id, err.message)
+          return null
         }
-      }
+      })
+      .filter(Boolean) // ✅ VERY IMPORTANT
+
+    if (bulkOps.length > 0) {
+      await Product.bulkWrite(bulkOps)
     }
-  })
-  if (bulkOps.length > 0) {
-    await Product.bulkWrite(bulkOps)
-  }
 
+    return res.status(200).json(record)
 
-    res.status(200).json(record)
   } catch (err) {
-    res.status(500).json({ error: err.message })
+    console.log("❌ Market price update error:", err.message)
+    return res.status(500).json({ message: err.message })
   }
 })
 

@@ -134,7 +134,7 @@ function HomePage() {
         </div>
 
         <div className="market-title">
-          {category.charAt(0).toUpperCase() + category.slice(1)} market price market price
+          {category.charAt(0).toUpperCase() + category.slice(1)} market price
         </div>
 
         <div className="market-note">
