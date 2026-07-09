@@ -325,15 +325,7 @@ function VendorManagement() {
             <div className="vm-products-section">
               <div className="vm-products-header">
                 <p className="vm-products-title">📦 Products ({v.itemMenu?.length || 0})</p>
-                <button
-                  className="vm-btn vm-btn-primary"
-                  onClick={() => addProduct(v._id)}
-                  disabled={
-                    saving ||
-                    !newProductForm.name ||
-                    (newProductForm.pricingMode === "manual" && !newProductForm.price)
-                  }
-                >+ Add Product</button>
+                <button className="vm-btn vm-btn-primary vm-btn-sm" onClick={() => setShowAddProduct(v._id)}>+ Add Product</button>
               </div>
 
               {v.itemMenu?.length > 0 ? (
@@ -478,7 +470,15 @@ function VendorManagement() {
 
                   <div className="vm-add-product-footer">
                     <button className="vm-btn vm-btn-ghost" onClick={() => { setShowAddProduct(null); setNewProductImage(null); }}>Cancel</button>
-                    <button className="vm-btn vm-btn-primary" onClick={() => addProduct(v._id)} disabled={saving || !newProductForm.name || !newProductForm.price}>
+                    <button
+                      className="vm-btn vm-btn-primary"
+                      onClick={() => addProduct(v._id)}
+                      disabled={
+                        saving ||
+                        !newProductForm.name ||
+                        (newProductForm.pricingMode === "manual" && !newProductForm.price)
+                      }
+                    >
                       {saving ? "Adding..." : "Add Product"}
                     </button>
                   </div>
