@@ -107,9 +107,11 @@ productRoutes.get('/allproducts', async (req, res) => {
 
 // ─── LOWEST PRICE ────────────────────────────────────────────
 productRoutes.get('/lowest', async (req, res) => {
-    try { 
-        // ── serve from cache if still fresh ──────────────────
-        if (lowestCache.data && Date.now() - lowestCache.at < lowestCache.TTL) {
+    try {
+        const { category } = req.query   // 👈 NEW
+
+        // ── serve cache ONLY if no filter ─────────────────
+        if (!category && lowestCache.data && Date.now() - lowestCache.at < lowestCache.TTL) {
             return res.status(200).json({
                 message: "Products with lowest price.",
                 Count: lowestCache.data.length,
@@ -117,49 +119,54 @@ productRoutes.get('/lowest', async (req, res) => {
             })
         }
 
-        // ── hit DB ────────────────────────────────────────────
+        const matchStage = {
+            "vendor.status": "approved"
+        }
+
+        // 👇 APPLY CATEGORY FILTER
+        if (category) {
+            matchStage.category = category.toLowerCase()
+        }
+
         const products = await Product.aggregate([
-            // 🔗 Join with Vendor collection
             {
                 $lookup: {
-                    from: "vendors", // collection name in MongoDB
+                    from: "vendors",
                     localField: "vendorId",
                     foreignField: "_id",
                     as: "vendor"
                 }
             },
+            { $unwind: "$vendor" },
 
-            // 📦 Convert array → object
             {
-                $unwind: "$vendor"
-            },
-
-            // ✅ Filter only approved vendors
-            {
-                $match: {
-                    "vendor.status": "approved"
-                }
+                $match: matchStage
             },
 
             {
                 $addFields: {
-                    normalizedName: { $toLower: { $trim: { input: "$name" } } }
+                    normalizedName: {
+                        $toLower: { $trim: { input: "$name" } }
+                    }
                 }
             },
+
             { $sort: { price: 1, updatedAt: -1 } },
+
             {
                 $group: {
                     _id: "$normalizedName",
-                    productId:   { $first: "$_id" },
-                    name:        { $first: "$name" },
-                    image:       { $first: "$image" },
-                    unit:        { $first: "$unit" },
-                    weightType:  { $first: "$weightType" },
+                    productId: { $first: "$_id" },
+                    name: { $first: "$name" },
+                    image: { $first: "$image" },
+                    unit: { $first: "$unit" },
+                    weightType: { $first: "$weightType" },
                     fixedWeight: { $first: "$fixedWeight" },
                     lowestPrice: { $first: "$price" },
                     updatedAt: { $max: "$updatedAt" }
                 }
             },
+
             {
                 $project: {
                     _id: 0,
@@ -170,21 +177,25 @@ productRoutes.get('/lowest', async (req, res) => {
                     weightType: 1,
                     fixedWeight: 1,
                     lowestPrice: 1,
-                    updatedAt: 1 
+                    updatedAt: 1
                 }
             },
+
             { $sort: { name: 1 } }
         ])
 
-        // ── store in cache ────────────────────────────────────
-        lowestCache.data = products
-        lowestCache.at = Date.now()
+        // cache only non-filtered
+        if (!category) {
+            lowestCache.data = products
+            lowestCache.at = Date.now()
+        }
 
         res.status(200).json({
             message: "Products with lowest price.",
             Count: products.length,
             products
         })
+
     } catch (error) {
         res.status(500).json({ err: error.message })
     }

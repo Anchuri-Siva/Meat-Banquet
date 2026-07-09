@@ -5,6 +5,8 @@ import './HomePage.css'
 import Footer from "../Footer/Footer"
 import Logo from '../../assets/logo.png'
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
+
 
 
 function fixedWeightLabel(fw) {
@@ -18,19 +20,30 @@ function fixedWeightLabel(fw) {
 }
 
 
-export const homeLoader = async () => {
+
+export const homeLoader = async ({ request }) => {
+  const url = new URL(request.url)
+  const category = url.searchParams.get("category") || "chicken"
+
   try {
-    const response = await Axios.get(import.meta.env.VITE_LOWEST_PRODUCT_URL)
-    return response.data.products
+    const response = await Axios.get(
+      `${import.meta.env.VITE_LOWEST_PRODUCT_URL}?category=${category}`
+    )
+    return {
+      products: response.data.products,
+      category
+    }
   } catch (error) {
     console.log(error)
-    return []
+    return { products: [], category }
   }
 }
 
 
 function HomePage() {
-  const products = useLoaderData();
+
+  const { products, category } = useLoaderData()
+  const navigate = useNavigate()
 
   const [reviews, setReviews] = useState([])
   const [page, setPage] = useState(1)
@@ -157,6 +170,22 @@ function HomePage() {
       <p className="loading-text">Fetching latest market price...</p>
     </div>
   )}
+
+      <div className="category-filter">
+        <button
+          className={category === "chicken" ? "active" : ""}
+          onClick={() => window.location.href = "/?category=chicken"}
+        >
+          Chicken
+        </button>
+
+        <button
+          className={category === "mutton" ? "active" : ""}
+          onClick={() => navigate("/?category=mutton")}
+        >
+          Mutton
+        </button>
+      </div>
 
         {/* PRODUCTS GRID */}
         <div className="row g-3">

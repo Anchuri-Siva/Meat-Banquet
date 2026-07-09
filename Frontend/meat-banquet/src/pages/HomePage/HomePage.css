@@ -381,6 +381,26 @@ main {
 .price-flat .market-eyebrow {
   color: #bf360c;
 }
+
+.category-filter {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.category-filter button {
+  padding: 8px 16px;
+  border: none;
+  background: #eee;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.category-filter button.active {
+  background: #7A1E1E;
+  color: white;
+}
 /* ── MOBILE ───────────────────────────────── */
 @media (max-width: 480px) {
   .market-price-card {
