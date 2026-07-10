@@ -118,8 +118,11 @@ function VendorManagement() {
     setSaving(true)
     const fd = new FormData()
 
-    if (productForm.price !== undefined && productForm.price !== "") {
-      fd.append("price", productForm.price)
+    // ✅ Only send price in manual mode — market mode price is server-calculated
+    if (productForm.pricingMode === "manual") {
+      if (productForm.price !== undefined && productForm.price !== "" && !Number.isNaN(Number(productForm.price))) {
+        fd.append("price", productForm.price)
+      }
     }
 
     const otherFields = [
@@ -142,7 +145,6 @@ function VendorManagement() {
       }
     })
 
-    // ✅ KEEP THIS (you said unchanged — just confirming)
     if (productForm.weightType === "variable") {
       if (productForm.unit) fd.append("unit", productForm.unit)
     } else {
@@ -158,9 +160,6 @@ function VendorManagement() {
       fd,
       { headers: { Authorization: `Bearer ${token}` } }
     )
-
-    // ❌ REMOVE THIS (correct decision)
-    // await Axios.patch(...)
 
     setSelectedProduct(null)
     setProductImage(null)

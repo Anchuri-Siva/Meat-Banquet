@@ -279,44 +279,66 @@ productRoutes.put("/:id", authenticateVendor, upload.single("image"), async (req
 })
 
 // PATCH /product/:id/pricing-mode
-
 productRoutes.patch("/:id/pricing-mode", authenticateVendor, async (req, res) => {
     try {
-        const { mode } = req.body // 'market' or 'manual'
+    const { mode } = req.body // 'market' or 'manual'
 
         const product = await Product.findById(req.params.id)
         if (!product) return res.status(404).json({ message: "Product not found" })
+
         if (product.vendorId.toString() !== req.vendor.id) {
-            return res.status(403).json({ message: "Unauthorized" })
+        return res.status(403).json({ message: "Unauthorized" })
         }
 
         if (!['market', 'manual'].includes(mode)) {
-            return res.status(400).json({ message: "Invalid mode" })
+        return res.status(400).json({ message: "Invalid mode" })
         }
 
+        const previousMode = product.pricingMode
+
+        // ✅ APPLY MODE
         product.pricingMode = mode
 
+        // =========================
+        // 🔥 SWITCH → MARKET
+        // =========================
         if (mode === 'market') {
 
-            const market = await MarketPrice.findOne({ item: product.category })
-            const currentMarketPrice = market?.todayPrice || 0
-
-            product.price = calculatePrice(product, currentMarketPrice)
-            product.lastMarketPrice = currentMarketPrice
+        // 👉 Coming from manual → market
+        if (previousMode !== 'market') {
+            product.basePrice = product.price   // fresh anchor
+            product.lastMarketPrice = null
         }
 
+        const market = await MarketPrice.findOne({ item: product.category })
+        const currentMarketPrice = market?.todayPrice || 0
+
+        const newPrice = calculatePrice(product, currentMarketPrice)
+
+        if (!Number.isFinite(newPrice)) {
+            return res.status(400).json({ message: "Price calculation failed" })
+        }
+
+        product.price = newPrice
+        product.lastMarketPrice = currentMarketPrice
+        }
+
+        // =========================
+        // 🔒 SWITCH → MANUAL
+        // =========================
         if (mode === 'manual') {
-            // lock current price
-            product.price = product.price
+        // 👉 Freeze current price (no change needed)
+        // basePrice remains as history (useful if switched back later)
         }
 
         await product.save()
 
         res.json({ message: "Pricing mode updated", product })
 
-    } catch (err) {
+        } catch (err) {
+        console.log("❌ Pricing mode error:", err.message)
         res.status(500).json({ error: err.message })
-    }
+        }
 })
 
 // ─── DELETE PRODUCT ──────────────────────────────────────────

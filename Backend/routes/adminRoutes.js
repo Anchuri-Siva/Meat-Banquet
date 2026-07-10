@@ -743,112 +743,123 @@ adminRouter.post("/vendor/:id/product", verifyAdmin, upload.single("image"), asy
 })
  
 // ─── ADMIN UPDATE PRODUCT ────────────────────────────────────
-adminRouter.put("/product/:id", verifyAdmin,upload.single("image"),async (req, res) => {
-    try {
-      const productId = req.params.id;
+adminRouter.put("/product/:id", verifyAdmin, upload.single("image"), async (req, res) => {
+  try {
+    const productId = req.params.id;
 
-
-      const product = await Product.findById(productId);
-      if (!product) {
-        return res.status(404).json({ message: "Product not found" });
-      }
-
-      const body = req.body;
-      console.log("BODY:", req.body)
-
-      // ── HELPER: STRING → BOOLEAN ─────────────────────────
-      const toBool = (val, fallback) => {
-        if (val === undefined || val === null || val === "") return fallback;
-        if (typeof val === "boolean") return val;
-        return val === "true" || val === "1";
-      };
-
-      // ── BASIC FIELDS UPDATE ──────────────────────────────
-      if (body.name !== undefined) product.name = body.name;
-
-      if (body.category !== undefined) {
-        product.category = body.category.toLowerCase();
-      }
-
-      if (body.description !== undefined) {
-        product.description = body.description;
-      }
-
-      if (body.preparationTime !== undefined) {
-        product.preparationTime = Number(body.preparationTime) || 0;
-      }
-
-      if (body.isAvailable !== undefined) {
-        product.isAvailable = toBool(body.isAvailable, product.isAvailable);
-      }
-
-      // ── HANDLE PRICING MODE + PRICE ──────────────────────
-      // Update pricing mode first
-      // Replace the pricing block with this clean version:
-
-      if (body.pricingMode && ["market", "manual"].includes(body.pricingMode)) {
-        product.pricingMode = body.pricingMode
-      }
-
-      // Always update basePrice if price is sent
-      if (body.price !== undefined && body.price !== "") {
-        product.basePrice = Number(body.price)
-      }
-
-      // If basePrice still missing (old product), seed it from current price
-      if (!product.basePrice) {
-        product.basePrice = product.price
-      }
-
-      const market = await MarketPrice.findOne({ item: product.category })
-      const currentMarketPrice = market?.todayPrice || 0
-
-      if (product.pricingMode === "market") {
-        product.price = calculatePrice(product, currentMarketPrice)
-        product.lastMarketPrice = currentMarketPrice
-      } else {
-        if (body.price !== undefined && body.price !== "") {
-          product.price = Number(body.price)
-        }
-      }
-      // ── WEIGHT HANDLING ──────────────────────────────────
-      const newType = body.weightType || product.weightType;
-
-      if (newType === "variable") {
-        product.weightType = "variable";
-        if (body.unit) product.unit = body.unit;
-        product.fixedWeight = undefined;
-      } else if (newType === "fixed") {
-        product.weightType = "fixed";
-        product.unit = undefined;
-
-        const fw = parseFixedWeight(body);
-        if (fw) {
-          product.fixedWeight = {
-            ...(product.fixedWeight?.toObject?.() ?? product.fixedWeight ?? {}),
-            ...fw,
-          };
-        }
-      }
-
-      // ── IMAGE UPDATE ─────────────────────────────────────
-      if (req.file?.path) {
-        product.image = req.file.path;
-      }
-
-      const updated = await product.save();
-
-      // ── CACHE INVALIDATION ───────────────────────────────
-      invalidateCache();
-
-      res.json({ success: true, data: updated });
-
-    } catch (err) {
-      console.log("Product update error:", err.message);
-      res.status(500).json({ message: "Product update failed" });
+    const product = await Product.findById(productId);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
     }
+
+    const body = req.body;
+    console.log("BODY:", req.body);
+
+    const toBool = (val, fallback) => {
+      if (val === undefined || val === null || val === "") return fallback;
+      if (typeof val === "boolean") return val;
+      return val === "true" || val === "1";
+    };
+
+    if (body.name !== undefined) product.name = body.name;
+
+    if (body.category !== undefined) {
+      product.category = body.category.toLowerCase();
+    }
+
+    if (body.description !== undefined) {
+      product.description = body.description;
+    }
+
+    if (body.preparationTime !== undefined) {
+      product.preparationTime = Number(body.preparationTime) || 0;
+    }
+
+    if (body.isAvailable !== undefined) {
+      product.isAvailable = toBool(body.isAvailable, product.isAvailable);
+    }
+
+    // ── PRICING MODE + PRICE ──────────────────────────────
+    const previousMode = product.pricingMode;
+
+    if (body.pricingMode && ["market", "manual"].includes(body.pricingMode)) {
+      product.pricingMode = body.pricingMode;
+    }
+
+    const newMode = product.pricingMode;
+
+    if (newMode === "market") {
+      if (previousMode !== "market") {
+        product.basePrice = product.price;
+        product.lastMarketPrice = null;
+      }
+
+      const market = await MarketPrice.findOne({ item: product.category });
+      const currentMarketPrice = market?.todayPrice || 0;
+
+      const calculated = calculatePrice(product, currentMarketPrice);
+
+      if (!Number.isFinite(calculated)) {
+        return res.status(400).json({ message: "Price calculation failed" });
+      }
+
+      product.price = calculated;
+      product.lastMarketPrice = currentMarketPrice;
+    }
+
+    if (newMode === "manual") {
+      if (body.price !== undefined && body.price !== "") {
+        const manualPrice = Number(body.price);
+
+        if (!Number.isFinite(manualPrice) || manualPrice <= 0) {
+          return res.status(400).json({ message: "Invalid manual price" });
+        }
+
+        product.price = manualPrice;
+        product.basePrice = manualPrice;
+      }
+      // else: no price sent → keep existing price (freeze)
+    }
+
+    if (!product.basePrice) {
+      product.basePrice = product.price;
+    }
+
+    // ── WEIGHT HANDLING ──────────────────────────────────
+    const newType = body.weightType || product.weightType;
+
+    if (newType === "variable") {
+      product.weightType = "variable";
+      if (body.unit) product.unit = body.unit;
+      product.fixedWeight = undefined;
+    } else if (newType === "fixed") {
+      product.weightType = "fixed";
+      product.unit = undefined;
+
+      const fw = parseFixedWeight(body);
+      if (fw) {
+        product.fixedWeight = {
+          ...(product.fixedWeight?.toObject?.() ?? product.fixedWeight ?? {}),
+          ...fw,
+        };
+      }
+    }
+
+    if (req.file?.path) {
+      product.image = req.file.path;
+    }
+
+    const updated = await product.save();
+
+    invalidateCache();
+
+    res.json({ success: true, data: updated });
+
+  } catch (err) {
+    console.log("Product update error:", err.message);
+    res.status(500).json({ message: "Product update failed" });
   }
-);
+});
 // DELETE PRODUCT FROM VENDOR
 adminRouter.delete("/vendor/:vendorId/product/:productId", verifyAdmin, async (req, res) => {
   try {
