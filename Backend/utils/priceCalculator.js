@@ -38,3 +38,4 @@ const calculatePrice = (product, currentMarketPrice) => {
 
   return Math.max(0, Math.round(finalPrice))
 }
+module.exports = { calculatePrice }
