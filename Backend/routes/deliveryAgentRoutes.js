@@ -7,7 +7,8 @@ const DeliveryAgent = require('../models/DeliveryAgent')
 const { authenticateDeliveryAgent } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 
-// ── Multi-file field config for onboarding documents ──────────
+const multer = require("multer")   // ✅ ADD — needed to detect MulterError
+
 const agentDocsUpload = upload.fields([
     { name: "profileImage", maxCount: 1 },
     { name: "bikeImage", maxCount: 1 },
@@ -18,8 +19,27 @@ const agentDocsUpload = upload.fields([
     { name: "panImage", maxCount: 1 }
 ])
 
-// ✅ DELIVERY AGENT SIGNUP
-router.post('/signup', agentDocsUpload, async (req, res) => {
+// ✅ Wrapper — catches multer/Cloudinary errors and returns clean JSON
+const handleAgentUpload = (req, res, next) => {
+    agentDocsUpload(req, res, (err) => {
+        if (err) {
+            if (err instanceof multer.MulterError) {
+                if (err.code === 'LIMIT_FILE_SIZE') {
+                    return res.status(400).json({ message: "One of the files exceeds the 5MB limit" })
+                }
+                if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+                    return res.status(400).json({ message: `Unexpected file field: ${err.field}. Check your form field names.` })
+                }
+                return res.status(400).json({ message: `Upload error: ${err.message}` })
+            }
+            // Cloudinary format rejection or other errors land here
+            return res.status(400).json({ message: err.message || "File upload failed" })
+        }
+        next()
+    })
+}
+
+router.post('/signup', handleAgentUpload, async (req, res) => {
     try {
         const {
             name, email, password, phoneNumber,
