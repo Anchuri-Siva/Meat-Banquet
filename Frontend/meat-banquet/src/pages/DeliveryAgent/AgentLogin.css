@@ -1,0 +1,54 @@
+.al-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #ff4d4d, #1a1a1a);
+  padding: 15px;
+}
+
+.al-card {
+  background: #fff;
+  padding: 25px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.al-brand {
+  text-align: center;
+  color: #ff4d4d;
+}
+
+.al-card input {
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.al-card button {
+  width: 100%;
+  padding: 12px;
+  background: #ff4d4d;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+}
+
+.al-forgot {
+  text-align: right;
+  margin-bottom: 12px;
+}
+
+.al-forgot a {
+  font-size: 14px;
+  color: #2d89ff;
+  text-decoration: none;
+}
+
+.al-forgot a:hover {
+  text-decoration: underline;
+}

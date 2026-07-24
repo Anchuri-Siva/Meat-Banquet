@@ -22,6 +22,8 @@ function Footer() {
           <Link to="/aboutus" className="ft-link">About Us</Link>
           <Link to="/terms/user" className="ft-link">Terms &amp; Privacy</Link>
           <Link to="/allvendors" className="ft-link">All Vendors</Link>
+          <Link to="/delivery-agent/signup" className="ft-link">Delivery Agent Signup</Link>
+          <Link to="/delivery-agent/login" className="ft-link">Delivery Agent Login</Link>
         </div>
 
         {/* ── CONTACT ── */}

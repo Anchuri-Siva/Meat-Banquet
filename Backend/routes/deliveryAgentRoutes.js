@@ -6,6 +6,10 @@ const jwt = require('jsonwebtoken')
 const DeliveryAgent = require('../models/DeliveryAgent')
 const { authenticateDeliveryAgent } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
+const sendEmail = require("../utils/sendEmail")
+const generateOTP = require("../utils/generateOtp")
+const crypto = require("crypto")
+const Order = require('../models/Order')
 
 const multer = require("multer")   // ✅ ADD — needed to detect MulterError
 
@@ -192,6 +196,152 @@ router.post('/login', async (req, res) => {
             }
         })
 
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.post("/forgot-password", async (req, res) => {
+    try {
+        const { email } = req.body
+
+        const agent = await DeliveryAgent.findOne({ email })
+        if (!agent) {
+            return res.status(404).json({ message: "Agent not found" })
+        }
+
+        const otp = generateOTP()
+
+        agent.otp = otp
+        agent.otpExpire = Date.now() + 5 * 60 * 1000
+
+        await agent.save()
+
+        const message = `
+            <div style="font-family: Arial; text-align:center;">
+                <h2>Password Reset</h2>
+                <p>Your OTP is:</p>
+                <h1 style="color:blue;">${otp}</h1>
+                <p>This OTP is valid for 5 minutes</p>
+            </div>
+        `
+
+        await sendEmail(agent.email, "Delivery Agent Password Reset OTP", message)
+
+        res.status(200).json({ message: "OTP sent to email" })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.post("/verify-otp", async (req, res) => {
+    try {
+        const { email, otp } = req.body
+
+        const agent = await DeliveryAgent.findOne({ email })
+
+        if (!agent || agent.otp !== otp || agent.otpExpire < Date.now()) {
+            return res.status(400).json({ message: "Invalid or expired OTP" })
+        }
+
+        res.status(200).json({ message: "OTP verified" })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.post("/reset-password", async (req, res) => {
+    try {
+        const { email, otp, password } = req.body
+
+        const agent = await DeliveryAgent.findOne({ email })
+
+        if (!agent || agent.otp !== otp || agent.otpExpire < Date.now()) {
+            return res.status(400).json({ message: "Invalid or expired OTP" })
+        }
+
+        const hash = await bcrypt.hash(password, 12)
+
+        agent.password = hash
+        agent.otp = undefined
+        agent.otpExpire = undefined
+
+        await agent.save()
+
+        res.status(200).json({ message: "Password reset successful" })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+// Feature requirement routes not used yet 
+
+router.get("/available-orders", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        const orders = await Order.find({ status: "ready" }) // or "pending pickup"
+
+        res.status(200).json({ success: true, orders })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.post("/accept-order/:orderId", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.orderId)
+
+        if (!order) {
+            return res.status(404).json({ message: "Order not found" })
+        }
+
+        if (order.deliveryAgent) {
+            return res.status(400).json({ message: "Already assigned" })
+        }
+
+        order.deliveryAgent = req.agent._id
+        order.status = "assigned"
+
+        await order.save()
+
+        res.status(200).json({ message: "Order accepted", order })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.put("/update-status/:orderId", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        const { status } = req.body
+
+        const order = await Order.findById(req.params.orderId)
+
+        if (!order) {
+            return res.status(404).json({ message: "Order not found" })
+        }
+
+        if (order.deliveryAgent.toString() !== req.agent._id.toString()) {
+            return res.status(403).json({ message: "Unauthorized" })
+        }
+
+        order.status = status
+        await order.save()
+
+        res.status(200).json({ message: "Status updated", order })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.get("/my-orders", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        const orders = await Order.find({ deliveryAgent: req.agent._id })
+
+        res.status(200).json({ success: true, orders })
     } catch (err) {
         res.status(500).json({ message: err.message })
     }

@@ -37,6 +37,11 @@ import { dedicatedLoader } from './pages/DedicatedPage/DedicatedPage'
 import UserLayout from './layout/UserLayout.jsx'
 import ErrorPage from './pages/ErrorPage/ErrorPage.jsx'
 import Axios from 'axios'
+import DeliveryAgentSignup from './pages/DeliveryAgent/AgentSignup.jsx'
+import DeliveryAgentLogin from './pages/DeliveryAgent/AgentLogin.jsx'
+import ForgotPasswordAgent from './pages/ForgotPassWordAgent/ForgotPasswordAgent.jsx'
+import AgentResetPassword from './pages/ForgotPassWordAgent/AgentResetPassword.jsx'
+import AgentOtpVerification from './pages/ForgotPassWordAgent/AgentOtpVerify.jsx'
 
 Axios.interceptors.response.use(
   (response) => response,
@@ -91,6 +96,12 @@ const router = createBrowserRouter(
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="verify-otp" element={<VerifyOtp />} />
         <Route path="reset-password" element={<ResetPassword />} />
+        
+        <Route path="delivery-agent/signup" element={<DeliveryAgentSignup />} />
+        <Route path="delivery-agent/login" element={<DeliveryAgentLogin />} />
+        <Route path="delivery-agent/forgot-password" element={<ForgotPasswordAgent />} />
+        <Route path="delivery-agent/verify-otp" element={<AgentOtpVerification />} />
+        <Route path="delivery-agent/reset-password" element={<AgentResetPassword />} />
       </Route>
 
       {/* ❌ NO USER NAVBAR BELOW */}

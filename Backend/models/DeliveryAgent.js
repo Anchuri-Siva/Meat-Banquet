@@ -212,7 +212,9 @@ const deliveryAgentSchema = new mongoose.Schema({
 
     lastLogin: {
         type: Date
-    }
+    },
+    otp: String,
+    otpExpire: Date
 
 }, { timestamps: true })
 
