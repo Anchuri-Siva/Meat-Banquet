@@ -42,6 +42,8 @@ import DeliveryAgentLogin from './pages/DeliveryAgent/AgentLogin.jsx'
 import ForgotPasswordAgent from './pages/ForgotPassWordAgent/ForgotPasswordAgent.jsx'
 import AgentResetPassword from './pages/ForgotPassWordAgent/AgentResetPassword.jsx'
 import AgentOtpVerification from './pages/ForgotPassWordAgent/AgentOtpVerify.jsx'
+import DeliveryAgentDashboard from './pages/DeliveryAgentDashboard/DeliveryAgentDashboard.jsx'
+import DeliveryAgentProtectedRoute from './components/DeliveryAgentProtectedRoute/DeliveryAgentProtectedRoute.jsx'
 
 Axios.interceptors.response.use(
   (response) => response,
@@ -60,11 +62,15 @@ Axios.interceptors.response.use(
 
     if (currentPath.startsWith("/vendor")) {
       window.location.href = "/vendor/login?expired=true"
+
     } else if (currentPath.startsWith("/admin")) {
       window.location.href = "/admin/login?expired=true"
-    } else {
-      
 
+    } else if (currentPath.startsWith("/delivery-agent")) {
+      localStorage.removeItem("deliveryToken")
+      window.location.href = "/delivery-agent/login?expired=true"
+
+    } else {
       window.location.href = `/login?expired=true&redirect=${encodeURIComponent(currentPath)}`
     }
   }
@@ -125,6 +131,13 @@ const router = createBrowserRouter(
         <AdminProtectedRoute>
           <AdminDashboard />
         </AdminProtectedRoute>
+      } />
+
+      {/* Delivery Agent Dashboard */}
+      <Route path="delivery-agent/dashboard" element={
+        <DeliveryAgentProtectedRoute>
+          <DeliveryAgentDashboard />
+        </DeliveryAgentProtectedRoute>
       } />
 
       {/* Vendor forgot password */}

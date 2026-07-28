@@ -22,8 +22,8 @@ function AgentLogin() {
     const data = await res.json()
 
     if (res.ok) {
-      localStorage.setItem("deliveryToken", data.token)
-      navigate("/delivery/dashboard")
+      localStorage.setItem("deliveryToken", data.deliveryToken)
+      navigate("/delivery-agent/dashboard")
     } else {
       alert(data.message)
     }

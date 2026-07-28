@@ -136,14 +136,14 @@ router.post('/signup', handleAgentUpload, async (req, res) => {
         const saved = await agent.save()
 
         const token = jwt.sign(
-            { id: saved._id, role: "delivery" },
+            { id: saved._id, role: "deliveryAgent" },
             process.env.Jwt_Delivery_Secret,
             { expiresIn: "30d" }
         )
 
         res.status(201).json({
             message: "Signup successful. Waiting for admin verification.",
-            token,
+            deliveryToken: token,
             agent: {
                 id: saved._id,
                 name: saved.name,
@@ -180,14 +180,14 @@ router.post('/login', async (req, res) => {
         await agent.save()
 
         const token = jwt.sign(
-            { id: agent._id, role: "delivery" },
+            { id: agent._id, role: "deliveryAgent" },
             process.env.Jwt_Delivery_Secret,
             { expiresIn: "30d" }
         )
 
         res.status(200).json({
             message: "Login successful",
-            token,
+            deliveryToken: token,  
             agent: {
                 id: agent._id,
                 name: agent.name,
