@@ -8,7 +8,7 @@ function DeliveryAgentSidebar({ activePage, setActivePage }) {
 
   const handleNav = (page) => {
     setActivePage(page);
-    navigate(`/delivery/dashboard?page=${page}`);
+    navigate(`/delivery-agent/dashboard?page=${page}`);
   };
 
   return (

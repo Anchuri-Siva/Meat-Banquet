@@ -87,7 +87,7 @@ const authenticateDeliveryAgent = async (req, res, next) => {
     try {
         const decoded = jwt.verify(token, process.env.Jwt_Delivery_Secret)
 
-        if (decoded.role !== "delivery") {
+        if (decoded.role !== "deliveryAgent") {
             return res.status(403).json({ message: "You are not authorized" })
         }
 

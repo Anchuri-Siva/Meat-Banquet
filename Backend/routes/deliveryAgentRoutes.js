@@ -109,7 +109,7 @@ router.post('/signup', handleAgentUpload, async (req, res) => {
             },
 
             vehicle: {
-                type: vehicleType || 'bike',
+                type: vehicleType?.toLowerCase() || 'bike',
                 numberPlate: vehicleNumberPlate || "",
                 image: files.bikeImage[0].path
             },

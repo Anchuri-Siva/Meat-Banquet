@@ -1,0 +1,93 @@
+.ap-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ap-card {
+  background: #fff;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.ap-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.ap-header img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+.status.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status.verified {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status.rejected {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.ap-card img {
+  width: 100%;
+  max-width: 200px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.ap-images {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ap-stats .stat-grid {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.ap-loading,
+.ap-error {
+  text-align: center;
+  padding: 20px;
+}
+
+/* 📱 MOBILE */
+@media (max-width: 600px) {
+  .ap-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ap-header img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .ap-stats .stat-grid {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
