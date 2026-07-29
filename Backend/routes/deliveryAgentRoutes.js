@@ -4,7 +4,7 @@ const router = express.Router()
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const DeliveryAgent = require('../models/DeliveryAgent')
-const { authenticateDeliveryAgent } = require('../middleware/authmiddleware')
+const { authenticateDeliveryAgent, verifyAdmin} = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
 const sendEmail = require("../utils/sendEmail")
 const generateOTP = require("../utils/generateOtp")
@@ -356,5 +356,34 @@ router.get('/me', authenticateDeliveryAgent, async (req, res) => {
         res.status(500).json({ message: err.message })
     }
 })
+
+// GET agents by status
+router.get("/", verifyAdmin, async (req, res) => {
+  const { status } = req.query;
+  const agents = await DeliveryAgent.find({
+    verificationStatus: status,
+  });
+  res.json({ data: agents });
+});
+
+// UPDATE status
+router.patch("/:id", verifyAdmin, async (req, res) => {
+  const { verificationStatus } = req.body;
+
+    const agent = await DeliveryAgent.findByIdAndUpdate(
+    req.params.id,
+    { verificationStatus },
+    { new: true }
+    );
+  res.json({ data: agent });
+});
+
+// BLOCK / UNBLOCK
+router.patch("/:id/toggle-block", verifyAdmin, async (req, res) => {
+  const agent = await DeliveryAgent.findById(req.params.id);
+  agent.isActive = !agent.isActive;
+  await agent.save();
+  res.json({ data: agent });
+});
 
 module.exports = router

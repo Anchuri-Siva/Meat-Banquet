@@ -56,7 +56,12 @@ function AdminSidebar({ activePage, setActivePage }) {
         >
           🏪 Vendor Management
         </li>
-
+        <li
+        className={activePage === "agents" ? "active-menu" : ""}
+        onClick={() => handleNav("agents")}
+        >
+          🚚 Delivery Agents Management
+        </li>
         <li
           className={activePage === "newVendor" ? "active-menu" : ""}
           onClick={() => handleNav("newVendor")}
@@ -76,6 +81,7 @@ function AdminSidebar({ activePage, setActivePage }) {
       >
         ⭐ Reviews
       </li>
+      
       </ul>
 
     </div>
