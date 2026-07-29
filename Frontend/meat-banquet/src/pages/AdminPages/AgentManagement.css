@@ -21,6 +21,8 @@
   background: #eee;
   border-radius: 20px;
   cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
 }
 
 .am-tab.active {
@@ -54,6 +56,21 @@
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
+  flex-shrink: 0;
+}
+
+.am-header-info p {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #555;
+}
+
+.am-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 /* STATUS */
@@ -67,41 +84,197 @@
 .status.approved { background: green; color: white; }
 .status.rejected { background: red; color: white; }
 
+.online-dot {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #f0f0f0;
+}
+.online-dot.online { color: #0a7d2c; }
+.online-dot.offline { color: #888; }
+
 /* SECTIONS */
 .am-section {
   margin-top: 10px;
   font-size: 14px;
 }
 
+.am-stats-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #444;
+}
+
 /* ACTIONS */
 .am-actions {
   margin-top: 12px;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
 
-.am-actions button {
-  flex: 1;
-  padding: 8px;
+.am-btn {
+  padding: 8px 14px;
   border: none;
   border-radius: 6px;
   cursor: pointer;
+  font-size: 13px;
 }
 
-.am-actions button:first-child {
-  background: green;
-  color: white;
-}
+.am-btn-approve { background: green; color: white; }
+.am-btn-reject { background: #c0392b; color: white; }
+.am-btn-view { background: #444; color: white; }
+.am-btn-edit { background: #2563eb; color: white; }
+.am-btn-ghost { background: #eee; color: #333; }
 
-.am-actions button:nth-child(2) {
-  background: red;
-  color: white;
-}
-
-.am-actions button:last-child {
+/* small block/unblock button, per request */
+.am-btn-block-sm {
   background: black;
   color: white;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 5px;
+  margin-left: auto;
+}
+
+/* MODALS */
+.am-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.am-modal {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.am-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  background: white;
+}
+
+.am-modal-close {
+  border: none;
+  background: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.am-modal-body {
+  padding: 16px;
+}
+
+.am-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px;
+  border-top: 1px solid #eee;
+  position: sticky;
+  bottom: 0;
+  background: white;
+}
+
+.am-detail-photo-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.am-detail-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.am-section-label {
+  font-weight: 600;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  color: #666;
+  text-transform: uppercase;
+}
+
+.am-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.am-detail-grid div {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+
+.am-detail-grid b {
+  font-size: 11px;
+  color: #888;
+  font-weight: 500;
+}
+
+.am-doc-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.am-doc-img {
+  width: 140px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  margin-top: 8px;
+}
+
+/* EDIT FORM */
+.am-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.am-field {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+}
+
+.am-field label {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+.am-field input,
+.am-field select {
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 13px;
 }
 
 /* MOBILE */
@@ -113,5 +286,15 @@
 
   .am-actions {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .am-btn-block-sm {
+    margin-left: 0;
+  }
+
+  .am-detail-grid,
+  .am-form-grid {
+    grid-template-columns: 1fr;
   }
 }
