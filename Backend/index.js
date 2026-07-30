@@ -62,6 +62,10 @@ io.on('connection', (socket) => {
     socket.join(vendorId.toString())
     console.log(`Vendor ${vendorId} joined room`)
   })
+  socket.on('joinAgentRoom', (agentId) => {
+      socket.join(agentId.toString())
+      console.log(`Agent ${agentId} joined room`)
+  })
 
   socket.on('disconnect', (reason) => {
     console.log(`Client disconnected: ${socket.id} — reason: ${reason}`)

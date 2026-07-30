@@ -10,6 +10,7 @@ const sendEmail = require("../utils/sendEmail")
 const generateOTP = require("../utils/generateOtp")
 const crypto = require("crypto")
 const Order = require('../models/Order')
+const { assignPendingOrdersToIdleAgents } = require('../utils/orderAssignment')
 
 const multer = require("multer")   // ✅ ADD — needed to detect MulterError
 
@@ -177,6 +178,13 @@ router.post('/login', async (req, res) => {
         }
 
         agent.lastLogin = new Date()
+
+        // ✅ Put verified, active agents into idle state so they can receive orders
+        if (agent.verificationStatus === "verified") {
+            agent.status = "idle"
+            agent.isAvailable = true
+        }
+
         await agent.save()
 
         const token = jwt.sign(
@@ -187,14 +195,21 @@ router.post('/login', async (req, res) => {
 
         res.status(200).json({
             message: "Login successful",
-            deliveryToken: token,  
+            deliveryToken: token,
             agent: {
                 id: agent._id,
                 name: agent.name,
                 verificationStatus: agent.verificationStatus,
+                status: agent.status,
                 isActive: agent.isActive
             }
         })
+
+        // ✅ Sweep any orders that were waiting for an agent
+        const io = req.app.get("io")
+        if (agent.status === "idle") {
+            assignPendingOrdersToIdleAgents(io)
+        }
 
     } catch (err) {
         res.status(500).json({ message: err.message })
@@ -277,75 +292,182 @@ router.post("/reset-password", async (req, res) => {
     }
 })
 
-// Feature requirement routes not used yet 
-
-router.get("/available-orders", authenticateDeliveryAgent, async (req, res) => {
+// ── GET MY CURRENTLY ASSIGNED ORDER ─────────────────────────
+router.get("/current-order", authenticateDeliveryAgent, async (req, res) => {
     try {
-        const orders = await Order.find({ status: "ready" }) // or "pending pickup"
+        if (!req.agent.currentOrder) {
+            return res.json({ success: true, order: null })
+        }
 
-        res.status(200).json({ success: true, orders })
+        const order = await Order.findById(req.agent.currentOrder)
+            .populate("userId", "name")
+            .populate("vendorId", "shopName shopAddress phoneNumber")
+            .populate("items.productId", "name")
+
+        res.json({ success: true, order })
     } catch (err) {
         res.status(500).json({ message: err.message })
     }
 })
 
+// ── ACCEPT ASSIGNED ORDER ───────────────────────────────────
 router.post("/accept-order/:orderId", authenticateDeliveryAgent, async (req, res) => {
     try {
         const order = await Order.findById(req.params.orderId)
+        if (!order) return res.status(404).json({ message: "Order not found" })
 
-        if (!order) {
-            return res.status(404).json({ message: "Order not found" })
+        if (!order.deliveryAgent || order.deliveryAgent.toString() !== req.agent._id.toString()) {
+            return res.status(403).json({ message: "This order is not assigned to you" })
         }
 
-        if (order.deliveryAgent) {
-            return res.status(400).json({ message: "Already assigned" })
-        }
-
-        order.deliveryAgent = req.agent._id
-        order.status = "assigned"
-
+        order.agentAcceptedAt = new Date()
         await order.save()
 
-        res.status(200).json({ message: "Order accepted", order })
+        await DeliveryAgent.findByIdAndUpdate(req.agent._id, { status: "delivering" })
+
+        const io = req.app.get("io")
+        io.to("admin").emit("orderUpdated", order)
+
+        res.json({ success: true, message: "Order accepted", order })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+// ── REJECT ASSIGNED ORDER ───────────────────────────────────
+router.post("/reject-order/:orderId", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.orderId)
+        if (!order) return res.status(404).json({ message: "Order not found" })
+
+        if (!order.deliveryAgent || order.deliveryAgent.toString() !== req.agent._id.toString()) {
+            return res.status(403).json({ message: "This order is not assigned to you" })
+        }
+
+        order.deliveryAgent = null
+        order.deliveryType = null
+        order.status = "preparing"
+        await order.save()
+
+        await DeliveryAgent.findByIdAndUpdate(req.agent._id, {
+            status: "idle",
+            currentOrder: null
+        })
+
+        const io = req.app.get("io")
+        io.to("admin").emit("orderNeedsReassignment", order)
+
+        res.json({ success: true, message: "Order rejected", order })
+
+        // ✅ try to hand it to another idle agent right away
+        assignPendingOrdersToIdleAgents(io)
 
     } catch (err) {
         res.status(500).json({ message: err.message })
     }
 })
 
-router.put("/update-status/:orderId", authenticateDeliveryAgent, async (req, res) => {
+// ── MARK DELIVERED ──────────────────────────────────────────
+router.put("/order/:orderId/delivered", authenticateDeliveryAgent, async (req, res) => {
     try {
-        const { status } = req.body
-
         const order = await Order.findById(req.params.orderId)
-
-        if (!order) {
-            return res.status(404).json({ message: "Order not found" })
-        }
+        if (!order) return res.status(404).json({ message: "Order not found" })
 
         if (order.deliveryAgent.toString() !== req.agent._id.toString()) {
             return res.status(403).json({ message: "Unauthorized" })
         }
 
-        order.status = status
+        order.status = "delivered"
+        order.deliveredAt = new Date()
         await order.save()
 
-        res.status(200).json({ message: "Status updated", order })
+        await DeliveryAgent.findByIdAndUpdate(req.agent._id, {
+            status: "idle",
+            currentOrder: null,
+            $inc: { totalDeliveries: 1 }
+        })
+
+        const io = req.app.get("io")
+        io.to("admin").emit("orderUpdated", order)
+        io.to(order.vendorId.toString()).emit("orderUpdated", order)
+
+        res.json({ success: true, order })
+
+        // ✅ agent just freed up — check if anything's waiting
+        assignPendingOrdersToIdleAgents(io)
 
     } catch (err) {
         res.status(500).json({ message: err.message })
     }
 })
 
+// ── TOGGLE ONLINE / OFFLINE ──────────────────────────────────
+router.patch("/toggle-online", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        if (req.agent.status === "assigned" || req.agent.status === "delivering") {
+            return res.status(400).json({ message: "Cannot go offline while on an active delivery" })
+        }
+
+        const newStatus = req.agent.status === "offline" ? "idle" : "offline"
+
+        const updated = await DeliveryAgent.findByIdAndUpdate(
+            req.agent._id,
+            { status: newStatus, isAvailable: newStatus === "idle" },
+            { new: true }
+        ).select("-password")
+
+        res.json({ success: true, agent: updated })
+
+        if (newStatus === "idle") {
+            const io = req.app.get("io")
+            assignPendingOrdersToIdleAgents(io)
+        }
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+router.put("/order/:orderId/picked-up", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.orderId)
+        if (!order) return res.status(404).json({ message: "Order not found" })
+
+        if (order.deliveryAgent.toString() !== req.agent._id.toString()) {
+            return res.status(403).json({ message: "Unauthorized" })
+        }
+
+        order.pickedUpAt = new Date()
+        await order.save()
+
+        const io = req.app.get("io")
+        io.to("admin").emit("orderUpdated", order)
+        io.to(order.vendorId.toString()).emit("orderUpdated", order)
+
+        res.json({ success: true, order })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+
+// ── ORDER HISTORY FOR AGENT ─────────────────────────────────
 router.get("/my-orders", authenticateDeliveryAgent, async (req, res) => {
     try {
-        const orders = await Order.find({ deliveryAgent: req.agent._id })
+        const orders = await Order.find({
+            deliveryAgent: req.agent._id,
+            status: { $in: ["delivered", "cancelled"] }
+        })
+            .populate("vendorId", "shopName")
+            .sort({ createdAt: -1 })
 
-        res.status(200).json({ success: true, orders })
+        res.json({ success: true, orders })
     } catch (err) {
         res.status(500).json({ message: err.message })
     }
 })
+
+
 
 // ✅ GET OWN PROFILE
 router.get('/me', authenticateDeliveryAgent, async (req, res) => {
@@ -402,6 +524,7 @@ router.get("/", verifyAdmin, async (req, res) => {
   }
 });
 
+
 // GET single agent — full details for the modal (admin)
 router.get("/:id/details", verifyAdmin, async (req, res) => {
   try {
@@ -436,7 +559,7 @@ router.patch("/:id", verifyAdmin, async (req, res) => {
   try {
     const { verificationStatus } = req.body
 
-    if (!["pending", "approved", "rejected"].includes(verificationStatus)) {
+    if (!["pending", "verified", "rejected"].includes(verificationStatus)) {
       return res.status(400).json({ message: "Invalid status" })
     }
 

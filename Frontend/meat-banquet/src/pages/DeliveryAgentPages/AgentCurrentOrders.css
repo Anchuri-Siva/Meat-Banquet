@@ -1,0 +1,34 @@
+.ac-page { padding: 16px; }
+.ac-title { text-align: center; margin-bottom: 16px; }
+.ac-empty { text-align: center; color: #888; margin-top: 40px; }
+
+.ac-sound-banner {
+  background: #fff3cd; color: #856404; padding: 10px 14px;
+  border-radius: 8px; text-align: center; font-size: 13px; margin-bottom: 16px;
+}
+
+.ac-card {
+  background: white; border-radius: 12px; padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.ac-order-id { font-weight: 700; margin-bottom: 12px; }
+
+.ac-section { margin-bottom: 14px; }
+.ac-section-label { font-size: 11px; color: #888; text-transform: uppercase; margin-bottom: 2px; }
+.ac-section-val { font-weight: 600; font-size: 15px; margin: 0; }
+.ac-section-sub { font-size: 13px; color: #555; margin: 2px 0; }
+
+.ac-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+.ac-btn {
+  flex: 1; padding: 12px; border: none; border-radius: 8px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+
+.ac-btn--accept    { background: #16a34a; color: white; }
+.ac-btn--reject    { background: #dc2626; color: white; }
+.ac-btn--pickup    { background: #2563eb; color: white; }
+.ac-btn--delivered { background: #7A1E1E; color: white; }
+
+.ac-btn:disabled { opacity: 0.6; cursor: not-allowed; }

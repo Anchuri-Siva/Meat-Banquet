@@ -251,3 +251,39 @@
   .co-btn { min-width: 0; flex: 1 1 45%; }
   .co-page-title { font-size: 18px; }
 }
+.co-modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px;
+}
+.co-modal {
+  background: white; border-radius: 12px; width: 100%; max-width: 480px;
+  max-height: 80vh; overflow-y: auto;
+}
+.co-modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px; border-bottom: 1px solid #eee;
+}
+.co-modal-close { border: none; background: none; font-size: 18px; cursor: pointer; }
+.co-modal-body { padding: 16px; }
+.co-agent-row {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.co-agent-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.co-agent-info { flex: 1; }
+.co-agent-name { font-weight: 600; font-size: 14px; margin: 0; }
+.co-agent-sub { font-size: 12px; color: #888; margin: 0; }
+.co-no-agents { text-align: center; padding: 20px 0; }
+.co-btn-secondary-self {
+  margin-top: 14px; width: 100%; padding: 10px; border: 1px dashed #999;
+  background: none; border-radius: 8px; cursor: pointer;
+}
+.co-delivery-status { margin: 8px 0; }
+.co-pill {
+  display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 12px;
+}
+.co-pill--agent   { background: #dbeafe; color: #1d4ed8; }
+.co-pill--admin   { background: #fef3c7; color: #92400e; }
+.co-pill--waiting { background: #f3f4f6; color: #6b7280; }
+.co-hint { font-size: 12px; color: #888; margin: 4px 0 12px; }

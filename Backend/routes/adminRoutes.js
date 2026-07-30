@@ -13,6 +13,10 @@ const upload = require("../middleware/upload")
 const { invalidateCache } = require('../utils/cache')
 const MarketPrice = require('../models/MarketPrice')
 const { calculatePrice } = require('../utils/priceCalculator')
+const DeliveryAgent = require('../models/DeliveryAgent')
+const sendPushNotification = require("../utils/sendPushNotification")
+const { tryAssignOrder, assignPendingOrdersToIdleAgents } = require('../utils/orderAssignment')
+
 // ── HELPER ────────────────────────────────────────────────────
 const parseFixedWeight = (body) => {
     const fw = {}
@@ -488,6 +492,97 @@ adminRouter.get("/user/search", verifyAdmin, async (req, res) => {
   }
 })
 
+// ── GET AVAILABLE (IDLE) AGENTS ─────────────────────────────
+adminRouter.get("/available-agents", verifyAdmin, async (req, res) => {
+    try {
+        const agents = await DeliveryAgent.find({
+            isActive: true,
+            verificationStatus: 'verified',
+            status: 'idle'
+        }).select("name phoneNumber vehicle rating profileImage")
+
+        res.json({ success: true, agents })
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+// ── ASSIGN ORDER TO AGENT, OR ADMIN SELF-DELIVERS ───────────
+adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
+    try {
+        const { agentId, selfDeliver } = req.body
+
+        const order = await Order.findById(req.params.id)
+            .populate("userId", "name")
+            .populate("vendorId", "shopName shopAddress phoneNumber")
+            .populate("items.productId", "name")
+
+        if (!order) return res.status(404).json({ message: "Order not found" })
+
+        if (order.status !== "preparing") {
+            return res.status(400).json({ message: "Order must be in 'preparing' status to dispatch" })
+        }
+
+        const io = req.app.get("io")
+
+        if (selfDeliver) {
+            order.deliveryType = "admin"
+            order.deliveryAgent = null
+            order.status = "out for delivery"
+            await order.save()
+
+            io.to("admin").emit("orderUpdated", order)
+            io.to(order.vendorId._id.toString()).emit("orderUpdated", order)
+
+            return res.json({ success: true, message: "You are delivering this order", order })
+        }
+
+        if (!agentId) {
+            return res.status(400).json({ message: "agentId is required unless selfDeliver is true" })
+        }
+
+        const agent = await DeliveryAgent.findById(agentId)
+        if (!agent) return res.status(404).json({ message: "Agent not found" })
+
+        if (agent.status !== 'idle' || !agent.isActive || agent.verificationStatus !== 'verified') {
+            return res.status(400).json({ message: "Agent is not available right now" })
+        }
+
+        order.deliveryType = "agent"
+        order.deliveryAgent = agent._id
+        order.status = "out for delivery"
+        await order.save()
+
+        agent.status = "assigned"
+        agent.currentOrder = order._id
+        await agent.save()
+
+        // 🔔 notify the agent in real time
+        io.to(agent._id.toString()).emit("orderAssigned", order)
+        io.to("admin").emit("orderUpdated", order)
+        io.to(order.vendorId._id.toString()).emit("orderUpdated", order)
+
+        // Push notification if agent has FCM token registered (same pattern as your existing sendPushNotification)
+        if (agent.fcmToken) {
+            try {
+                await sendPushNotification({
+                    title: "📦 New Delivery Assigned!",
+                    body: `Pick up order from ${order.vendorId.shopName}`,
+                    tokens: [agent.fcmToken]
+                })
+            } catch (pushErr) {
+                console.log("Agent push notification failed:", pushErr.message)
+            }
+        }
+
+        res.json({ success: true, message: "Order assigned to agent", order })
+
+    } catch (err) {
+        console.error("ASSIGN ORDER ERROR:", err)
+        res.status(500).json({ message: err.message })
+    }
+})
+
 adminRouter.get("/order/:id", verifyAdmin, async (req, res) => {
   try {
 
@@ -886,22 +981,38 @@ adminRouter.delete("/vendor/:vendorId/product/:productId", verifyAdmin, async (r
 
 adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
   try {
-
     const { status } = req.body;
-
     const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
 
-    if (!order) {
-      return res.status(404).json({ message: "Order not found" });
+    const io = req.app.get("io")
+
+    if (status === "cancelled" && order.deliveryAgent) {
+        await DeliveryAgent.findByIdAndUpdate(order.deliveryAgent, {
+            status: "idle",
+            currentOrder: null
+        })
     }
 
     order.status = status;
-
     await order.save();
 
-    res.json({
-      message: "Order status updated"
-    });
+    io.to("admin").emit("orderUpdated", order)
+    if (order.vendorId) io.to(order.vendorId.toString()).emit("orderUpdated", order)
+
+    res.json({ message: "Order status updated", order });
+
+    // ✅ isolated — errors here are only logged, never attempt a second response
+    try {
+        if (status === "preparing") {
+            await tryAssignOrder(order._id, io)
+        }
+        if (status === "cancelled") {
+            await assignPendingOrdersToIdleAgents(io)
+        }
+    } catch (postErr) {
+        console.log("Post-status-update assignment error:", postErr.message)
+    }
 
   } catch (err) {
     res.status(500).json({ message: err.message });

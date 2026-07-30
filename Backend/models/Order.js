@@ -14,6 +14,23 @@ const schema = mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Vendor'
     },
+    // add these fields to your existing Order schema, alongside status/settlementStatus
+
+    deliveryAgent: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'DeliveryAgent',
+        default: null
+    },
+
+    deliveryType: {
+        type: String,
+        enum: ['agent', 'admin', null],
+        default: null
+    },
+
+    agentAcceptedAt: { type: Date, default: null },
+    pickedUpAt:      { type: Date, default: null },
+    deliveredAt:     { type: Date, default: null },
 
     items: [{
         productId: {

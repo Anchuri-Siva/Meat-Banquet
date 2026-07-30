@@ -4,7 +4,7 @@ import "./AgentManagement.css";
 
 const TAB_LABELS = {
   pending: "Waiting For Approval",
-  approved: "Delivery Agents",
+  verified: "Delivery Agents",
   rejected: "Blocked Agents"
 };
 
@@ -164,7 +164,7 @@ function AgentManagement() {
       <h2 className="am-title">🚚 Delivery Agent Management</h2>
 
       <div className="am-tabs">
-        {["pending", "approved", "rejected"].map((tab) => (
+        {["pending", "verified", "rejected"].map((tab) => (
           <button
             key={tab}
             className={`am-tab ${activeTab === tab ? "active" : ""}`}
@@ -210,7 +210,7 @@ function AgentManagement() {
             <div className="am-actions">
               {a.verificationStatus === "pending" && (
                 <>
-                  <button className="am-btn am-btn-approve" onClick={() => updateStatus(a._id, "approved")}>
+                  <button className="am-btn am-btn-approve" onClick={() => updateStatus(a._id, "verified")}>
                     Approve
                   </button>
                   <button className="am-btn am-btn-reject" onClick={() => updateStatus(a._id, "rejected")}>
@@ -223,7 +223,7 @@ function AgentManagement() {
                 View Details
               </button>
 
-              {a.verificationStatus === "approved" && (
+              {a.verificationStatus === "verified" && (
                 <button className="am-btn am-btn-edit" onClick={() => openEdit(a)}>
                   Edit
                 </button>

@@ -1,21 +1,24 @@
-const admin = require("../FirebaseAdmin"); // your firebaseAdmin.js path
+const admin = require("../FirebaseAdmin");
 const Admin = require("../models/Admin");
 
-const sendPushNotification = async ({ title, body }) => {
+const sendPushNotification = async ({ title, body, tokens }) => {
   try {
-    // Get all admin FCM tokens
-    const admins = await Admin.find({ fcmToken: { $ne: "" } });
+    let targetTokens = tokens
 
-    if (!admins.length) {
-      console.log("⚠️ No admin FCM tokens found");
+    if (!targetTokens || targetTokens.length === 0) {
+      // fallback — original behavior, broadcast to all admins
+      const admins = await Admin.find({ fcmToken: { $ne: "" } });
+      targetTokens = admins.map((a) => a.fcmToken).filter(Boolean);
+    }
+
+    if (!targetTokens.length) {
+      console.log("⚠️ No FCM tokens to send to");
       return;
     }
 
-    const tokens = admins.map((a) => a.fcmToken).filter(Boolean);
-
     const message = {
       notification: { title, body },
-      tokens, // send to all admin devices at once
+      tokens: targetTokens,
     };
 
     const response = await admin.messaging().sendEachForMulticast(message);
