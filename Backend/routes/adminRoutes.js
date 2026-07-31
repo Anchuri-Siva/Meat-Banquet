@@ -15,7 +15,7 @@ const MarketPrice = require('../models/MarketPrice')
 const { calculatePrice } = require('../utils/priceCalculator')
 const DeliveryAgent = require('../models/DeliveryAgent')
 const sendPushNotification = require("../utils/sendPushNotification")
-const { tryAssignOrder, assignPendingOrdersToIdleAgents } = require('../utils/orderAssignment')
+const { offerOrderToAgent, sweepUnofferedOrders } = require('../utils/orderAssignment')
 
 // ── HELPER ────────────────────────────────────────────────────
 const parseFixedWeight = (body) => {
@@ -115,19 +115,16 @@ adminRouter.post("/save-fcm-token", verifyAdmin, async (req, res) => {
 // ✅ CURRENT ORDERS (NOT DELIVERED / CANCELLED)
 adminRouter.get("/orders/current", verifyAdmin, async (req, res) => {
   try {
-
     const orders = await Order.find({
       status: { $nin: ["delivered", "cancelled"] }
     })
       .populate("userId", "name phoneNumber")
       .populate("vendorId", "name shopName phoneNumber shopAddress")
       .populate("items.productId", "name")
-      .sort({ createdAt: -1 }); // 🔥 latest first
+      .populate("deliveryAgent", "name phoneNumber vehicle profileImage status")   // ✅ NEW
+      .sort({ createdAt: -1 });
 
-    res.status(200).json({
-      orders
-    });
-
+    res.status(200).json({ orders });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -144,6 +141,7 @@ adminRouter.get("/orders/history", verifyAdmin, async (req, res) => {
       .populate("userId", "name")
       .populate("vendorId", "name shopName")
       .populate("items.productId", "name")
+      .populate("deliveryAgent", "name phoneNumber vehicle profileImage status") 
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -519,16 +517,25 @@ adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
 
         if (!order) return res.status(404).json({ message: "Order not found" })
 
-        if (order.status !== "preparing") {
-            return res.status(400).json({ message: "Order must be in 'preparing' status to dispatch" })
+        if (order.status !== "placed") {
+            return res.status(400).json({ message: "Order is no longer awaiting delivery assignment" })
         }
 
         const io = req.app.get("io")
 
+        // release any currently-offered (not yet accepted) agent before overriding
+        if (order.deliveryAgent && !order.agentAcceptedAt) {
+            await DeliveryAgent.findByIdAndUpdate(order.deliveryAgent, {
+                status: "idle",
+                currentOrder: null
+            })
+            order.deliveryAgent = null
+        }
+
         if (selfDeliver) {
             order.deliveryType = "admin"
             order.deliveryAgent = null
-            order.status = "out for delivery"
+            order.status = "preparing"
             await order.save()
 
             io.to("admin").emit("orderUpdated", order)
@@ -548,25 +555,22 @@ adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
             return res.status(400).json({ message: "Agent is not available right now" })
         }
 
-        order.deliveryType = "agent"
         order.deliveryAgent = agent._id
-        order.status = "out for delivery"
+        // status stays "placed" — waiting for the agent's response, just like auto-offer
         await order.save()
 
         agent.status = "assigned"
         agent.currentOrder = order._id
         await agent.save()
 
-        // 🔔 notify the agent in real time
         io.to(agent._id.toString()).emit("orderAssigned", order)
         io.to("admin").emit("orderUpdated", order)
         io.to(order.vendorId._id.toString()).emit("orderUpdated", order)
 
-        // Push notification if agent has FCM token registered (same pattern as your existing sendPushNotification)
         if (agent.fcmToken) {
             try {
                 await sendPushNotification({
-                    title: "📦 New Delivery Assigned!",
+                    title: "📦 New Delivery Offer!",
                     body: `Pick up order from ${order.vendorId.shopName}`,
                     tokens: [agent.fcmToken]
                 })
@@ -575,7 +579,7 @@ adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
             }
         }
 
-        res.json({ success: true, message: "Order assigned to agent", order })
+        res.json({ success: true, message: "Offer sent to agent — waiting for their response", order })
 
     } catch (err) {
         console.error("ASSIGN ORDER ERROR:", err)
@@ -1002,16 +1006,12 @@ adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
 
     res.json({ message: "Order status updated", order });
 
-    // ✅ isolated — errors here are only logged, never attempt a second response
     try {
-        if (status === "preparing") {
-            await tryAssignOrder(order._id, io)
-        }
         if (status === "cancelled") {
-            await assignPendingOrdersToIdleAgents(io)
+            await sweepUnofferedOrders(io)
         }
     } catch (postErr) {
-        console.log("Post-status-update assignment error:", postErr.message)
+        console.log("Post-status-update sweep error:", postErr.message)
     }
 
   } catch (err) {

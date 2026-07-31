@@ -167,3 +167,158 @@
     padding: 15px;
   }
 }
+/* ── NAVBAR EXTRAS ─────────────────────────────────────── */
+
+.da-navbar .nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.da-logo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  box-shadow: 0 0 8px #ff4d4d;
+}
+
+.da-title-accent {
+  color: #ff4d4d;
+  font-weight: 400;
+}
+
+.da-navbar .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* status pill */
+.da-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.2s ease;
+}
+
+.da-status-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.da-status-pill:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.da-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #888;
+}
+
+.da-status-pill.online .da-status-dot {
+  background: #4caf50;
+  box-shadow: 0 0 6px #4caf50;
+}
+
+.da-status-pill.offline .da-status-dot {
+  background: #ff4d4d;
+}
+
+.da-status-pill.toggling .da-status-dot {
+  animation: da-pulse 0.8s infinite;
+}
+
+@keyframes da-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* avatar + dropdown */
+.da-avatar-menu {
+  position: relative;
+}
+
+.da-avatar-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  background: #ff4d4d;
+  color: #fff;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  padding: 0;
+}
+
+.da-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.da-dropdown {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  background: #1c1c1c;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  min-width: 170px;
+  padding: 10px;
+  z-index: 1000;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.da-dropdown-name {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 6px;
+}
+
+.da-dropdown-link,
+.da-dropdown-logout {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #ddd;
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.da-dropdown-link:hover,
+.da-dropdown-logout:hover {
+  background: rgba(255, 77, 77, 0.15);
+  color: #ff4d4d;
+}
+
+/* mobile */
+@media (max-width: 768px) {
+  .da-status-label {
+    display: none;
+  }
+  .da-status-pill {
+    padding: 8px;
+  }
+}

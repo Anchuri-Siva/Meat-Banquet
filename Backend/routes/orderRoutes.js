@@ -3,8 +3,9 @@ const admin = require('../FirebaseAdmin')
 const orderRouter = express.Router()
 const Order = require('../models/Order')
 const Product = require('../models/Product')
-const { authenticateUser, authenticateVendor } = require('../middleware/authmiddleware')
+const { authenticateUser, authenticateVendor,verifyAdmin } = require('../middleware/authmiddleware')
 const sendPushNotification = require("../utils/sendPushNotification");
+const { offerOrderToAgent } = require('../utils/orderAssignment')
 
 // ─── PLACE ORDER ─────────────────────────────────────────────
 orderRouter.post('/orders', authenticateUser, async (req, res) => {
@@ -120,11 +121,18 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         io.to(vendorId.toString()).emit("newOrder", savedOrder)
         io.to("admin").emit("newOrder", savedOrder)
 
-        // 🔥🔥 ADD THIS BLOCK HERE
+        // ✅ NEW — try to auto-offer to an idle agent immediately, no admin permission needed
+        try {
+            await offerOrderToAgent(savedOrder._id, io)
+        } catch (offerErr) {
+            console.log("Auto-offer to agent failed:", offerErr.message)
+        }
+
         await sendPushNotification({
             title: "🛒 New Order!",
             body: `You received a new order worth ₹${order.totalAmount}`,
-            });
+        });
+
         res.status(201).json({
             success: true,
             message: "Order placed successfully",
@@ -294,7 +302,7 @@ orderRouter.put('/orders/:id/status', authenticateVendor, async (req, res) => {
 })
 
 // ─── UPDATE DELIVERY STATUS ───────────────────────────────────
-orderRouter.put('/orders/:id/delivery-status', async (req, res) => {
+orderRouter.put('/orders/:id/delivery-status', verifyAdmin, async (req, res) => {
     try {
         const { status } = req.body
         const order = await Order.findById(req.params.id)

@@ -8,7 +8,7 @@ const notifyAgent = async (io, agent, order) => {
     if (agent.fcmToken) {
         try {
             await sendPushNotification({
-                title: "📦 New Delivery Assigned!",
+                title: "📦 New Delivery Offer!",
                 body: `Pick up order from ${order.vendorId?.shopName || "vendor"}`,
                 tokens: [agent.fcmToken]
             })
@@ -18,22 +18,27 @@ const notifyAgent = async (io, agent, order) => {
     }
 }
 
-// Tries to assign ONE specific order to whichever idle agent is free right now.
-// Returns the assigned agent, or null if nobody was available.
-async function tryAssignOrder(orderId, io) {
+// Offers ONE order to the best idle agent, excluding anyone who already rejected
+// this specific order. Does NOT change order.status — it stays "placed" until
+// the agent actually accepts. Returns the offered agent, or null if none free.
+async function offerOrderToAgent(orderId, io) {
     const order = await Order.findById(orderId)
         .populate("userId", "name")
         .populate("vendorId", "shopName shopAddress phoneNumber")
         .populate("items.productId", "name")
 
     if (!order) return null
-    if (order.deliveryAgent) return null          // already assigned
-    if (order.status !== "preparing") return null // only assign orders ready for delivery
-    if (order.deliveryType === "admin") return null // admin already claimed self-delivery
+    if (order.status !== "placed") return null   // only offer orders still awaiting a decision
+    if (order.deliveryAgent) return null           // an offer is already pending
+    if (order.deliveryType) return null             // admin already decided (self-deliver)
 
-    // Atomic grab — avoids two orders racing for the same agent
     const agent = await DeliveryAgent.findOneAndUpdate(
-        { isActive: true, verificationStatus: 'verified', status: 'idle' },
+        {
+            isActive: true,
+            verificationStatus: 'verified',
+            status: 'idle',
+            _id: { $nin: order.rejectedAgents || [] }
+        },
         { status: 'assigned' },
         { new: true, sort: { totalDeliveries: 1 } }
     )
@@ -41,8 +46,6 @@ async function tryAssignOrder(orderId, io) {
     if (!agent) return null
 
     order.deliveryAgent = agent._id
-    order.deliveryType = "agent"
-    order.status = "out for delivery"
     await order.save()
 
     agent.currentOrder = order._id
@@ -55,18 +58,19 @@ async function tryAssignOrder(orderId, io) {
     return agent
 }
 
-// Called whenever an agent becomes idle — sweeps oldest waiting orders first.
-async function assignPendingOrdersToIdleAgents(io) {
-    const pendingOrders = await Order.find({
-        status: "preparing",
+// Called whenever an agent frees up (login, delivered, toggle-online, or after a
+// reject elsewhere). Sweeps oldest orders that never got an offer and tries again.
+async function sweepUnofferedOrders(io) {
+    const waitingOrders = await Order.find({
+        status: "placed",
         deliveryAgent: null,
         deliveryType: null
     }).sort({ createdAt: 1 })
 
-    for (const order of pendingOrders) {
-        const agent = await tryAssignOrder(order._id, io)
-        if (!agent) break   // no more idle agents left, stop trying
+    for (const order of waitingOrders) {
+        const agent = await offerOrderToAgent(order._id, io)
+        if (!agent) break
     }
 }
 
-module.exports = { tryAssignOrder, assignPendingOrdersToIdleAgents }
+module.exports = { offerOrderToAgent, sweepUnofferedOrders }

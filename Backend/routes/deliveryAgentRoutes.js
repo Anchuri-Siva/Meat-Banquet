@@ -10,7 +10,7 @@ const sendEmail = require("../utils/sendEmail")
 const generateOTP = require("../utils/generateOtp")
 const crypto = require("crypto")
 const Order = require('../models/Order')
-const { assignPendingOrdersToIdleAgents } = require('../utils/orderAssignment')
+const { offerOrderToAgent, sweepUnofferedOrders } = require('../utils/orderAssignment')
 
 const multer = require("multer")   // ✅ ADD — needed to detect MulterError
 
@@ -208,7 +208,7 @@ router.post('/login', async (req, res) => {
         // ✅ Sweep any orders that were waiting for an agent
         const io = req.app.get("io")
         if (agent.status === "idle") {
-            assignPendingOrdersToIdleAgents(io)
+            sweepUnofferedOrders(io)
         }
 
     } catch (err) {
@@ -321,12 +321,15 @@ router.post("/accept-order/:orderId", authenticateDeliveryAgent, async (req, res
         }
 
         order.agentAcceptedAt = new Date()
+        order.deliveryType = "agent"    // ✅ confirmed now
+        order.status = "preparing"       // ✅ moves forward only on acceptance
         await order.save()
 
         await DeliveryAgent.findByIdAndUpdate(req.agent._id, { status: "delivering" })
 
         const io = req.app.get("io")
         io.to("admin").emit("orderUpdated", order)
+        if (order.vendorId) io.to(order.vendorId.toString()).emit("orderUpdated", order)
 
         res.json({ success: true, message: "Order accepted", order })
     } catch (err) {
@@ -344,9 +347,11 @@ router.post("/reject-order/:orderId", authenticateDeliveryAgent, async (req, res
             return res.status(403).json({ message: "This order is not assigned to you" })
         }
 
+        order.rejectedAgents = order.rejectedAgents || []
+        order.rejectedAgents.push(req.agent._id)
         order.deliveryAgent = null
         order.deliveryType = null
-        order.status = "preparing"
+        // status stays "placed" — nothing was ever confirmed
         await order.save()
 
         await DeliveryAgent.findByIdAndUpdate(req.agent._id, {
@@ -355,12 +360,19 @@ router.post("/reject-order/:orderId", authenticateDeliveryAgent, async (req, res
         })
 
         const io = req.app.get("io")
-        io.to("admin").emit("orderNeedsReassignment", order)
+        io.to("admin").emit("orderUpdated", order)
 
         res.json({ success: true, message: "Order rejected", order })
 
-        // ✅ try to hand it to another idle agent right away
-        assignPendingOrdersToIdleAgents(io)
+        // ✅ try the next idle agent automatically
+        try {
+            const nextAgent = await offerOrderToAgent(order._id, io)
+            if (!nextAgent) {
+                io.to("admin").emit("orderNeedsReassignment", order)
+            }
+        } catch (e) {
+            console.log("Offer-to-next-agent error:", e.message)
+        }
 
     } catch (err) {
         res.status(500).json({ message: err.message })
@@ -394,7 +406,7 @@ router.put("/order/:orderId/delivered", authenticateDeliveryAgent, async (req, r
         res.json({ success: true, order })
 
         // ✅ agent just freed up — check if anything's waiting
-        assignPendingOrdersToIdleAgents(io)
+        sweepUnofferedOrders(io)
 
     } catch (err) {
         res.status(500).json({ message: err.message })
@@ -420,8 +432,32 @@ router.patch("/toggle-online", authenticateDeliveryAgent, async (req, res) => {
 
         if (newStatus === "idle") {
             const io = req.app.get("io")
-            assignPendingOrdersToIdleAgents(io)
+            sweepUnofferedOrders(io)
         }
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
+// ── FORCE OFFLINE (used by logout — unconditional, no inference needed) ─
+router.patch("/go-offline", authenticateDeliveryAgent, async (req, res) => {
+    try {
+        if (req.agent.status === "assigned" || req.agent.status === "delivering") {
+            return res.status(400).json({ message: "Cannot go offline while on an active delivery" })
+        }
+
+        if (req.agent.status === "offline") {
+            return res.json({ success: true, agent: req.agent, alreadyOffline: true })
+        }
+
+        const updated = await DeliveryAgent.findByIdAndUpdate(
+            req.agent._id,
+            { status: "offline", isAvailable: false },
+            { new: true }
+        ).select("-password")
+
+        res.json({ success: true, agent: updated })
 
     } catch (err) {
         res.status(500).json({ message: err.message })
@@ -438,6 +474,7 @@ router.put("/order/:orderId/picked-up", authenticateDeliveryAgent, async (req, r
         }
 
         order.pickedUpAt = new Date()
+        order.status = "out for delivery"   // ✅ NEW
         await order.save()
 
         const io = req.app.get("io")

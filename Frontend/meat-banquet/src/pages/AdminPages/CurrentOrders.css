@@ -287,3 +287,10 @@
 .co-pill--admin   { background: #fef3c7; color: #92400e; }
 .co-pill--waiting { background: #f3f4f6; color: #6b7280; }
 .co-hint { font-size: 12px; color: #888; margin: 4px 0 12px; }
+.co-pill--alert { background: #fef2f2; color: #b91c1c; }
+.co-modal-decision-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}

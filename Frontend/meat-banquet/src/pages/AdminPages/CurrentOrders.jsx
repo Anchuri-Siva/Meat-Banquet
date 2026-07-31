@@ -3,7 +3,6 @@ import Axios from "axios";
 import { io } from "socket.io-client";
 import "./CurrentOrders.css";
 
-// ── helpers (unchanged) ──────────────────────────────────────
 function getItemLabel(item) {
   const wt = item.weightType || item.productId?.weightType || "variable";
   if (wt === "fixed") {
@@ -124,7 +123,6 @@ function CurrentOrders() {
           fetchOrders();
         });
 
-        // ✅ Auto-assignment updates now also refresh the list live
         socket.on("orderUpdated", () => fetchOrders());
         socket.on("orderNeedsReassignment", () => fetchOrders());
 
@@ -201,6 +199,18 @@ function CurrentOrders() {
     }
   };
 
+  const waitForAgent = () => {
+    // No API call — order already sits unassigned in "placed".
+    // The moment any agent frees up, it gets auto-offered.
+    setDispatchOrder(null);
+  };
+
+  const cancelFromModal = async () => {
+    if (!window.confirm("Cancel this order?")) return;
+    await updateStatus(dispatchOrder._id, "cancelled");
+    setDispatchOrder(null);
+  };
+
   const dates = Object.keys(groupedOrders).sort((a, b) => new Date(b) - new Date(a));
 
   return (
@@ -267,17 +277,26 @@ function CurrentOrders() {
                   </div>
                 </div>
 
-                {/* ✅ DELIVERY STATUS INDICATOR */}
-                {["preparing", "out for delivery"].includes(order.status) && (
+                {/* ✅ DELIVERY STATUS — covers every stage, always shows who/what */}
+                {!["delivered", "cancelled"].includes(order.status) && (
                   <div className="co-delivery-status">
-                    {order.deliveryType === "agent" && order.deliveryAgent && (
-                      <span className="co-pill co-pill--agent">🛵 Assigned to agent</span>
+                    {order.status === "placed" && order.deliveryAgent && !order.agentAcceptedAt && (
+                      <span className="co-pill co-pill--waiting">
+                        🕓 Offer sent to {order.deliveryAgent.name} — awaiting response
+                      </span>
+                    )}
+                    {order.status === "placed" && !order.deliveryAgent && !order.deliveryType && (
+                      <span className="co-pill co-pill--alert">
+                        ⚠️ No agent available — action needed
+                      </span>
+                    )}
+                    {order.deliveryType === "agent" && order.deliveryAgent && order.agentAcceptedAt && (
+                      <span className="co-pill co-pill--agent">
+                        🛵 {order.deliveryAgent.name} · {order.deliveryAgent.phoneNumber}
+                      </span>
                     )}
                     {order.deliveryType === "admin" && (
                       <span className="co-pill co-pill--admin">🙋 You're delivering this</span>
-                    )}
-                    {!order.deliveryType && order.status === "preparing" && (
-                      <span className="co-pill co-pill--waiting">⏳ Waiting for an agent</span>
                     )}
                   </div>
                 )}
@@ -301,20 +320,21 @@ function CurrentOrders() {
                 </div>
 
                 <div className="co-actions">
+                  {/* ✅ Always available while placed — see offer status, or step in */}
                   {order.status === "placed" && (
-                    <button className="co-btn co-btn--accept" onClick={() => updateStatus(order._id, "preparing")}>
-                      ✅ Accept
-                    </button>
-                  )}
-
-                  {/* ✅ Only shown when auto-assign hasn't found anyone yet */}
-                  {order.status === "preparing" && !order.deliveryAgent && !order.deliveryType && (
                     <button className="co-btn co-btn--dispatch" onClick={() => openDispatch(order)}>
-                      🚚 Assign / Take Order
+                      🚚 Manage Delivery
                     </button>
                   )}
 
-                  {order.status === "out for delivery" && (
+                  {/* Admin self-delivery: manual progression through the remaining steps */}
+                  {order.status === "preparing" && order.deliveryType === "admin" && (
+                    <button className="co-btn co-btn--dispatch" onClick={() => updateStatus(order._id, "out for delivery")}>
+                      🚚 Out for Delivery
+                    </button>
+                  )}
+
+                  {order.status === "out for delivery" && order.deliveryType === "admin" && (
                     <button className="co-btn co-btn--delivered" onClick={() => updateStatus(order._id, "delivered")}>
                       📦 Delivered
                     </button>
@@ -333,49 +353,55 @@ function CurrentOrders() {
         );
       })}
 
-      {/* ✅ MODAL — now rendered once, outside the loop */}
       {dispatchOrder && (
         <div className="co-modal-overlay" onClick={() => setDispatchOrder(null)}>
           <div className="co-modal" onClick={e => e.stopPropagation()}>
             <div className="co-modal-header">
-              <h3>🚚 Assign Delivery — #{dispatchOrder._id.toUpperCase()}</h3>
+              <h3>🚚 Manage Delivery — #{dispatchOrder._id.toUpperCase()}</h3>
               <button className="co-modal-close" onClick={() => setDispatchOrder(null)}>✕</button>
             </div>
 
             <div className="co-modal-body">
+              {dispatchOrder.deliveryAgent && !dispatchOrder.agentAcceptedAt && (
+                <p className="co-hint">
+                  🕓 Currently offered to <b>{dispatchOrder.deliveryAgent.name}</b> ({dispatchOrder.deliveryAgent.phoneNumber}) — awaiting their response. You can wait, or override below.
+                </p>
+              )}
+
               {loadingAgents && <p>Loading available agents...</p>}
 
               {!loadingAgents && availableAgents.length === 0 && (
-                <div className="co-no-agents">
-                  <p>No delivery agents are currently free.</p>
-                  <p className="co-hint">You can wait — the order will auto-assign the moment an agent goes idle.</p>
-                  <button className="co-btn co-btn--dispatch" disabled={assigning} onClick={takeItMyself}>
-                    {assigning ? "Assigning..." : "🙋 I'll deliver this myself"}
-                  </button>
-                </div>
+                <p className="co-hint">No other delivery agents are currently free.</p>
               )}
 
               {!loadingAgents && availableAgents.length > 0 && (
-                <>
-                  <div className="co-agent-list">
-                    {availableAgents.map(a => (
-                      <div key={a._id} className="co-agent-row">
-                        <img src={a.profileImage} alt={a.name} />
-                        <div className="co-agent-info">
-                          <p className="co-agent-name">{a.name}</p>
-                          <p className="co-agent-sub">{a.vehicle?.type} · ⭐ {a.rating}</p>
-                        </div>
-                        <button className="co-btn co-btn--accept" disabled={assigning} onClick={() => assignAgent(a._id)}>
-                          Assign
-                        </button>
+                <div className="co-agent-list">
+                  {availableAgents.map(a => (
+                    <div key={a._id} className="co-agent-row">
+                      <img src={a.profileImage} alt={a.name} />
+                      <div className="co-agent-info">
+                        <p className="co-agent-name">{a.name}</p>
+                        <p className="co-agent-sub">{a.vehicle?.type} · ⭐ {a.rating}</p>
                       </div>
-                    ))}
-                  </div>
-                  <button className="co-btn-secondary-self" disabled={assigning} onClick={takeItMyself}>
-                    🙋 Or I'll deliver this myself
-                  </button>
-                </>
+                      <button className="co-btn co-btn--accept" disabled={assigning} onClick={() => assignAgent(a._id)}>
+                        Offer
+                      </button>
+                    </div>
+                  ))}
+                </div>
               )}
+
+              <div className="co-modal-decision-actions">
+                <button className="co-btn co-btn--dispatch" disabled={assigning} onClick={takeItMyself}>
+                  🙋 I'll deliver this myself
+                </button>
+                <button className="co-btn-secondary-self" disabled={assigning} onClick={waitForAgent}>
+                  ⏳ Wait for an agent
+                </button>
+                <button className="co-btn co-btn--cancel" disabled={assigning} onClick={cancelFromModal}>
+                  ✕ Cancel this order
+                </button>
+              </div>
             </div>
           </div>
         </div>

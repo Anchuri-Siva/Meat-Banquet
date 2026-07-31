@@ -27,6 +27,10 @@ const schema = mongoose.Schema({
         enum: ['agent', 'admin', null],
         default: null
     },
+    rejectedAgents: [{                              // ✅ NEW
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'DeliveryAgent'
+    }],
 
     agentAcceptedAt: { type: Date, default: null },
     pickedUpAt:      { type: Date, default: null },
