@@ -29,6 +29,12 @@ function DeliveryAgentSidebar({ activePage, setActivePage }) {
         >
           👤 My Profile
         </li>
+        <li 
+          className={activePage === "earnings" ? "active-menu" : ""}
+          onClick={() => handleNav("earnings")}
+        >
+          💰 Earnings
+        </li>
 
       </ul>
 

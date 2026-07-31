@@ -504,6 +504,90 @@ router.get("/my-orders", authenticateDeliveryAgent, async (req, res) => {
     }
 })
 
+// ── MY EARNINGS (agent's own view of what they've earned & owe) ─────
+router.get("/my-earnings", authenticateDeliveryAgent, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      deliveryAgent: req.agent._id,
+      status: "delivered",
+      deliveryType: "agent"
+    })
+      .populate("vendorId", "shopName")
+      .sort({ createdAt: -1 });
+
+    const result = {};
+    let overallEarned = 0;
+    let overallOwed = 0;
+    let overallPendingOwed = 0;
+
+    orders.forEach((order) => {
+      const date = new Date(order.createdAt).toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata"
+      });
+
+      const itemsTotal = order.itemsTotal || 0;
+      const deliveryCharges = order.deliveryCharges || 0;
+      const agentCommission = Math.round(itemsTotal * 0.04);
+      const agentEarning = agentCommission + deliveryCharges;
+      const owedToAdmin = Math.round((order.totalAmount || 0) - agentEarning);
+      const settlementStatus = order.agentSettlementStatus || "pending";
+
+      if (!result[date]) {
+        result[date] = {
+          date,
+          totalOrders: 0,
+          totalAgentEarning: 0,
+          totalOwedToAdmin: 0,
+          settlementStatus: "paid",
+          orders: []
+        };
+      }
+
+      const g = result[date];
+
+      g.orders.push({
+        _id: order._id,
+        vendorName: order.vendorId?.shopName || "Vendor",
+        itemsTotal,
+        deliveryCharges,
+        agentCommission,
+        agentEarning,
+        owedToAdmin,
+        settlementStatus,
+        deliveredAt: order.deliveredAt
+      });
+
+      g.totalOrders += 1;
+      g.totalAgentEarning += agentEarning;
+      g.totalOwedToAdmin += owedToAdmin;
+
+      if (settlementStatus === "pending") g.settlementStatus = "pending";
+
+      overallEarned += agentEarning;
+      overallOwed += owedToAdmin;
+      if (settlementStatus === "pending") overallPendingOwed += owedToAdmin;
+    });
+
+    const dates = Object.values(result).sort(
+      (a, b) => new Date(b.date) - new Date(a.date)
+    );
+
+    res.json({
+      success: true,
+      summary: {
+        totalOrders: orders.length,
+        totalEarned: overallEarned,
+        totalOwedAllTime: overallOwed,
+        pendingOwed: overallPendingOwed
+      },
+      data: dates
+    });
+
+  } catch (err) {
+    console.log("Agent my-earnings error:", err.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
 
 
 // ✅ GET OWN PROFILE

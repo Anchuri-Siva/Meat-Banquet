@@ -6,6 +6,7 @@ import DeliveryAgentSidebar from "./DeliveryAgentSidebar";
 
 import DeliveryCurrentOrders from "../DeliveryAgentPages/AgentCurrentOrders";
 import DeliveryProfile from "../DeliveryAgentPages/AgentProfile";
+import DeliveryAgentEarnings from "../DeliveryAgentPages/AgentEarnings";
 
 import "./DeliveryAgentDashboard.css";
 
@@ -23,6 +24,8 @@ function DeliveryAgentDashboard() {
         return <DeliveryCurrentOrders />;
       case "profile":
         return <DeliveryProfile />;
+      case "earnings":
+        return <DeliveryAgentEarnings />;
       default:
         return <DeliveryCurrentOrders />;
     }
