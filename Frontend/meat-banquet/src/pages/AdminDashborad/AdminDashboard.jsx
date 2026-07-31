@@ -18,6 +18,7 @@ import VendorSettlements from "../AdminPages/VendorSettlements";
 import AdminReviews from "../AdminPages/AdminReviews";
 
 import DeliveryAgentManagement from "../AdminPages/AgentManagement";
+import DeliveryAgentSettlements from "../AdminPages/AgentSettlements";
 
 import "./AdminDashboard.css";
 
@@ -42,6 +43,7 @@ function AdminDashboard() {
       case "customers": return <Customers />;
       case "reviews": return <AdminReviews />;
       case "agents": return <DeliveryAgentManagement />;
+      case "agentSettlements": return <DeliveryAgentSettlements />;
       default: return <CurrentOrders />;
     }
   };

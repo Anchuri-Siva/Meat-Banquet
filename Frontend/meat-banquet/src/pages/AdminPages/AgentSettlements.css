@@ -1,0 +1,180 @@
+.as-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.as-title {
+  margin: 0;
+  font-size: 20px;
+  color: #1c1c1c;
+}
+
+.as-empty {
+  text-align: center;
+  padding: 40px;
+  color: #888;
+}
+
+.as-date-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.as-date-label {
+  font-weight: 600;
+  color: #444;
+  margin: 4px 0;
+}
+
+.as-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.as-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.as-agent-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.as-agent-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.as-agent-img--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ff4d4d;
+  color: #fff;
+  font-weight: 700;
+}
+
+.as-agent-name {
+  margin: 0;
+  font-weight: 600;
+  color: #1c1c1c;
+}
+
+.as-agent-phone {
+  margin: 0;
+  font-size: 13px;
+  color: #888;
+}
+
+.as-status {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.as-status--pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.as-status--paid {
+  background: #d4edda;
+  color: #155724;
+}
+
+.as-stats-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.as-stat {
+  flex: 1;
+  background: #f4f6f9;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+
+.as-stat--owed {
+  background: #ffe8e8;
+}
+
+.as-stat-label {
+  margin: 0;
+  font-size: 11px;
+  color: #888;
+  text-transform: uppercase;
+}
+
+.as-stat h4 {
+  margin: 4px 0 0;
+  font-size: 16px;
+  color: #1c1c1c;
+}
+
+.as-order-list {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.as-order-list summary {
+  cursor: pointer;
+  color: #ff4d4d;
+  font-weight: 500;
+}
+
+.as-order-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+  color: #555;
+}
+
+.as-order-owed {
+  font-weight: 600;
+  color: #a83232;
+}
+
+.as-btn-pay {
+  margin-top: 14px;
+  width: 100%;
+  background: #1c1c1c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.as-btn-pay:hover:not(:disabled) {
+  background: #ff4d4d;
+}
+
+.as-btn-pay:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 📱 MOBILE */
+@media (max-width: 600px) {
+  .as-stats-row {
+    flex-direction: column;
+  }
+}

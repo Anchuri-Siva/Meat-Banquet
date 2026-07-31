@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Axios from "axios";
 import "./AllOrders.css";
 
@@ -17,20 +17,17 @@ function getItemLabel(item) {
   return `${item.quantity} ${unit}`;
 }
 
-function AllOrders() {
-  const [groupedOrders, setGroupedOrders] = useState({});
-  const [loading, setLoading] = useState(true);
+const STATUS_TABS = [
+  { key: "all", label: "All" },
+  { key: "delivered", label: "Delivered" },
+  { key: "cancelled", label: "Cancelled" },
+];
 
-  const groupByDate = (orders) =>
-    orders.reduce((acc, order) => {
-      const date = new Date(order.createdAt).toLocaleDateString("en-GB");
-      if (!acc[date]) acc[date] = { orders: [], stats: { total: 0, delivered: 0, cancelled: 0 } };
-      acc[date].orders.push(order);
-      acc[date].stats.total++;
-      if (order.status === "delivered") acc[date].stats.delivered++;
-      if (order.status === "cancelled")  acc[date].stats.cancelled++;
-      return acc;
-    }, {});
+function AllOrders() {
+  const [rawOrders, setRawOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const fetchOrders = async () => {
     try {
@@ -39,7 +36,7 @@ function AllOrders() {
       const res = await Axios.get(import.meta.env.VITE_ADMIN_HISTORY_ORDERS_URL, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      setGroupedOrders(groupByDate(res.data.orders || []));
+      setRawOrders(res.data.orders || []);
     } catch (err) {
       console.log(err.message);
     } finally {
@@ -49,6 +46,37 @@ function AllOrders() {
 
   useEffect(() => { fetchOrders(); }, []);
 
+  const counts = useMemo(() => ({
+    all: rawOrders.length,
+    delivered: rawOrders.filter(o => o.status === "delivered").length,
+    cancelled: rawOrders.filter(o => o.status === "cancelled").length,
+  }), [rawOrders]);
+
+  const filteredOrders = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return rawOrders.filter((o) => {
+      if (statusFilter !== "all" && o.status !== statusFilter) return false;
+      if (!term) return true;
+      const idMatch = o._id.toLowerCase().includes(term);
+      const customerMatch = o.userId?.name?.toLowerCase().includes(term);
+      const vendorMatch = o.vendorId?.shopName?.toLowerCase().includes(term);
+      const agentMatch = o.deliveryAgent?.name?.toLowerCase().includes(term);
+      return idMatch || customerMatch || vendorMatch || agentMatch;
+    });
+  }, [rawOrders, search, statusFilter]);
+
+  const groupedOrders = useMemo(() => {
+    return filteredOrders.reduce((acc, order) => {
+      const date = new Date(order.createdAt).toLocaleDateString("en-GB");
+      if (!acc[date]) acc[date] = { orders: [], stats: { total: 0, delivered: 0, cancelled: 0 } };
+      acc[date].orders.push(order);
+      acc[date].stats.total++;
+      if (order.status === "delivered") acc[date].stats.delivered++;
+      if (order.status === "cancelled") acc[date].stats.cancelled++;
+      return acc;
+    }, {});
+  }, [filteredOrders]);
+
   const dates = Object.keys(groupedOrders).sort((a, b) => new Date(b) - new Date(a));
 
   return (
@@ -56,10 +84,38 @@ function AllOrders() {
 
       <div className="ao-header">
         <h2 className="ao-title">Orders History</h2>
+        <button className="ao-refresh-btn" onClick={fetchOrders}>↺ Refresh</button>
+      </div>
+
+      <div className="ao-toolbar">
+        <div className="ao-search">
+          <span className="ao-search-icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Search order ID, customer, vendor, or agent…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search && (
+            <button className="ao-search-clear" onClick={() => setSearch("")}>✕</button>
+          )}
+        </div>
+
+        <div className="ao-tabs">
+          {STATUS_TABS.map((t) => (
+            <button
+              key={t.key}
+              className={`ao-tab ${statusFilter === t.key ? "ao-tab--active" : ""}`}
+              onClick={() => setStatusFilter(t.key)}
+            >
+              {t.label} <span className="ao-tab-count">{counts[t.key] ?? 0}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {loading && <p className="ao-empty">Loading…</p>}
-      {!loading && dates.length === 0 && <p className="ao-empty">No completed orders found</p>}
+      {!loading && dates.length === 0 && <p className="ao-empty">No orders match your filters</p>}
 
       {dates.map((date) => {
         const { orders, stats } = groupedOrders[date];
@@ -91,14 +147,28 @@ function AllOrders() {
                 <div className="ao-card-grid">
                   <div className="ao-section">
                     <p className="ao-section-label">Customer</p>
-                    <p className="ao-section-val">{order.userId?.name}</p>
+                    <p className="ao-section-val">{order.userId?.name || "—"}</p>
                   </div>
                   <div className="ao-section">
                     <p className="ao-section-label">Vendor</p>
-                    <p className="ao-section-val">{order.vendorId?.shopName}</p>
+                    <p className="ao-section-val">{order.vendorId?.shopName || "—"}</p>
                     <p className="ao-section-sub">{order.vendorId?.name}</p>
                   </div>
                 </div>
+
+                {(order.deliveryType === "agent" || order.deliveryType === "admin") && (
+                  <div className="ao-delivery-info">
+                    {order.deliveryType === "agent" && order.deliveryAgent ? (
+                      <span className="ao-delivery-pill ao-delivery-pill--agent">
+                        🛵 {order.deliveryAgent.name} · {order.deliveryAgent.phoneNumber}
+                      </span>
+                    ) : (
+                      <span className="ao-delivery-pill ao-delivery-pill--admin">
+                        🙋 Delivered by Admin
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="ao-items">
                   <p className="ao-section-label">Items</p>

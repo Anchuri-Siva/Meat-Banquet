@@ -258,11 +258,111 @@ adminRouter.post("/mark-settlement-paid", verifyAdmin, async (req, res) => {
   }
 });
 
+// ─── AGENT SETTLEMENTS — date-wise → agent-wise ──────────────
+adminRouter.get("/agent-settlements", verifyAdmin, async (req, res) => {
+  try {
+    const orders = await Order.find({
+      status: "delivered",
+      deliveryType: "agent",
+      deliveryAgent: { $ne: null }
+    })
+      .populate("deliveryAgent", "name phoneNumber vehicle profileImage")
+      .sort({ createdAt: -1 });
+
+    const result = {};
+
+    orders.forEach((order) => {
+      const date = new Date(order.createdAt).toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata"
+      });
+      const agentId = order.deliveryAgent._id.toString();
+
+      const itemsTotal = order.itemsTotal || 0;
+      const deliveryCharges = order.deliveryCharges || 0;
+      const agentCommission = Math.round(itemsTotal * 0.04);
+      const agentEarning = agentCommission + deliveryCharges;
+      const owedToAdmin = Math.round((order.totalAmount || 0) - agentEarning);
+      const orderStatus = order.agentSettlementStatus || "pending";
+
+      if (!result[date]) result[date] = {};
+
+      if (!result[date][agentId]) {
+        result[date][agentId] = {
+          agent: order.deliveryAgent,
+          totalOrders: 0,
+          totalAgentEarning: 0,
+          totalOwedToAdmin: 0,
+          settlementStatus: "paid",   // flips to pending below if any order is pending
+          orders: []
+        };
+      }
+
+      const group = result[date][agentId];
+
+      group.orders.push({
+        _id: order._id,
+        itemsTotal,
+        deliveryCharges,
+        packagingCharge: order.packagingCharge,
+        totalAmount: order.totalAmount,
+        agentCommission,
+        agentEarning,
+        owedToAdmin,
+        agentSettlementStatus: orderStatus,
+        deliveredAt: order.deliveredAt
+      });
+
+      group.totalOrders += 1;
+      group.totalAgentEarning += agentEarning;
+      group.totalOwedToAdmin += owedToAdmin;
+
+      if (orderStatus === "pending") group.settlementStatus = "pending";
+    });
+
+    res.json({ success: true, data: result });
+  } catch (err) {
+    console.log("Agent settlement error:", err.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
+// ─── MARK AGENT SETTLEMENT PAID (for one agent, one day) ─────
+adminRouter.post("/mark-agent-settlement-paid", verifyAdmin, async (req, res) => {
+  try {
+    const { agentId, date } = req.body;
+
+    if (!agentId || !date) {
+      return res.status(400).json({ message: "agentId and date are required" });
+    }
+
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(date);
+    end.setHours(23, 59, 59, 999);
+
+    await Order.updateMany(
+      {
+        deliveryAgent: agentId,
+        deliveryType: "agent",
+        status: "delivered",
+        createdAt: { $gte: start, $lte: end }
+      },
+      { agentSettlementStatus: "paid" }
+    );
+
+    res.json({ success: true, message: "Agent settlement marked as paid" });
+  } catch (err) {
+    console.log("Agent settlement update error:", err.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // ─── MY EARNINGS ─────────────────────────────────────────────
 adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
   try {
     const orders = await Order.find({ status: "delivered" })
       .populate("vendorId", "shopName")
+      .populate("deliveryAgent", "name phoneNumber")
       .populate("items.productId", "name")
       .sort({ createdAt: -1 });
 
@@ -277,66 +377,99 @@ adminRouter.get("/my-earnings", verifyAdmin, async (req, res) => {
       const displayDate = `${month}-${day}-${year}`;
       const vendorId = order.vendorId._id.toString();
 
-      // ✅ Always calculate from itemsTotal at 8%
-      const itemsTotal  = order.itemsTotal       || 0;
-      const delivery    = order.deliveryCharges  || 0;
-      const packaging   = order.packagingCharge  || 0;
-      const commission = Math.ceil(itemsTotal * 0.08);// 120 × 0.08 = ₹10
+      const itemsTotal = order.itemsTotal || 0;
+      const delivery    = order.deliveryCharges || 0;
+      const packaging   = order.packagingCharge || 0;
+
+      const isAgentDelivery = order.deliveryType === "agent";
+
+      // full commission is always 8% of items; agent keeps half of it if they delivered
+      const fullCommission   = Math.ceil(itemsTotal * 0.08);
+      const agentCommission  = isAgentDelivery ? Math.ceil(itemsTotal * 0.04) : 0;
+      const yourCommission   = fullCommission - agentCommission;
+
+      // delivery charges go entirely to whoever delivered
+      const yourDeliveryShare  = isAgentDelivery ? 0 : delivery;
+      const agentDeliveryShare = isAgentDelivery ? delivery : 0;
+
+      // packaging always stays with you
+      const yourEarning = yourCommission + yourDeliveryShare + packaging;
 
       if (!result[rawDate]) {
         result[rawDate] = {
           displayDate,
-          totalOrders:    0,
+          totalOrders: 0,
           totalItemsTotal: 0,
-          totalCommission: 0,
-          totalDelivery:   0,
-          totalPackaging:  0,
-          totalRevenue:    0,
+          totalCommission: 0,          // full 8% (reference only)
+          totalYourCommission: 0,
+          totalAgentCommission: 0,
+          totalDelivery: 0,            // gross delivery charges collected
+          totalYourDelivery: 0,
+          totalAgentDelivery: 0,
+          totalPackaging: 0,
+          totalYourEarning: 0,         // ✅ what you actually take home
+          totalRevenue: 0,             // gross order value (unchanged meaning)
           vendors: {}
         };
       }
 
       if (!result[rawDate].vendors[vendorId]) {
         result[rawDate].vendors[vendorId] = {
-          vendor:          order.vendorId,
-          totalOrders:     0,
+          vendor: order.vendorId,
+          totalOrders: 0,
           totalItemsTotal: 0,
           totalCommission: 0,
-          totalDelivery:   0,
-          totalPackaging:  0,
+          totalYourCommission: 0,
+          totalAgentCommission: 0,
+          totalDelivery: 0,
+          totalPackaging: 0,
+          totalYourEarning: 0,
           orders: []
         };
       }
 
-      // ✅ Push only the fields you need — never spread _doc
       result[rawDate].vendors[vendorId].orders.push({
-        _id:        order._id,
-        items:      order.items,
+        _id: order._id,
+        items: order.items,
         itemsTotal,
         delivery,
         packaging,
-        commission,   // ← ₹9.60 for your test order
-        status:       order.status,
-        createdAt:    order.createdAt,
+        commission: fullCommission,
+        yourCommission,
+        agentCommission,
+        deliveryType: order.deliveryType,
+        deliveryAgent: order.deliveryAgent
+          ? { name: order.deliveryAgent.name, phoneNumber: order.deliveryAgent.phoneNumber }
+          : null,
+        yourEarning,
+        status: order.status,
+        createdAt: order.createdAt,
         deliveryAddress: order.deliveryAddress
       });
 
-      // vendor totals
-      result[rawDate].vendors[vendorId].totalOrders     += 1;
-      result[rawDate].vendors[vendorId].totalItemsTotal += itemsTotal;
-      result[rawDate].vendors[vendorId].totalCommission += commission;
-      result[rawDate].vendors[vendorId].totalDelivery   += delivery;
-      result[rawDate].vendors[vendorId].totalPackaging  += packaging;
+      const vd = result[rawDate].vendors[vendorId];
+      vd.totalOrders += 1;
+      vd.totalItemsTotal += itemsTotal;
+      vd.totalCommission += fullCommission;
+      vd.totalYourCommission += yourCommission;
+      vd.totalAgentCommission += agentCommission;
+      vd.totalDelivery += delivery;
+      vd.totalPackaging += packaging;
+      vd.totalYourEarning += yourEarning;
 
-      // day totals
-      result[rawDate].totalOrders     += 1;
-      result[rawDate].totalItemsTotal += itemsTotal;
-      result[rawDate].totalCommission += commission;
-      result[rawDate].totalDelivery   += delivery;
-      result[rawDate].totalPackaging  += packaging;
+      const d = result[rawDate];
+      d.totalOrders += 1;
+      d.totalItemsTotal += itemsTotal;
+      d.totalCommission += fullCommission;
+      d.totalYourCommission += yourCommission;
+      d.totalAgentCommission += agentCommission;
+      d.totalDelivery += delivery;
+      d.totalYourDelivery += yourDeliveryShare;
+      d.totalAgentDelivery += agentDeliveryShare;
+      d.totalPackaging += packaging;
+      d.totalYourEarning += yourEarning;
     });
 
-    // final revenue per day
     Object.keys(result).forEach((date) => {
       const d = result[date];
       d.totalRevenue = Number(

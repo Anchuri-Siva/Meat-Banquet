@@ -100,6 +100,12 @@ const schema = mongoose.Schema({
         enum: ["pending", "paid"],
         default: "pending"
     },
+    // in Order schema, alongside settlementStatus
+    agentSettlementStatus: {
+        type: String,
+        enum: ["pending", "paid"],
+        default: "pending"
+    },
 
     estimatedDeliveryTime: Number
 

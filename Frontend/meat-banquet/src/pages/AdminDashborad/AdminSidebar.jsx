@@ -63,6 +63,12 @@ function AdminSidebar({ activePage, setActivePage }) {
           🚚 Delivery Agents Management
         </li>
         <li
+          className={activePage === "agentSettlements" ? "active-menu" : ""}
+          onClick={() => handleNav("agentSettlements")}
+        >
+          💳 Agent Settlements
+        </li>
+        <li
           className={activePage === "newVendor" ? "active-menu" : ""}
           onClick={() => handleNav("newVendor")}
         >
