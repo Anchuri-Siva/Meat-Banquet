@@ -8,7 +8,7 @@ function MyProductsPage({ vendor }) {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
-  const [filter, setFilter] = useState("all") // all | available | outOfStock
+  const [filter, setFilter] = useState("all")
   const navigate = useNavigate()
 
   const getDisplayLabel = (product) => {
@@ -18,16 +18,11 @@ function MyProductsPage({ vendor }) {
 
     if (product.weightType === "fixed") {
       const fw = product.fixedWeight || {}
-
       if (fw.pieces && fw.minWeight && fw.maxWeight) {
         return `₹${product.price} • ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`
       }
-      if (fw.pieces) {
-        return `₹${product.price} • Pack of ${fw.pieces}`
-      }
-      if (fw.minWeight && fw.maxWeight) {
-        return `₹${product.price} • ${fw.minWeight}-${fw.maxWeight}g`
-      }
+      if (fw.pieces) return `₹${product.price} • Pack of ${fw.pieces}`
+      if (fw.minWeight && fw.maxWeight) return `₹${product.price} • ${fw.minWeight}-${fw.maxWeight}g`
       return `₹${product.price}`
     }
 
@@ -54,13 +49,8 @@ function MyProductsPage({ vendor }) {
     fetchProducts()
   }, [vendor])
 
-  const handleEdit = (id) => {
-    navigate(`/vendor/edit-product/${id}`)
-  }
-
-  const handleSwitchType = (id) => {
-    navigate(`/vendor/edit-product/${id}?switchType=1`)
-  }
+  const handleEdit = (id) => navigate(`/vendor/edit-product/${id}`)
+  const handleSwitchType = (id) => navigate(`/vendor/edit-product/${id}?switchType=1`)
 
   const counts = useMemo(() => ({
     all: products.length,
@@ -76,7 +66,7 @@ function MyProductsPage({ vendor }) {
       if (term && !p.name?.toLowerCase().includes(term)) return false
       return true
     })
-  }, [products, search, filter]);
+  }, [products, search, filter])
 
   return (
     <div className="mp-page">
@@ -104,22 +94,13 @@ function MyProductsPage({ vendor }) {
           </div>
 
           <div className="mp-tabs">
-            <button
-              className={`mp-tab ${filter === "all" ? "mp-tab--active" : ""}`}
-              onClick={() => setFilter("all")}
-            >
+            <button className={`mp-tab ${filter === "all" ? "mp-tab--active" : ""}`} onClick={() => setFilter("all")}>
               All <span className="mp-tab-count">{counts.all}</span>
             </button>
-            <button
-              className={`mp-tab ${filter === "available" ? "mp-tab--active" : ""}`}
-              onClick={() => setFilter("available")}
-            >
+            <button className={`mp-tab ${filter === "available" ? "mp-tab--active" : ""}`} onClick={() => setFilter("available")}>
               In Stock <span className="mp-tab-count">{counts.available}</span>
             </button>
-            <button
-              className={`mp-tab ${filter === "outOfStock" ? "mp-tab--active" : ""}`}
-              onClick={() => setFilter("outOfStock")}
-            >
+            <button className={`mp-tab ${filter === "outOfStock" ? "mp-tab--active" : ""}`} onClick={() => setFilter("outOfStock")}>
               Out of Stock <span className="mp-tab-count">{counts.outOfStock}</span>
             </button>
           </div>
@@ -145,19 +126,10 @@ function MyProductsPage({ vendor }) {
       {!loading && filteredProducts.length > 0 && (
         <div className="mp-grid">
           {filteredProducts.map((product) => (
-            <div
-              key={product._id}
-              className={`mp-card ${!product.isAvailable ? "mp-card--oos" : ""}`}
-            >
+            <div key={product._id} className={`mp-card ${!product.isAvailable ? "mp-card--oos" : ""}`}>
               <div className="mp-card-img-wrap">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="mp-card-img"
-                />
-                {!product.isAvailable && (
-                  <span className="mp-oos-badge">Out of Stock</span>
-                )}
+                <img src={product.image} alt={product.name} className="mp-card-img" />
+                {!product.isAvailable && <span className="mp-oos-badge">Out of Stock</span>}
                 <span className={`mp-pricing-badge ${product.pricingMode === "market" ? "mp-pricing-badge--market" : "mp-pricing-badge--manual"}`}>
                   {product.pricingMode === "market" ? "📈 Auto" : "✍️ Manual"}
                 </span>
@@ -171,19 +143,12 @@ function MyProductsPage({ vendor }) {
                   <span className={`mp-type-tag ${product.weightType === "fixed" ? "mp-type-tag--fixed" : "mp-type-tag--variable"}`}>
                     {product.weightType === "fixed" ? "📦 Fixed Pack" : "⚖️ Variable"}
                   </span>
-                  <button
-                    className="mp-switch-btn"
-                    onClick={() => handleSwitchType(product._id)}
-                    title="Change fixed/variable type"
-                  >
+                  <button className="mp-switch-btn" onClick={() => handleSwitchType(product._id)} title="Change fixed/variable type">
                     ⇄ Switch Type
                   </button>
                 </div>
 
-                <button
-                  className="mp-edit-btn"
-                  onClick={() => handleEdit(product._id)}
-                >
+                <button className="mp-edit-btn" onClick={() => handleEdit(product._id)}>
                   Edit Product
                 </button>
               </div>
