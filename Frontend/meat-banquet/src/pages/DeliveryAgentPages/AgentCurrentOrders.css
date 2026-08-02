@@ -32,3 +32,6 @@
 .ac-btn--delivered { background: #7A1E1E; color: white; }
 
 .ac-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.ac-section p.ac-section-sub {
+  margin: 1px 0;
+}

@@ -51,6 +51,23 @@
   border-radius: 10px;
   margin-top: 10px;
 }
+.as-password-wrapper {
+  position: relative;
+}
+
+.as-password-wrapper input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.as-eye {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+}
 
 /* 📱 Mobile optimization */
 @media (max-width: 480px) {

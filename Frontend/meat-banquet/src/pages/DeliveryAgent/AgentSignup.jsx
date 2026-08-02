@@ -8,6 +8,7 @@ function AgentSignup() {
   const [form, setForm] = useState({})
   const [files, setFiles] = useState({})
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -89,7 +90,22 @@ function AgentSignup() {
 
             <input name="name" placeholder="Full Name" required onChange={handleChange}/>
             <input name="email" placeholder="Email" required onChange={handleChange}/>
-            <input type="password" name="password" placeholder="Password" required onChange={handleChange}/>
+            <div className="as-password-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              name="password"
+              placeholder="Password"
+              required
+              onChange={handleChange}
+            />
+
+            <span
+              className="as-eye"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </span>
+          </div>
             <input name="phoneNumber" placeholder="Phone Number" required onChange={handleChange}/>
           </div>
 

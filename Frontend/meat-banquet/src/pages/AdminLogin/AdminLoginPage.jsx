@@ -8,6 +8,7 @@ function AdminLogin() {
   const navigate = useNavigate();
 
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);   // ✅ NEW
 
   const [formData, setFormData] = useState({
     email: "",
@@ -17,8 +18,11 @@ function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    try {
+    if (loading) return;
 
+    setLoading(true);
+
+    try {
       const response = await Axios.post(
         import.meta.env.VITE_ADMIN_LOGIN_URL,
         formData
@@ -26,17 +30,16 @@ function AdminLogin() {
 
       localStorage.setItem("adminToken", response.data.token);
 
-      alert("Admin login successful");
-
       navigate("/admin/dashboard");
+      // no alert() here — the redirect is confirmation enough, and alert() blocks
+      // the thread, which was likely contributing to accidental double-submits
 
     } catch (error) {
-
       alert(
         error.response?.data?.message ||
         "Admin login failed"
       );
-
+      setLoading(false);
     }
   };
 
@@ -50,14 +53,13 @@ function AdminLogin() {
 
         <h1>Admin Login</h1>
 
-        {/* EMAIL */}
         <div className="form-floating mb-3">
-
           <input
             type="email"
             className="form-control"
             placeholder="Email"
             required
+            disabled={loading}
             value={formData.email}
             onChange={(e) =>
               setFormData({
@@ -66,18 +68,16 @@ function AdminLogin() {
               })
             }
           />
-
           <label>Email Address</label>
         </div>
 
-        {/* PASSWORD */}
         <div className="form-floating">
-
           <input
             type={showPassword ? "text" : "password"}
             className="form-control"
             placeholder="Password"
             required
+            disabled={loading}
             value={formData.password}
             onChange={(e) =>
               setFormData({
@@ -86,33 +86,30 @@ function AdminLogin() {
               })
             }
           />
-
           <label>Password</label>
         </div>
 
-        {/* SHOW PASSWORD */}
         <div className="form-check mt-2">
-
           <input
             type="checkbox"
             className="form-check-input"
             checked={showPassword}
+            disabled={loading}
             onChange={() =>
               setShowPassword(!showPassword)
             }
           />
-
           <label className="form-check-label">
             Show Password
           </label>
         </div>
 
-        {/* LOGIN BUTTON */}
         <button
           type="submit"
           className="btn btn-dark mt-3"
+          disabled={loading}
         >
-          Login as Admin
+          {loading ? <span className="admin-login-spinner" /> : "Login as Admin"}
         </button>
 
       </form>

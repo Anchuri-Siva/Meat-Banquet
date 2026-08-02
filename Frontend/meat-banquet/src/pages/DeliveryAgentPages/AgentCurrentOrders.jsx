@@ -201,6 +201,16 @@ function AgentCurrentOrders() {
             </p>
             <p className="ac-section-sub">📞 {order.vendorId?.phoneNumber}</p>
           </div>
+          {/* ✅ NEW — item list */}
+          <div className="ac-section">
+            <p className="ac-section-label">Items</p>
+            {order.items?.map((item, i) => (
+              <p key={i} className="ac-section-sub">
+                {item.productId?.name || "Item"} × {item.quantity}
+              </p>
+            ))}
+          </div>
+
 
           <div className="ac-section">
             <p className="ac-section-label">Deliver To</p>

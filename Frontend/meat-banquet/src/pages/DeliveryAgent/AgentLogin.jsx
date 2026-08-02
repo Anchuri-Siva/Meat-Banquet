@@ -7,25 +7,37 @@ function AgentLogin() {
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)   // ✅ NEW
 
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    const res = await fetch(import.meta.env.VITE_DELIVERY_AGENT_BASE_URL + "/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ email, password })
-    })
+    if (loading) return   // ✅ guards against double-submit even before state re-renders
 
-    const data = await res.json()
+    setLoading(true)
 
-    if (res.ok) {
-      localStorage.setItem("deliveryToken", data.deliveryToken)
-      navigate("/delivery-agent/dashboard")
-    } else {
-      alert(data.message)
+    try {
+      const res = await fetch(import.meta.env.VITE_DELIVERY_AGENT_BASE_URL + "/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email, password })
+      })
+
+      const data = await res.json()
+
+      if (res.ok) {
+        localStorage.setItem("deliveryToken", data.deliveryToken)
+        navigate("/delivery-agent/dashboard")
+      } else {
+        alert(data.message)
+        setLoading(false)
+      }
+    } catch (err) {
+      alert("Login failed. Please try again.")
+      setLoading(false)
     }
   }
 
@@ -39,21 +51,33 @@ function AgentLogin() {
             placeholder="Email"
             onChange={(e) => setEmail(e.target.value)}
             required
+            disabled={loading}
           />
 
-          <input
-            type="password"
-            placeholder="Password"
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="al-password-wrapper">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              disabled={loading}
+            />
 
-          {/* ✅ Forgot Password Link */}
+            <span
+              className="al-eye"
+              onClick={() => !loading && setShowPassword(!showPassword)}
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </span>
+          </div>
+
           <div className="al-forgot">
             <Link to="/delivery-agent/forgot-password">Forgot Password?</Link>
           </div>
 
-          <button type="submit">Login</button>
+          <button type="submit" disabled={loading} className={loading ? "al-btn-loading" : ""}>
+            {loading ? <span className="al-spinner" /> : "Login"}
+          </button>
         </form>
       </div>
     </div>

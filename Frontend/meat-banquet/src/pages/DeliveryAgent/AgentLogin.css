@@ -27,6 +27,12 @@
   margin-bottom: 12px;
   border-radius: 8px;
   border: 1px solid #ccc;
+  font-size: 16px;         /* ✅ prevents iOS auto-zoom on focus */
+}
+
+.al-card input:disabled {
+  background: #f5f5f5;
+  opacity: 0.7;
 }
 
 .al-card button {
@@ -36,6 +42,32 @@
   color: #fff;
   border: none;
   border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;         /* ✅ keeps height stable when swapping text ↔ spinner */
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.al-card button:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+/* ✅ Spinner */
+.al-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: al-spin 0.7s linear infinite;
+}
+
+@keyframes al-spin {
+  to { transform: rotate(360deg); }
 }
 
 .al-forgot {
@@ -51,4 +83,35 @@
 
 .al-forgot a:hover {
   text-decoration: underline;
+}
+
+.al-password-wrapper {
+  position: relative;
+}
+
+.al-password-wrapper input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.al-eye {
+  position: absolute;
+  right: 10px;
+  top: 21px;                /* ✅ fixed alignment now that input has margin-bottom */
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  user-select: none;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .al-card {
+    padding: 20px 18px;
+    border-radius: 12px;
+  }
+
+  .al-brand {
+    font-size: 20px;
+  }
 }

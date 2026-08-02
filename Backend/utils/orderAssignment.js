@@ -28,18 +28,22 @@ async function offerOrderToAgent(orderId, io) {
         .populate("items.productId", "name")
 
     if (!order) return null
-    if (order.status !== "placed") return null   // only offer orders still awaiting a decision
-    if (order.deliveryAgent) return null           // an offer is already pending
-    if (order.deliveryType) return null             // admin already decided (self-deliver)
+    if (order.status !== "placed") return null
+    if (order.deliveryAgent) return null
+    if (order.deliveryType) return null
 
     const agent = await DeliveryAgent.findOneAndUpdate(
         {
             isActive: true,
             verificationStatus: 'verified',
             status: 'idle',
+            currentOrder: null,               // ✅ NEW — belt-and-suspenders, never offer to a busy agent
             _id: { $nin: order.rejectedAgents || [] }
         },
-        { status: 'assigned' },
+        {
+            status: 'assigned',
+            currentOrder: orderId              // ✅ set atomically in the same update
+        },
         { new: true, sort: { totalDeliveries: 1 } }
     )
 
@@ -47,9 +51,6 @@ async function offerOrderToAgent(orderId, io) {
 
     order.deliveryAgent = agent._id
     await order.save()
-
-    agent.currentOrder = order._id
-    await agent.save()
 
     await notifyAgent(io, agent, order)
     io.to("admin").emit("orderUpdated", order)

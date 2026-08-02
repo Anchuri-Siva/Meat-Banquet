@@ -78,50 +78,7 @@
 
 /* MOBILE */
 
-@media (max-width: 768px) {
-
-  .admin-navbar {
-    height: 60px;
-  }
-
-  .desktop-title {
-    display: none;
-  }
-
-  .mobile-title {
-    display: block;
-  }
-
-  .dashboard-layout {
-    flex-direction: column;
-    margin-top: 60px;
-  }
-
-  .admin-sidebar {
-    position: sticky;
-    width: 100%;
-    height: auto;
-  }
-
-  .admin-sidebar ul {
-    display: flex;
-    overflow-x: auto;
-  }
-
-  .admin-sidebar li {
-    flex: 1;
-    text-align: center;
-    font-size: 12px;
-  }
-
-  .dashboard-content {
-    margin-left: 0;
-    padding: 15px;
-  }
-}
-
-/* MOBILE FIX */
-
+/* ── MOBILE — single source of truth, scoped to .da-page ─────── */
 @media (max-width: 768px) {
 
   .da-page .admin-navbar {
@@ -138,15 +95,16 @@
 
   .da-page .dashboard-layout {
     flex-direction: column;
-    margin-top: 0;
+    margin-top: 60px;              /* ✅ pushes layout below the fixed navbar */
   }
 
   .da-page .admin-sidebar {
     position: fixed;
-    top: 60px;
+    top: 60px;                     /* ✅ sits right below navbar */
     left: 0;
     width: 100%;
     z-index: 999;
+    height: auto;                  /* ✅ let it size to its content, not full viewport height */
   }
 
   .da-page .admin-sidebar ul {
@@ -163,10 +121,13 @@
 
   .da-page .dashboard-content {
     margin-left: 0;
-    margin-top: 110px;
+    /* ✅ measured dynamically instead of a hardcoded guess */
+    margin-top: calc(60px + var(--da-sidebar-height, 48px));
     padding: 15px;
   }
 }
+
+
 /* ── NAVBAR EXTRAS ─────────────────────────────────────── */
 
 .da-navbar .nav-left {

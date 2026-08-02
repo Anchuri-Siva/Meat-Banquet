@@ -179,10 +179,14 @@ router.post('/login', async (req, res) => {
 
         agent.lastLogin = new Date()
 
-        // ✅ Put verified, active agents into idle state so they can receive orders
+        // ✅ Only mark idle if the agent has NO active order — never override an in-progress delivery
         if (agent.verificationStatus === "verified") {
-            agent.status = "idle"
-            agent.isAvailable = true
+            if (!agent.currentOrder) {
+                agent.status = "idle"
+                agent.isAvailable = true
+            } else {
+                agent.isAvailable = false   // keep their real status (assigned/delivering) intact
+            }
         }
 
         await agent.save()
@@ -205,7 +209,6 @@ router.post('/login', async (req, res) => {
             }
         })
 
-        // ✅ Sweep any orders that were waiting for an agent
         const io = req.app.get("io")
         if (agent.status === "idle") {
             sweepUnofferedOrders(io)
@@ -421,6 +424,10 @@ router.patch("/toggle-online", authenticateDeliveryAgent, async (req, res) => {
         }
 
         const newStatus = req.agent.status === "offline" ? "idle" : "offline"
+
+        if (newStatus === "idle" && req.agent.currentOrder) {   // ✅ NEW
+            return res.status(400).json({ message: "You still have an active order" })
+        }
 
         const updated = await DeliveryAgent.findByIdAndUpdate(
             req.agent._id,
