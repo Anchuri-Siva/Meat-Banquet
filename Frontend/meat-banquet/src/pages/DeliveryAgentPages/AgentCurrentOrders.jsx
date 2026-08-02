@@ -3,6 +3,21 @@ import Axios from "axios";
 import { io } from "socket.io-client";
 import "./AgentCurrentOrders.css";
 
+function getItemLabel(item) {
+  const wt = item.weightType || item.productId?.weightType || "variable";
+  if (wt === "fixed") {
+    const fw = item.fixedWeight || item.productId?.fixedWeight || {};
+    const parts = [];
+    if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g–${fw.maxWeight}g`);
+    else if (fw.minWeight) parts.push(`${fw.minWeight}g`);
+    else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`);
+    if (fw.pieces) parts.push(`${fw.pieces} pcs`);
+    return parts.length ? `1 pack · ${parts.join(" · ")}` : "1 pack";
+  }
+  const unit = item.productId?.unit || "kg";
+  return `${item.quantity} ${unit}`;
+}
+
 function AgentCurrentOrders() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -202,12 +217,14 @@ function AgentCurrentOrders() {
             <p className="ac-section-sub">📞 {order.vendorId?.phoneNumber}</p>
           </div>
           {/* ✅ NEW — item list */}
+          {/* ✅ Item list — correctly labeled for fixed vs variable */}
           <div className="ac-section">
             <p className="ac-section-label">Items</p>
             {order.items?.map((item, i) => (
-              <p key={i} className="ac-section-sub">
-                {item.productId?.name || "Item"} × {item.quantity}
-              </p>
+              <div key={i} className="ac-item-row">
+                <span className="ac-item-name">{item.productId?.name || "Item"}</span>
+                <span className="ac-item-qty">{getItemLabel(item)}</span>
+              </div>
             ))}
           </div>
 

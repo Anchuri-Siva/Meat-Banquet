@@ -218,6 +218,18 @@ vendorRouter.get('/all', async (req, res) => {
   }
 })
 
+vendorRouter.post("/save-fcm-token", authenticateVendor, async (req, res) => {
+  try {
+    const { fcmToken } = req.body;
+    if (!fcmToken) return res.status(400).json({ message: "fcmToken required" });
+
+    await Vendor.findByIdAndUpdate(req.vendor.id, { fcmToken });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 vendorRouter.get('/active', async (req,res)=>{
     try {
        const activeVendors = await Vendor.find({isActive:true}).lean(); 

@@ -41,6 +41,11 @@ const schema = mongoose.Schema({
     rating: { type: Number, default: 0 },
     totalRatings: { type: Number, default: 0 },
     returnPolicy: { type: Boolean, default: true },
+    // in Vendor schema, alongside isActive/rating
+    fcmToken: {
+        type: String,
+        default: ""
+    },
     itemMenu:[{
         type:mongoose.Schema.Types.ObjectId,
         ref: "Product"

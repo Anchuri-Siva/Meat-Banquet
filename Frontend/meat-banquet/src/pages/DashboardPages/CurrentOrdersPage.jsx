@@ -2,61 +2,54 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import "./CurrnetOrdersPage.css";
 
-function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
+function getItemLabel(item) {
+  const product = item.productId || {};
+  const qty = item.quantity;
 
+  if (product.weightType === "variable") {
+    return `${qty} ${product.unit || "kg"}`;
+  }
+
+  if (product.weightType === "fixed") {
+    const fw = product.fixedWeight || {};
+    if (fw.pieces && fw.minWeight && fw.maxWeight) {
+      return `${qty} × ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`;
+    }
+    if (fw.pieces) return `${qty} × Pack of ${fw.pieces}`;
+    if (fw.minWeight && fw.maxWeight) return `${qty} × (${fw.minWeight}-${fw.maxWeight}g)`;
+    return `${qty} pack`;
+  }
+
+  return `${qty}`;
+}
+
+function StatusBadge({ status }) {
+  const map = {
+    placed: { label: "Placed", cls: "co-badge--placed" },
+    preparing: { label: "Preparing", cls: "co-badge--preparing" },
+    "out for delivery": { label: "Out for Delivery", cls: "co-badge--out" },
+  };
+  const s = map[status] || { label: status, cls: "" };
+  return <span className={`co-badge ${s.cls}`}>{s.label}</span>;
+}
+
+function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState(null);
 
-  // ✅ FORMAT ITEM LABEL (CORE FIX)
-  const getItemLabel = (item) => {
-    const product = item.productId || {};
-    const qty = item.quantity;
-
-    if (product.weightType === "variable") {
-      return `${qty} ${product.unit || "kg"}`;
-    }
-
-    if (product.weightType === "fixed") {
-      const fw = product.fixedWeight || {};
-
-      if (fw.pieces && fw.minWeight && fw.maxWeight) {
-        return `${qty} × ${fw.pieces} pcs (${fw.minWeight}-${fw.maxWeight}g)`;
-      }
-
-      if (fw.pieces) {
-        return `${qty} × Pack of ${fw.pieces}`;
-      }
-
-      if (fw.minWeight && fw.maxWeight) {
-        return `${qty} × (${fw.minWeight}-${fw.maxWeight}g)`;
-      }
-
-      return `${qty} pack`;
-    }
-
-    return `${qty}`;
-  };
-
-  // ─── FETCH ORDERS ─────────────────────────
   const fetchOrders = async () => {
     try {
       setLoading(true);
-
-      const res = await axios.get(
-        import.meta.env.VITE_VENDOR_ORDERS_URL,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("vendorToken")}`,
-          },
-        }
-      );
+      const res = await axios.get(import.meta.env.VITE_VENDOR_ORDERS_URL, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("vendorToken")}` },
+      });
 
       const fetchedOrders = res.data.orders || [];
       setOrders(fetchedOrders);
 
       const pending = fetchedOrders.filter(o => o.status === "placed").length;
       if (onCountUpdate) onCountUpdate(pending);
-
     } catch (err) {
       console.error("Fetch orders error:", err);
     } finally {
@@ -64,121 +57,103 @@ function CurrentOrdersPage({ onCountUpdate, refreshTrigger }) {
     }
   };
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
+  useEffect(() => { fetchOrders(); }, []);
+  useEffect(() => { fetchOrders(); }, [refreshTrigger]);
 
-  useEffect(() => {
-    fetchOrders();
-  }, [refreshTrigger]);
-
-  // ─── UPDATE STATUS ─────────────────────────
   const updateStatus = async (id, status) => {
     try {
+      setUpdatingId(id);
       await axios.put(
         `${import.meta.env.VITE_ORDERS_STATUS_UPDATE_URL}/${id}/status`,
         { status },
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("vendorToken")}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${localStorage.getItem("vendorToken")}` } }
       );
-
       fetchOrders();
-
     } catch (err) {
       console.error("Status update error:", err);
+      alert(err.response?.data?.message || "Failed to update status");
+    } finally {
+      setUpdatingId(null);
     }
   };
 
-  // ─── RENDER ───────────────────────────────
   return (
-    <div className="orders-container">
+    <div className="co-page">
 
-      <h2 className="orders-title">Current Orders</h2>
+      <div className="co-header">
+        <h2 className="co-title">Current Orders</h2>
+        <button className="co-refresh-btn" onClick={fetchOrders}>↺ Refresh</button>
+      </div>
 
-      {loading && (
-        <p className="no-orders">Loading orders...</p>
-      )}
-
-      {!loading && orders.length === 0 && (
-        <p className="no-orders">No active orders right now</p>
-      )}
+      {loading && <p className="co-empty">Loading orders...</p>}
+      {!loading && orders.length === 0 && <p className="co-empty">No active orders right now</p>}
 
       {!loading && orders.map((order) => (
+        <div className="co-card" key={order._id}>
 
-        <div className="order-card" key={order._id}>
+          <div className="co-card-top">
+            <p className="co-order-id">#{order._id.slice(-8).toUpperCase()}</p>
+            <StatusBadge status={order.status} />
+          </div>
 
-          {/* ORDER ID */}
-          <p className="order-id">
-            Order ID: <span>{order._id}</span>
-          </p>
+          <div className="co-grid">
+            <div className="co-section">
+              <p className="co-section-label">Customer</p>
+              <p className="co-section-val">{order.userId?.name || "—"}</p>
+              <p className="co-section-sub">📞 {order.userId?.phoneNumber || "—"}</p>
+            </div>
 
-          {/* ITEMS */}
-          <div className="items">
-            {order.items.map((item, index) => (
-
-              <div key={index} className="item-row">
-
-                <p className="product-name">
-                  {item.productId?.name || "Product"}
-                </p>
-
-                {/* ✅ UPDATED QUANTITY DISPLAY */}
-                <p className="product-qty">
-                  {getItemLabel(item)}
-                </p>
-
+            {order.deliveryAgent && (
+              <div className="co-section">
+                <p className="co-section-label">Delivery Agent</p>
+                <p className="co-section-val">{order.deliveryAgent.name}</p>
+                <p className="co-section-sub">📞 {order.deliveryAgent.phoneNumber}</p>
+                <p className="co-section-sub">{order.deliveryAgent.vehicle?.type}</p>
               </div>
+            )}
+          </div>
 
+          <div className="co-items">
+            <p className="co-section-label">Items</p>
+            {order.items.map((item, index) => (
+              <div key={index} className="co-item-row">
+                <span className="co-item-name">{item.productId?.name || "Product"}</span>
+                <span className="co-item-qty">{getItemLabel(item)}</span>
+              </div>
             ))}
           </div>
 
-          {/* TOTAL */}
-          <p className="order-total">
-            Items Total: ₹{order.items.reduce(
-              (sum, item) => sum + item.price * item.quantity, 0
-            )}
-          </p>
+          <div className="co-footer-row">
+            <p className="co-order-total">
+              ₹{order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)}
+            </p>
+            <p className="co-order-time">{new Date(order.createdAt).toLocaleString()}</p>
+          </div>
 
-          {/* TIME */}
-          <p className="order-time">
-            {new Date(order.createdAt).toLocaleString()}
-          </p>
-
-          {/* STATUS */}
-          <span className={`order-status status-${order.status.replace(/\s+/g, "-")}`}>
-            {order.status}
-          </span>
-
-          {/* ACTIONS */}
-          <div className="order-actions">
-
+          <div className="co-actions">
             {order.status === "placed" && (
               <button
-                className="order-btn btn-accept"
+                className="co-btn co-btn--accept"
+                disabled={updatingId === order._id}
                 onClick={() => updateStatus(order._id, "preparing")}
               >
-                ✅ Accept Order
+                {updatingId === order._id ? "..." : "✅ Accept Order"}
               </button>
             )}
 
             {order.status === "preparing" && (
               <button
-                className="order-btn btn-delivery"
+                className="co-btn co-btn--dispatch"
+                disabled={updatingId === order._id}
                 onClick={() => updateStatus(order._id, "out for delivery")}
               >
-                🚚 Send to Delivery
+                {updatingId === order._id ? "..." : "🚚 Send to Delivery"}
               </button>
             )}
-
           </div>
 
         </div>
-
       ))}
-
     </div>
   );
 }

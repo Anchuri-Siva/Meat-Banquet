@@ -607,6 +607,18 @@ router.get('/me', authenticateDeliveryAgent, async (req, res) => {
     }
 })
 
+router.post("/save-fcm-token", authenticateDeliveryAgent, async (req, res) => {
+  try {
+    const { fcmToken } = req.body;
+    if (!fcmToken) return res.status(400).json({ message: "fcmToken required" });
+
+    await DeliveryAgent.findByIdAndUpdate(req.agent._id, { fcmToken });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 
 // GET agents by status (admin) — now includes today's order count + online status per agent
 router.get("/", verifyAdmin, async (req, res) => {

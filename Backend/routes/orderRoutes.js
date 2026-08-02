@@ -3,6 +3,8 @@ const admin = require('../FirebaseAdmin')
 const orderRouter = express.Router()
 const Order = require('../models/Order')
 const Product = require('../models/Product')
+const Vendor = require('../models/Vendor')   // ✅ add this import at top
+const DliveryAgent = require('../models/DeliveryAgent')
 const { authenticateUser, authenticateVendor,verifyAdmin } = require('../middleware/authmiddleware')
 const sendPushNotification = require("../utils/sendPushNotification");
 const { offerOrderToAgent } = require('../utils/orderAssignment')
@@ -175,6 +177,7 @@ orderRouter.get('/order/myorder', authenticateUser, async (req, res) => {
 })
 
 // ─── VENDOR INCOMING ORDERS ──────────────────────────────────
+// ─── VENDOR INCOMING ORDERS ──────────────────────────────────
 orderRouter.get('/orders/incoming', authenticateVendor, async (req, res) => {
     try {
         const vendorId = req.vendor.id
@@ -183,6 +186,8 @@ orderRouter.get('/orders/incoming', authenticateVendor, async (req, res) => {
             status: { $in: ['placed', 'preparing'] }
         })
             .populate("items.productId", "name price weightType fixedWeight")
+            .populate("userId", "name phoneNumber")                 // ✅ NEW
+            .populate("deliveryAgent", "name phoneNumber vehicle")  // ✅ NEW
             .sort({ createdAt: -1 })
 
         res.status(200).json({ message: "Current orders", orders })
@@ -241,6 +246,7 @@ orderRouter.get("/vendor/earnings", authenticateVendor, async (req, res) => {
             .populate("items.productId", "name")
 
         const grouped = {}
+        const COMMISSION_RATE = 0.08
 
         orders.forEach(order => {
             const date = new Date(order.createdAt).toLocaleDateString()
@@ -248,18 +254,28 @@ orderRouter.get("/vendor/earnings", authenticateVendor, async (req, res) => {
                 (sum, item) => sum + item.price * item.quantity, 0
             )
 
+            const commission = Math.round(itemsTotal * COMMISSION_RATE)
+            const netAmount = itemsTotal - commission   // ✅ what the vendor actually receives
+
             if (!grouped[date]) {
                 grouped[date] = {
-                    totalAmount: 0,
+                    totalAmount: 0,        // ✅ now net, after commission
+                    totalCommission: 0,
                     totalOrders: 0,
                     settlementStatus: order.settlementStatus,
                     orders: []
                 }
             }
 
-            grouped[date].totalAmount += itemsTotal
+            grouped[date].totalAmount += netAmount
+            grouped[date].totalCommission += commission
             grouped[date].totalOrders += 1
-            grouped[date].orders.push({ ...order._doc, itemsTotal })
+            grouped[date].orders.push({
+                ...order._doc,
+                itemsTotal,
+                commission,
+                netAmount
+            })
         })
 
         res.json({ earnings: grouped })

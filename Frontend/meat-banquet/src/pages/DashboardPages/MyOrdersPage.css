@@ -1,145 +1,191 @@
-/* 🔥 CONTAINER */
 .mo-container {
-  padding: 20px;
-  background: #f9fafb;
+  font-family: 'Nunito', sans-serif;
+  background: #f4f6f9;
   min-height: 100vh;
+  padding: 20px 14px 40px;
+  max-width: 860px;
+  margin: 0 auto;
 }
 
 .mo-title {
-  text-align: center;
-  margin-bottom: 25px;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 900;
+  color: #1c1c1c;
+  margin-bottom: 18px;
 }
 
 .mo-empty {
   text-align: center;
   color: #888;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 40px 0;
 }
 
-/* 📅 DATE GROUP */
+/* DATE GROUP */
+
 .mo-date-group {
-  margin-bottom: 30px;
+  margin-bottom: 26px;
 }
 
-/* 📌 HEADER */
 .mo-date-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12px;
-}
-
-.mo-date-header h3 {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-/* 📊 TOP STATS */
-.mo-stats {
-  display: flex;
+  background: #fff;
+  border: 1px solid #ebebeb;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-/* 🟢 BADGES (TOP) */
+.mo-date-header h3 {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1c1c1c;
+}
+
+.mo-stats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .mo-badge {
-  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
   border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
 }
 
-/* SUCCESS */
-.mo-badge-success {
-  background: #e6f4ea;
-  color: #1e7e34;
-}
+.mo-badge-success { background: #d1fae5; color: #065f46; }
+.mo-badge-delivery { background: #dbeafe; color: #1e40af; }
+.mo-badge-cancel { background: #fee2e2; color: #991b1b; }
 
-/* 🚚 DELIVERY (FIXED COLOR 🔥) */
-.mo-badge-delivery {
-  background: #e3f2fd;
-  color: #0d6efd;
-}
+/* ORDER CARD */
 
-/* ❌ CANCEL */
-.mo-badge-cancel {
-  background: #fdecea;
-  color: #d93025;
-}
-
-/* 📦 ORDER CARD */
 .mo-order-card {
   background: #fff;
+  border-radius: 14px;
   padding: 16px;
   margin-bottom: 12px;
-  border-radius: 12px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-  transition: 0.2s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.04);
+  border: 1px solid #ebebeb;
 }
 
-.mo-order-card:hover {
-  transform: translateY(-2px);
+.mo-order-id {
+  font-size: 12px;
+  font-weight: 700;
+  color: #888;
+  margin-bottom: 10px;
+  font-family: monospace;
 }
 
-/* 🧾 ORDER TEXT */
 .mo-order-id span {
-  font-weight: 600;
+  color: #1c1c1c;
 }
 
-/* 🛒 ITEMS */
+/* ITEMS */
+
 .mo-items {
-  margin: 12px 0;
+  margin-bottom: 10px;
 }
 
 .mo-item-row {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 4px;
-  font-size: 14px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid #f2f2f2;
+  gap: 10px;
 }
 
-/* 💰 TOTAL */
-.mo-order-total {
+.mo-item-row:last-child {
+  border-bottom: none;
+}
+
+.mo-item-row p:first-child {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c1c1c;
+  flex: 1;
+}
+
+.mo-item-row p:last-child {
+  font-size: 12px;
   font-weight: 600;
-  margin-top: 6px;
+  color: #666;
+  background: #f4f4f5;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
 }
 
-/* ⏰ TIME */
+/* TOTAL + TIME */
+
+.mo-order-total {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1c1c1c;
+  margin: 8px 0 2px;
+}
+
 .mo-order-time {
   font-size: 12px;
-  color: #888;
-}
-
-/* 🚦 STATUS BADGE */
-.mo-status {
-  margin-top: 10px;
-  display: inline-block;
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 12px;
+  color: #999;
   font-weight: 600;
+  margin-bottom: 10px;
 }
 
-/* ✅ DELIVERED */
-.mo-status-success {
-  background: #e6f4ea;
-  color: #1e7e34;
+/* STATUS */
+
+.mo-status {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: capitalize;
 }
 
-/* 🚚 OUT FOR DELIVERY (CLEAR BLUE 🔥) */
-.mo-status-delivery {
-  background: #e3f2fd;
-  color: #0d6efd;
-}
+.mo-status-delivery { background: #dbeafe; color: #1e40af; }
+.mo-status-success  { background: #d1fae5; color: #065f46; }
+.mo-status-cancel   { background: #fee2e2; color: #991b1b; }
+.mo-status-default  { background: #f3f4f6; color: #374151; }
 
-/* ❌ CANCELLED */
-.mo-status-cancel {
-  background: #fdecea;
-  color: #d93025;
-}
+/* MOBILE */
 
-/* ⚪ DEFAULT */
-.mo-status-default {
-  background: #f1f3f4;
-  color: #555;
+@media (max-width: 480px) {
+  .mo-container {
+    padding: 14px 10px 32px;
+  }
+
+  .mo-title {
+    font-size: 18px;
+  }
+
+  .mo-date-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mo-order-card {
+    padding: 12px;
+  }
+
+  .mo-item-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .mo-item-row p:last-child {
+    align-self: flex-start;
+  }
+
+  .mo-order-total {
+    font-size: 15px;
+  }
 }

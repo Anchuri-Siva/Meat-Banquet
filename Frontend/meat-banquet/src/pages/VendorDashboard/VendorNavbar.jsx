@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Axios from "axios";
 import "./VendorDashboard.css";
 
-function VendorNavbar() {
+function VendorNavbar({ vendor }) {
   const [isActive, setIsActive] = useState(null);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     const fetchStatus = async () => {
@@ -18,22 +20,28 @@ function VendorNavbar() {
 
         const activeStatus = response.data.isActive;
         setIsActive(activeStatus);
-
-        // SYNC TO LOCALSTORAGE SO REFRESH DOESN'T FLICKER
         localStorage.setItem("shopIsActive", JSON.stringify(activeStatus));
-
       } catch (error) {
         console.log(error.message);
       }
     };
 
-    // SHOW LAST KNOWN STATE INSTANTLY WHILE FETCHING
     const cached = localStorage.getItem("shopIsActive");
     if (cached !== null) {
       setIsActive(JSON.parse(cached));
     }
 
     fetchStatus();
+  }, []);
+
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
   }, []);
 
   const showToast = (message, type = "success") => {
@@ -58,8 +66,6 @@ function VendorNavbar() {
 
       const confirmed = response.data.isActive;
       setIsActive(confirmed);
-
-      // KEEP LOCALSTORAGE IN SYNC
       localStorage.setItem("shopIsActive", JSON.stringify(confirmed));
 
       showToast(
@@ -89,7 +95,6 @@ function VendorNavbar() {
     } catch (error) {
       console.log("Logout error:", error.message);
     } finally {
-      // CLEAR CACHED STATE ON LOGOUT
       localStorage.removeItem("shopIsActive");
       localStorage.removeItem("vendorToken");
       window.location.href = "/vendor/login";
@@ -97,7 +102,7 @@ function VendorNavbar() {
   };
 
   return (
-    <div className="vendor-navbar">
+    <div className="admin-navbar vn-navbar">
 
       {toast && (
         <div className={`vendor-toast ${toast.type}`}>
@@ -106,28 +111,44 @@ function VendorNavbar() {
       )}
 
       <div className="nav-left">
-        <h2 className="desktop-title">Meat Banquet | Vendor Dashboard</h2>
-        <h2 className="mobile-title">Vendor Dashboard</h2>
+        <span className="vn-logo-dot" />
+        <h2 className="desktop-title">
+          Meat Banquet <span className="vn-title-accent">| Vendor</span>
+        </h2>
+        <h2 className="mobile-title">Vendor</h2>
       </div>
 
-      {isActive !== null && (
-        <div className="vendor-nav-center">
-          <div
-            className={`shop-toggle-track ${isActive ? "shop-open" : "shop-closed"} ${loading ? "shop-disabled" : ""}`}
-            onClick={handleToggle}
-          >
-            <div className="shop-toggle-thumb" />
-            <span className="shop-toggle-label">
-              {loading ? "..." : isActive ? "Open" : "Closed"}
-            </span>
-          </div>
-        </div>
-      )}
-
       <div className="nav-right">
-        <button className="logout-btn" onClick={handleLogout}>
-          Logout
-        </button>
+        {isActive !== null && (
+          <button
+            className={`vn-status-pill ${isActive ? "open" : "closed"} ${loading ? "toggling" : ""}`}
+            onClick={handleToggle}
+            disabled={loading}
+            title={isActive ? "Tap to close shop" : "Tap to open shop"}
+          >
+            <span className="vn-status-dot" />
+            <span className="vn-status-label">{loading ? "…" : isActive ? "Open" : "Closed"}</span>
+          </button>
+        )}
+
+        <div className="vn-avatar-menu" ref={menuRef}>
+          <button className="vn-avatar-btn" onClick={() => setMenuOpen((v) => !v)}>
+            {vendor?.shopImage ? (
+              <img src={vendor.shopImage} alt="shop" className="vn-avatar-img" />
+            ) : (
+              <span className="vn-avatar-fallback">{vendor?.shopName?.[0]?.toUpperCase() || "V"}</span>
+            )}
+          </button>
+
+          {menuOpen && (
+            <div className="vn-dropdown">
+              <p className="vn-dropdown-name">{vendor?.shopName || "Vendor"}</p>
+              <button className="vn-dropdown-logout" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
     </div>

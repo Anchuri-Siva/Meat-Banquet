@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Axios from "axios";
 import { io } from "socket.io-client";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import VendorNavbar from "./VendorNavbar";
 import VendorSidebar from "./VendorSidebar";
@@ -13,9 +13,12 @@ import CurrentOrdersPage from "../DashboardPages/CurrentOrdersPage";
 import MyOrdersPage from "../DashboardPages/MyOrdersPage";
 import MyEarningsPage from "../DashboardPages/MyEarningsPage";
 
+import "./VendorDashboard.css";
+
 function VendorDashboard() {
 
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [vendor, setVendor] = useState(null);
   const [pendingCount, setPendingCount] = useState(0);
@@ -26,84 +29,66 @@ function VendorDashboard() {
 
   const [audioEnabled, setAudioEnabled] = useState(false);
 
-  const params = new URLSearchParams(location.search);
-  const initialPage = params.get("page") || "profile";
-  const [activePage, setActivePage] = useState(initialPage);
-
   const AUDIO_SRC = "/notification-2.mp3";
 
-  // 🔊 PLAY SOUND (simple & reliable)
+  const [activePage, setActivePage] = useState("currentOrders");
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const page = params.get("page") || "currentOrders";
+    setActivePage(page);
+  }, [location.search]);
+
   const playNotificationSound = () => {
     const audio = new Audio(AUDIO_SRC);
     audio.currentTime = 0;
-
-    audio.play().catch((err) => {
-      console.log("❌ Play failed:", err);
-    });
+    audio.play().catch(() => {});
   };
 
-  // 🔓 FORCE USER CLICK (BEST PRACTICE)
   const handleEnableAudio = () => {
     const audio = new Audio(AUDIO_SRC);
-
     audio.play()
       .then(() => {
         audio.pause();
         audio.currentTime = 0;
-
         setAudioEnabled(true);
-        console.log("🔓 Audio enabled");
       })
       .catch(() => {});
   };
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const page = params.get("page");
-    if (page) setActivePage(page);
-  }, [location.search]);
-
-  useEffect(() => {
     const fetchProfile = async () => {
       try {
         const token = localStorage.getItem("vendorToken");
-
-        const response = await Axios.get(
+        const res = await Axios.get(
           import.meta.env.VITE_VENDOR_PROFILE_URL,
           { headers: { Authorization: `Bearer ${token}` } }
         );
-
-        setVendor(response.data);
-      } catch (error) {
-        console.log("Vendor profile fetch error:", error);
+        setVendor(res.data);
+      } catch (err) {
+        console.log("Profile fetch error:", err);
       }
     };
-
     fetchProfile();
   }, []);
 
   const fetchPendingCount = async () => {
     try {
       const token = localStorage.getItem("vendorToken");
-
       const res = await Axios.get(
         import.meta.env.VITE_VENDOR_ORDERS_URL,
         { headers: { Authorization: `Bearer ${token}` } }
       );
-
       const orders = res.data.orders || [];
       const count = orders.filter(o => o.status === "placed").length;
-
       setPendingCount(count);
-
     } catch (err) {
       console.error("Count fetch error:", err);
     }
   };
 
-  // 🔥 SOCKET
   useEffect(() => {
-    if (!audioEnabled) return; // 🚫 WAIT UNTIL ENABLED
+    if (!audioEnabled) return;
 
     fetchPendingCount();
 
@@ -127,18 +112,11 @@ function VendorDashboard() {
     });
 
     socket.on("newOrder", () => {
-      console.log("🔥 new order event fired");
-
       fetchPendingCount();
-
-      // 🔊 ALWAYS WORKS NOW
       playNotificationSound();
-
       setShowToast(true);
       setNewOrderAlert(true);
-
       setTimeout(() => setShowToast(false), 4000);
-
       setRefreshOrders(prev => !prev);
     });
 
@@ -150,7 +128,6 @@ function VendorDashboard() {
     return () => socket.disconnect();
   }, [audioEnabled]);
 
-  // 🔥 RESET DOT
   useEffect(() => {
     if (activePage === "currentOrders") {
       setNewOrderAlert(false);
@@ -171,60 +148,47 @@ function VendorDashboard() {
         );
       case "myOrders": return <MyOrdersPage vendor={vendor} />;
       case "earnings": return <MyEarningsPage vendor={vendor} />;
-      default: return <ProfilePage vendor={vendor} />;
+      default: return <CurrentOrdersPage />;
     }
   };
 
   return (
-    <div className="vendor-dashboard-container">
+    <div className="vd-page">
+      <div className="vendor-dashboard-container">
 
-      {/* 🔥 BLOCK SCREEN UNTIL CLICK */}
-      {!audioEnabled && (
-        <div
-          onClick={handleEnableAudio}
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100%",
-            height: "100%",
-            background: "#000000cc",
-            color: "#fff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            fontSize: "20px",
-            cursor: "pointer"
-          }}
-        >
-          🔊 Click to Enable Order Sound
+        {!audioEnabled && (
+          <div className="vd-audio-overlay" onClick={handleEnableAudio}>
+            🔊 Tap to Enable Order Sound
+          </div>
+        )}
+
+        <VendorNavbar vendor={vendor} />
+
+        {showToast && (
+          <div className="order-toast">
+            🔔 New Order Received!
+            <button onClick={() => setShowToast(false)}>✖</button>
+          </div>
+        )}
+
+        <div className="dashboard-layout">
+
+          <VendorSidebar
+            vendor={vendor}
+            pendingCount={pendingCount}
+            newOrderAlert={newOrderAlert}
+            activePage={activePage}
+            setActivePage={(page) => {
+              navigate(`/vendor/dashboard?page=${page}`);
+            }}
+          />
+
+          <div className="dashboard-content">
+            {renderPage()}
+          </div>
+
         </div>
-      )}
-
-      <VendorNavbar />
-
-      {showToast && (
-        <div className="order-toast">
-          🔔 New Order Received!
-          <button onClick={() => setShowToast(false)}>✖</button>
-        </div>
-      )}
-
-      <div className="dashboard-layout">
-
-        <VendorSidebar
-          vendor={vendor}
-          pendingCount={pendingCount}
-          newOrderAlert={newOrderAlert}
-        />
-
-        <div className="dashboard-content">
-          {renderPage()}
-        </div>
-
       </div>
-
     </div>
   );
 }
