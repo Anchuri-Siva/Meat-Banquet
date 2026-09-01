@@ -163,7 +163,7 @@ adminRouter.get("/revenue", verifyAdmin, async (req, res) => {
       const orders = await Order.find({ status: "delivered" })
         .populate("userId", "_id")
         .populate("vendorId", "_id")
-        .populate("items.productId", "name")
+        .populate("items.productId", "name category") 
         .sort({ createdAt: -1 });
 
       res.status(200).json({
