@@ -652,7 +652,7 @@ adminRouter.get("/customer-stats", verifyAdmin, async (req, res) => {
           as: "user"
         }
       },
-      { $unwind: { path: "$user", preserveNullAndEmpty: false } },
+      { $unwind: { path: "$user", preserveNullAndEmptyArrays: false } },
       {
         $project: {
           _id: 0,
