@@ -30,6 +30,15 @@
   display: none;
 }
 
+.adminlogout-btn {
+  background: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
 /* LAYOUT */
 
 .dashboard-layout {

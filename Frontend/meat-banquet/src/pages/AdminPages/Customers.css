@@ -302,3 +302,243 @@
 @media (max-width: 360px) {
   .cu-grid { grid-template-columns: 1fr; }
 }
+/* ── APPEND TO BOTTOM OF Customers.css ───────────────────────
+
+   Analytics tab additions
+   All class names prefixed cu- to avoid collisions
+============================================= */
+
+/* Page header with tabs */
+.cu-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cu-page-tabs {
+  display: flex;
+  background: #f4f4f5;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.cu-page-tabs button {
+  padding: 6px 16px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  color: #888;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cu-page-tabs button.active {
+  background: #fff;
+  color: var(--red);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+/* Analytics container */
+.cu-analytics { display: flex; flex-direction: column; gap: 20px; }
+
+/* Summary grid */
+.cu-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 600px) {
+  .cu-analytics-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.cu-stat-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.cu-stat-card.accent { border-color: var(--red); }
+.cu-stat-card.muted  { background: #fafafa; }
+
+.cu-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  margin: 0 0 6px;
+  line-height: 1.4;
+}
+
+.cu-stat-value {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  margin: 0;
+}
+
+.cu-stat-card.accent .cu-stat-value { color: var(--red); }
+.cu-stat-card.muted  .cu-stat-value { color: #aaa; }
+
+/* Section label */
+.cu-analytics-section {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0;
+}
+
+/* Loyalty bar */
+.cu-loyalty-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cu-loyalty-bar {
+  height: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  background: #f0f0f0;
+}
+
+.cu-loyalty-segment { height: 100%; transition: width 0.4s ease; }
+.cu-loyalty-repeat  { background: var(--red); }
+.cu-loyalty-once    { background: #f1c4c8; }
+
+.cu-loyalty-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+.cu-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.cu-dot.repeat { background: var(--red); }
+.cu-dot.once   { background: #f1c4c8; }
+
+/* Top 10 */
+.cu-top10-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cu-top10-toggle {
+  display: flex;
+  background: #f4f4f5;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.cu-top10-toggle button {
+  padding: 5px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  color: #888;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cu-top10-toggle button.active {
+  background: #fff;
+  color: var(--red);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.cu-top10-list { display: flex; flex-direction: column; gap: 6px; }
+
+.cu-top10-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.cu-top10-rank {
+  font-size: 12px;
+  font-weight: 900;
+  color: #ccc;
+  min-width: 24px;
+}
+
+.cu-top10-avatar {
+  width: 34px; height: 34px;
+  background: var(--red);
+  color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 900;
+  flex-shrink: 0;
+}
+
+.cu-top10-info { flex: 1; min-width: 0; }
+
+.cu-top10-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.cu-top10-email {
+  font-size: 11px;
+  color: #aaa;
+  font-weight: 500;
+  margin: 1px 0 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.cu-top10-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.cu-top10-orders  { font-size: 12px; color: #888; font-weight: 600; }
+.cu-top10-revenue { font-size: 13px; color: var(--text); font-weight: 800; }
+
+.cu-badge--repeat { background: #fef0f1; color: var(--red); }
+.cu-badge--once   { background: #f4f4f5; color: #888; }
+
+.cu-analytics-empty {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  padding: 24px 0;
+}
+
+@media (max-width: 480px) {
+  .cu-top10-stats { display: none; }
+  .cu-page-header { flex-direction: column; align-items: flex-start; }
+}

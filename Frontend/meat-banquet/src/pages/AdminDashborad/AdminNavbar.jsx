@@ -17,7 +17,7 @@ function AdminNavbar() {
       </div>
 
       <div className="nav-right">
-        <button className="logout-btn" onClick={handleLogout}>
+        <button className="adminlogout-btn" onClick={handleLogout}>
           Logout
         </button>
       </div>

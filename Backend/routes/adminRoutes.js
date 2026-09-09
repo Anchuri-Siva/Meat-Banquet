@@ -623,6 +623,90 @@ adminRouter.get("/user/search", verifyAdmin, async (req, res) => {
   }
 })
 
+// ─── ADD THIS ROUTE to adminRoutes.js ────────────────────────
+// Place it near the other /user routes
+
+adminRouter.get("/customer-stats", verifyAdmin, async (req, res) => {
+  try {
+    // ── 1. Total registered users ────────────────────────────
+    const totalUsers = await User.countDocuments()
+
+    // ── 2. Aggregate per-user order stats ────────────────────
+    const orderStats = await Order.aggregate([
+      { $match: { status: { $in: ["delivered", "placed", "preparing", "out for delivery"] } } },
+      {
+        $group: {
+          _id: "$userId",
+          totalOrders: { $sum: 1 },
+          totalSpent:  { $sum: "$totalAmount" },
+          firstOrder:  { $min: "$createdAt" },
+          lastOrder:   { $max: "$createdAt" },
+        }
+      },
+      // join user details
+      {
+        $lookup: {
+          from: "users",
+          localField: "_id",
+          foreignField: "_id",
+          as: "user"
+        }
+      },
+      { $unwind: { path: "$user", preserveNullAndEmpty: false } },
+      {
+        $project: {
+          _id: 0,
+          userId:      "$_id",
+          name:        "$user.name",
+          email:       "$user.email",
+          phoneNumber: "$user.phoneNumber",
+          isBlocked:   "$user.isBlocked",
+          totalOrders: 1,
+          totalSpent:  1,
+          firstOrder:  1,
+          lastOrder:   1,
+        }
+      },
+      { $sort: { totalOrders: -1 } }
+    ])
+
+    // ── 3. Derive summary stats ───────────────────────────────
+    const usersWhoOrdered  = orderStats.length
+    const usersNeverOrdered = totalUsers - usersWhoOrdered
+    const repeatCustomers  = orderStats.filter(u => u.totalOrders > 1).length
+    const oneTimeCustomers = orderStats.filter(u => u.totalOrders === 1).length
+
+    const top10ByOrders  = orderStats.slice(0, 10)
+    const top10ByRevenue = [...orderStats]
+      .sort((a, b) => b.totalSpent - a.totalSpent)
+      .slice(0, 10)
+
+    const totalRevenue = orderStats.reduce((s, u) => s + u.totalSpent, 0)
+    const avgOrdersPerCustomer = usersWhoOrdered
+      ? +(orderStats.reduce((s, u) => s + u.totalOrders, 0) / usersWhoOrdered).toFixed(1)
+      : 0
+
+    res.json({
+      success: true,
+      data: {
+        totalUsers,
+        usersWhoOrdered,
+        usersNeverOrdered,
+        repeatCustomers,
+        oneTimeCustomers,
+        avgOrdersPerCustomer,
+        totalRevenue: Math.round(totalRevenue),
+        top10ByOrders,
+        top10ByRevenue,
+      }
+    })
+
+  } catch (err) {
+    console.log("Customer stats error:", err.message)
+    res.status(500).json({ message: "Failed to fetch customer stats" })
+  }
+})
+
 // ── GET AVAILABLE (IDLE) AGENTS ─────────────────────────────
 adminRouter.get("/available-agents", verifyAdmin, async (req, res) => {
     try {
