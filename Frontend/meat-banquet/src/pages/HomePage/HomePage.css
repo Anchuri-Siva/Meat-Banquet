@@ -531,3 +531,115 @@ main {
     height: 180px;
   }
 }
+/* ── THANK YOU + INVESTMENT CARD ─────────── */
+.thankyou-card {
+  background: #fff;
+  border: 1px solid #f0e0e0;
+  border-left: 4px solid #7A1E1E;
+  border-radius: 14px;
+  padding: 20px;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 2px 10px rgba(122, 30, 30, 0.06);
+}
+
+.thankyou-left {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.thankyou-emoji {
+  font-size: 28px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.thankyou-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 6px;
+}
+
+.thankyou-body {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.thankyou-divider {
+  height: 1px;
+  background: #f5e8e8;
+}
+
+.thankyou-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thankyou-badge {
+  display: inline-block;
+  background: #fff5f5;
+  color: #7A1E1E;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+  width: fit-content;
+  border: 1px solid #f0d0d0;
+}
+
+.thankyou-invest {
+  font-size: 13px;
+  color: #444;
+  line-height: 1.6;
+}
+
+.thankyou-cta {
+  display: inline-block;
+  background: #7A1E1E;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 20px;
+  border-radius: 10px;
+  text-decoration: none;
+  width: fit-content;
+  transition: background 0.2s;
+}
+
+.thankyou-cta:hover {
+  background: #5c1515;
+  color: #fff;
+}
+
+/* Desktop layout — side by side */
+@media (min-width: 769px) {
+  .thankyou-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 28px;
+  }
+
+  .thankyou-left {
+    flex: 1.4;
+  }
+
+  .thankyou-divider {
+    width: 1px;
+    height: auto;
+    align-self: stretch;
+    background: #f5e8e8;
+  }
+
+  .thankyou-right {
+    flex: 1;
+  }
+}
