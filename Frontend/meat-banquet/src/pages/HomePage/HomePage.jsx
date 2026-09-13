@@ -213,7 +213,7 @@ function HomePage() {
   <div className="thankyou-right">
     <span className="thankyou-badge">📢 Important notice</span>
     <p className="thankyou-invest">
-      We are temporarily pausing operations from <strong>14th September 2026 </strong> 
+      We are temporarily pausing operations from <strong>15th September 2026 </strong> 
       to expand, register officially, and come back stronger. 
       We'll be back soon — bigger and better.
     </p>
