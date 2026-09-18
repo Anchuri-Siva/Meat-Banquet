@@ -301,33 +301,6 @@ function HomePage() {
           )}
         </div>
 
-           {/* THANK YOU + CLOSING NOTICE */}
-<div className="thankyou-card">
-  <div className="thankyou-left">
-    <div>
-      <h4 className="thankyou-title">Thank you for being part of this journey</h4>
-      <p className="thankyou-body">
-        Meat Banquet started as one person's idea to help local vendors go digital — 
-        and you made it real with every order. We're proud to have served you.
-      </p>
-    </div>
-  </div>
-
-  <div className="thankyou-divider" />
-
-  <div className="thankyou-right">
-    <span className="thankyou-badge">📢 Important notice</span>
-    <p className="thankyou-invest">
-      We are temporarily pausing operations from <strong>14th September 2026 </strong> 
-      to expand, register officially, and come back stronger. 
-      We'll be back soon — bigger and better.
-    </p>
-    <p className="thankyou-invest" style={{ marginTop: '6px' }}>
-      For inquiries or investment: <strong>9948978547</strong>
-    </p>
-  </div>
-</div>
-
       </main>
 
       <div className="active-serving-vendors">
