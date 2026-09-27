@@ -294,3 +294,326 @@
   gap: 8px;
   margin-top: 14px;
 }
+/* ── APPEND TO BOTTOM OF CurrentOrders.css ───────────────────
+   Styles for: Transfer Vendor + Remove Items modals
+   All prefixed co- so nothing collides
+============================================= */
+
+/* ── New action buttons ──────────────────── */
+.co-btn--transfer {
+  background: #e8f4fd;
+  color: #1565c0;
+  border: 1px solid #bbdefb;
+}
+.co-btn--transfer:hover { background: #bbdefb; }
+
+.co-btn--edit-items {
+  background: #fff8e1;
+  color: #e65100;
+  border: 1px solid #ffe0b2;
+}
+.co-btn--edit-items:hover { background: #ffe0b2; }
+
+.co-btn--ghost {
+  background: #f4f4f5;
+  color: #555;
+  border: 1px solid #ddd;
+}
+.co-btn--ghost:hover { background: #e8e8e8; }
+
+/* ── Wide modal variant ──────────────────── */
+.co-modal--wide {
+  max-width: 640px;
+}
+
+/* ── Modal helpers ───────────────────────── */
+.co-modal-hint {
+  font-size: 13px;
+  color: #666;
+  background: #f9f9f9;
+  border-left: 3px solid #ddd;
+  padding: 10px 12px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.co-modal-loading,
+.co-modal-empty {
+  font-size: 13px;
+  color: #aaa;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.co-modal-error {
+  font-size: 12px;
+  color: #c62828;
+  font-weight: 600;
+  background: #fff5f5;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+.co-modal-footer-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #f0f0f0;
+}
+
+/* ── Alternative vendor list ─────────────── */
+.co-alt-vendor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.co-alt-vendor-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.co-alt-vendor-row:hover {
+  border-color: #1565c0;
+  background: #f0f6ff;
+}
+
+.co-alt-vendor-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.co-alt-vendor-placeholder {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: #eee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.co-alt-vendor-info { flex: 1; }
+
+.co-alt-vendor-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.co-alt-vendor-sub {
+  font-size: 12px;
+  color: #888;
+  margin: 2px 0 0;
+}
+
+/* ── Mapping section ─────────────────────── */
+.co-mapping-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.co-mapping-vendor-chosen {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #555;
+  background: #f0f8f0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #c8e6c9;
+}
+
+.co-mapping-vendor-chosen strong {
+  color: #1a1a1a;
+  flex: 1;
+}
+
+.co-btn-text {
+  background: none;
+  border: none;
+  color: #1565c0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.co-mapping-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.co-mapping-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+.co-mapping-row:last-of-type { border-bottom: none; }
+
+.co-mapping-old {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.co-mapping-item-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.co-mapping-arrow {
+  font-size: 14px;
+  color: #bbb;
+  flex-shrink: 0;
+}
+
+.co-mapping-select {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: 'Poppins', sans-serif;
+  color: #1a1a1a;
+  outline: none;
+  min-width: 0;
+  transition: border-color 0.15s;
+}
+.co-mapping-select:focus { border-color: #1565c0; }
+
+/* ── Remove items list ───────────────────── */
+.co-remove-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.co-remove-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #eee;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  user-select: none;
+}
+
+.co-remove-item-row--marked {
+  border-color: #e53935;
+  background: #fff5f5;
+}
+
+.co-remove-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #e53935;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.co-remove-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.co-remove-item-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.co-remove-item-qty {
+  font-size: 11px;
+  color: #aaa;
+}
+
+.co-remove-item-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1a1a1a;
+  flex-shrink: 0;
+}
+
+.co-remove-item-price--struck {
+  text-decoration: line-through;
+  color: #e53935;
+}
+
+/* ── Remove preview ──────────────────────── */
+.co-remove-preview {
+  background: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.co-remove-preview-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #555;
+}
+
+.co-remove-preview-total {
+  font-weight: 700;
+  color: #1a1a1a;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.co-remove-preview-cancel {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c62828;
+  text-align: center;
+  padding: 4px 0;
+}
+
+/* ── Mobile adjustments ──────────────────── */
+@media (max-width: 480px) {
+  .co-modal--wide { max-width: 100%; }
+  .co-mapping-row { flex-direction: column; align-items: flex-start; }
+  .co-mapping-select { width: 100%; }
+  .co-modal-footer-actions { flex-direction: column; }
+  .co-modal-footer-actions .co-btn { width: 100%; text-align: center; }
+}

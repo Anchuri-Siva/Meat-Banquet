@@ -810,6 +810,242 @@ adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
     }
 })
 
+// ═══════════════════════════════════════════════════════════════
+// ADD THESE THREE ROUTES to adminRoutes.js
+// Place them near the other /order routes
+// ═══════════════════════════════════════════════════════════════
+
+// ─── 1. FIND ALTERNATIVE VENDORS for an order ─────────────────
+// Returns vendors who are active + approved and carry ALL (or any)
+// of the products in this order
+adminRouter.get("/order/:id/alternative-vendors", verifyAdmin, async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id)
+      .populate("items.productId", "name category")
+
+    if (!order) return res.status(404).json({ message: "Order not found" })
+
+    // Get product names from the order (we match by name, not ID, since
+    // different vendors have their own product documents)
+    const productNames = order.items
+      .map(i => i.productId?.name)
+      .filter(Boolean)
+
+    if (productNames.length === 0) {
+      return res.json({ success: true, vendors: [] })
+    }
+
+    // Find approved, active vendors who have at least one matching product
+    const vendors = await Vendor.find({
+      status: "approved",
+      isActive: true,
+      _id: { $ne: order.vendorId }   // exclude current vendor
+    }).populate({
+      path: "itemMenu",
+      match: {
+        name: { $in: productNames.map(n => new RegExp(`^${n}$`, "i")) },
+        isAvailable: true
+      },
+      select: "name price weightType unit fixedWeight"
+    })
+
+    // Only return vendors who actually have at least one matching product
+    const relevant = vendors
+      .filter(v => v.itemMenu && v.itemMenu.length > 0)
+      .map(v => ({
+        _id:       v._id,
+        shopName:  v.shopName,
+        name:      v.name,
+        shopImage: v.shopImage,
+        phoneNumber: v.phoneNumber,
+        shopAddress: v.shopAddress,
+        rating:    v.rating,
+        matchingProducts: v.itemMenu   // these are the products that matched
+      }))
+
+    res.json({ success: true, vendors: relevant })
+
+  } catch (err) {
+    console.log("Alternative vendors error:", err.message)
+    res.status(500).json({ message: "Failed to find alternative vendors" })
+  }
+})
+
+// ─── 2. REASSIGN ORDER to a different vendor ──────────────────
+// Swaps vendorId, remaps items to the new vendor's products,
+// and recalculates totals
+adminRouter.patch("/order/:id/reassign-vendor", verifyAdmin, async (req, res) => {
+  try {
+    const { newVendorId, itemMappings } = req.body
+    // itemMappings: [{ oldProductId, newProductId, newPrice }]
+    // The admin picks which new product maps to each old item
+
+    if (!newVendorId || !itemMappings || itemMappings.length === 0) {
+      return res.status(400).json({ message: "newVendorId and itemMappings are required" })
+    }
+
+    const order = await Order.findById(req.params.id)
+    if (!order) return res.status(404).json({ message: "Order not found" })
+
+    if (!["placed", "preparing"].includes(order.status)) {
+      return res.status(400).json({ message: "Can only reassign placed or preparing orders" })
+    }
+
+    const newVendor = await Vendor.findById(newVendorId)
+    if (!newVendor || newVendor.status !== "approved" || !newVendor.isActive) {
+      return res.status(400).json({ message: "Vendor is not available" })
+    }
+
+    // Remap items
+    const mappingById = {}
+    itemMappings.forEach(m => { mappingById[m.oldProductId] = m })
+
+    const newItems = []
+    for (const item of order.items) {
+      const oldId = item.productId.toString()
+      const mapping = mappingById[oldId]
+
+      if (mapping) {
+        // Verify the new product actually belongs to the new vendor
+        const newProduct = await Product.findOne({
+          _id: mapping.newProductId,
+          vendorId: newVendorId,
+          isAvailable: true
+        })
+        if (!newProduct) {
+          return res.status(400).json({
+            message: `Product mapping invalid for item ${oldId}`
+          })
+        }
+        newItems.push({
+          ...item.toObject(),
+          productId: newProduct._id,
+          price: newProduct.price,
+          weightType: newProduct.weightType,
+          fixedWeight: newProduct.fixedWeight
+        })
+      } else {
+        // No mapping provided — keep original item (will be from old vendor)
+        // This shouldn't happen in normal flow but handle gracefully
+        newItems.push(item.toObject())
+      }
+    }
+
+    // Recalculate totals
+    const itemsTotal = newItems.reduce((sum, i) => sum + (i.price * i.quantity), 0)
+    const totalAmount = itemsTotal + (order.packagingCharge || 0) + (order.deliveryCharges || 0)
+
+    // Notify old vendor via socket (order leaving their queue)
+    const io = req.app.get("io")
+    io.to(order.vendorId.toString()).emit("orderUpdated", { ...order.toObject(), status: "cancelled" })
+
+    order.vendorId  = newVendorId
+    order.items     = newItems
+    order.itemsTotal = Math.round(itemsTotal)
+    order.totalAmount = Math.round(totalAmount)
+    order.status    = "placed"   // reset to placed for new vendor
+
+    await order.save()
+
+    // Notify new vendor
+    io.to(newVendorId.toString()).emit("newOrder", order)
+    io.to("admin").emit("orderUpdated", order)
+
+    // Send push to new vendor if they have FCM token
+    if (newVendor.fcmToken) {
+      try {
+        await sendPushNotification({
+          title: "📦 New Order Transferred to You!",
+          body: `Order #${order._id.toString().slice(-6).toUpperCase()} has been assigned to your shop`,
+          tokens: [newVendor.fcmToken]
+        })
+      } catch (pushErr) {
+        console.log("Push to new vendor failed:", pushErr.message)
+      }
+    }
+
+    res.json({ success: true, message: "Order reassigned successfully", order })
+
+  } catch (err) {
+    console.log("Reassign vendor error:", err.message)
+    res.status(500).json({ message: "Failed to reassign order" })
+  }
+})
+
+// ─── 3. REMOVE ITEMS from an order ────────────────────────────
+// Removes specific items, recalculates totals
+// If all items removed, cancels the order
+adminRouter.patch("/order/:id/remove-items", verifyAdmin, async (req, res) => {
+  try {
+    const { removeProductIds, adminNote } = req.body
+    // removeProductIds: array of productId strings to remove
+
+    if (!removeProductIds || removeProductIds.length === 0) {
+      return res.status(400).json({ message: "removeProductIds is required" })
+    }
+
+    const order = await Order.findById(req.params.id)
+      .populate("items.productId", "name")
+
+    if (!order) return res.status(404).json({ message: "Order not found" })
+
+    if (!["placed", "preparing"].includes(order.status)) {
+      return res.status(400).json({ message: "Can only modify placed or preparing orders" })
+    }
+
+    const removeSet = new Set(removeProductIds.map(String))
+
+    const remainingItems = order.items.filter(
+      item => !removeSet.has(item.productId._id?.toString() || item.productId.toString())
+    )
+
+    if (remainingItems.length === 0) {
+      // All items removed — cancel the order
+      order.status = "cancelled"
+      await order.save()
+
+      const io = req.app.get("io")
+      io.to("admin").emit("orderUpdated", order)
+      io.to(order.vendorId.toString()).emit("orderUpdated", order)
+
+      return res.json({
+        success: true,
+        cancelled: true,
+        message: "All items removed — order cancelled",
+        order
+      })
+    }
+
+    // Recalculate totals with remaining items
+    const itemsTotal  = remainingItems.reduce((sum, i) => sum + (i.price * i.quantity), 0)
+    const totalAmount = itemsTotal + (order.packagingCharge || 0) + (order.deliveryCharges || 0)
+
+    order.items      = remainingItems
+    order.itemsTotal = Math.round(itemsTotal)
+    order.totalAmount = Math.round(totalAmount)
+
+    await order.save()
+
+    const io = req.app.get("io")
+    io.to("admin").emit("orderUpdated", order)
+    io.to(order.vendorId.toString()).emit("orderUpdated", order)
+
+    res.json({
+      success: true,
+      cancelled: false,
+      removedCount: removeProductIds.length,
+      remainingCount: remainingItems.length,
+      newTotal: order.totalAmount,
+      message: "Items removed and order updated",
+      order
+    })
+
+  } catch (err) {
+    console.log("Remove items error:", err.message)
+    res.status(500).json({ message: "Failed to remove items" })
+  }
+})
+
 adminRouter.get("/order/:id", verifyAdmin, async (req, res) => {
   try {
 
@@ -1241,9 +1477,6 @@ adminRouter.patch("/order/:id", verifyAdmin, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
-
-
-
 
 
 module.exports = adminRouter

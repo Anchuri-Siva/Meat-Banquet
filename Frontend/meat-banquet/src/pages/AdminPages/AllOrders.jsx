@@ -148,6 +148,9 @@ function AllOrders() {
                   <div className="ao-section">
                     <p className="ao-section-label">Customer</p>
                     <p className="ao-section-val">{order.userId?.name || "—"}</p>
+                    <p className="ao-section-sub">
+                        📞 {order.deliveryAddress?.phoneNumber || order.userId?.phoneNumber || "—"}
+                    </p>
                   </div>
                   <div className="ao-section">
                     <p className="ao-section-label">Vendor</p>
