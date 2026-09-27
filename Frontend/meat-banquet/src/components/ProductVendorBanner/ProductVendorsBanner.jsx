@@ -1,26 +1,24 @@
 import { useEffect, useState } from 'react'
 import Axios from 'axios'
 import './ProductVendorBanner.css'
-import { Link } from 'react-router-dom'
 
 function ProductVendorsBanner({ productId, onVendorSelect, selectedVendorId, setHasVendors }) {
 
-    const [activeServingVendors, setActiveServingVendors] = useState([])
+    const [vendors, setVendors]         = useState([])
     const [lowestPrice, setLowestPrice] = useState(0)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading]         = useState(true)
 
-    useEffect(() => { 
+    useEffect(() => {
         const fetchVendors = async () => {
             try {
-                const response = await Axios.get(
+                const res = await Axios.get(
                     `${import.meta.env.VITE_Vendors_ProductId_Url}/${productId}`
                 )
-                const vendors = response.data.products || []
-                setActiveServingVendors(vendors)
-                setLowestPrice(response.data.lowestPrice) 
-                setHasVendors(vendors.length > 0)
-            } catch (error) {
-                console.log(error)
+                const list = res.data.products || []
+                setVendors(list)
+                setLowestPrice(res.data.lowestPrice)
+                setHasVendors(list.length > 0)
+            } catch {
                 setHasVendors(false)
             } finally {
                 setLoading(false)
@@ -29,108 +27,92 @@ function ProductVendorsBanner({ productId, onVendorSelect, selectedVendorId, set
         fetchVendors()
     }, [productId])
 
-    // ── NO AUTO-SELECT ───────────────────────────────────────
-    // Removed the useEffect that automatically called onVendorSelect
-    // with the lowest-price vendor. That was silently pushing a vendor
-    // into the cart whenever the user just viewed a product page.
-    // The user must explicitly tap a vendor card to select one.
+    if (loading) return (
+        <div className="pvb-skeleton">
+            {[1, 2].map(i => <div key={i} className="pvb-skeleton-card" />)}
+        </div>
+    )
 
-    if (!loading && activeServingVendors.length === 0) {
-        return (
-            <main className="container mt-4">
-                <h3 className="text-center" style={{ color: 'red', marginTop: '10px' }}>
-                    🚫 Currently no vendors available. You can add to cart and order later.
-                </h3>
-            </main>
-        )
-    }
+    if (vendors.length === 0) return (
+        <div className="pvb-empty">
+            <span className="pvb-empty-icon">🏪</span>
+            <p>No vendors available right now.</p>
+            <p className="pvb-empty-sub">Check back later or add to cart to order when a vendor is online.</p>
+        </div>
+    )
 
     return (
-        <main className="container mt-4 body">
-            {loading ? (
-                <h2 className="text-center">Loading vendors...</h2>
-            ) : (
-                <>
-                    <h2 className="mb-4 text-center text">
-                        Active vendors serving this product right now
-                    </h2>
+        <div className="pvb-list">
+            {vendors.map((v, idx) => {
+                const vid = v.vendorId._id
+                const isSelected = vid === selectedVendorId
+                const isBest = v.price === lowestPrice
+                const priceDiff = v.price - lowestPrice
 
-                    <div className="row g-3">
-                        {activeServingVendors.map((vendor) => (
-                            <div key={vendor.vendorId._id} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                                <div
-                                    className={`card h-100 shadow-sm ${vendor.vendorId._id === selectedVendorId ? 'selected' : ''}`}
-                                    onClick={() => onVendorSelect({
-                                        _id: vendor.vendorId._id,
-                                        shopName: vendor.vendorId.shopName,
-                                        price: vendor.price
-                                    })}
-                                    style={{ cursor: 'pointer' }}
-                                >
-                                    <img
-                                        src={vendor.vendorId?.shopImage}
-                                        alt={vendor.vendorId?.shopName}
-                                        className="card-img-top"
-                                        style={{ height: '180px', objectFit: 'cover' }}
-                                    />
-                                    <div className="card-body">
-                                        <h5 className="card-title">{vendor.vendorId.shopName}</h5>
-                                        <p className="card-text">
-                                            ₹{vendor.price}
-                                            {vendor.price === lowestPrice && (
-                                                <span style={{
-                                                    color: 'white',
-                                                    background: 'green',
-                                                    padding: '2px 6px',
-                                                    borderRadius: '6px',
-                                                    fontSize: '12px',
-                                                    marginLeft: '6px'
-                                                }}>
-                                                    BEST
-                                                </span>
-                                            )}
-                                            {vendor.price > lowestPrice && (
-                                                <span style={{ color: '#888' }}>
-                                                    {' '}+₹{vendor.price - lowestPrice}
-                                                </span>
-                                            )}
-                                        </p>
-                                        {/* ⭐ Rating Section */}
-                                        <div style={{ marginTop: '6px' }}>
-                                        {vendor.vendorId.totalRatings > 0 ? (
-                                            <span style={{ fontSize: '14px' }}>
-                                            ⭐ {vendor.vendorId.rating} ({vendor.vendorId.totalRatings})
-                                            </span>
-                                        ) : (
-                                            <span style={{
-                                            fontSize: '12px',
-                                            color: '#777',
-                                            background: '#f1f1f1',
-                                            padding: '2px 6px',
-                                            borderRadius: '6px'
-                                            }}>
-                                            ⭐ New
-                                            </span>
-                                        )}
-                                        </div>
+                return (
+                    <button
+                        key={vid}
+                        className={`pvb-card ${isSelected ? "pvb-card--selected" : ""}`}
+                        onClick={() => onVendorSelect({
+                            _id: vid,
+                            shopName: v.vendorId.shopName,
+                            name: v.vendorId.name,
+                            price: v.price
+                        })}
+                        type="button"
+                    >
+                        {/* Left — rank + selection indicator */}
+                        <div className="pvb-rank">
+                            {isSelected
+                                ? <span className="pvb-check">✓</span>
+                                : <span className="pvb-num">{idx + 1}</span>
+                            }
+                        </div>
 
-                                        <Link to={`/vendor/${vendor.vendorId?._id}`}>
-                                            <button
-                                                className="btn btn-sm w-100"
-                                                style={{ background: '#7A1E1E', color: 'white' }}
-                                                onClick={(e) => e.stopPropagation()}
-                                            >
-                                                View More
-                                            </button>
-                                        </Link>
-                                    </div>
-                                </div>
+                        {/* Center — shop info */}
+                        <div className="pvb-info">
+                            <div className="pvb-name-row">
+                                <span className="pvb-name">{v.vendorId.shopName}</span>
+                                {isBest && <span className="pvb-best">Best price</span>}
                             </div>
-                        ))}
-                    </div>
-                </>
-            )}
-        </main>
+
+                            <div className="pvb-meta">
+                                {/* Rating */}
+                                {v.vendorId.totalRatings > 0 ? (
+                                    <span className="pvb-meta-item pvb-meta-item--rating">
+                                        ⭐ {v.vendorId.rating?.toFixed(1)} ({v.vendorId.totalRatings})
+                                    </span>
+                                ) : (
+                                    <span className="pvb-meta-item pvb-meta-item--new">New shop</span>
+                                )}
+
+                                {/* Location */}
+                                {v.vendorId.shopAddress?.area && (
+                                    <span className="pvb-meta-item">
+                                        📍 {v.vendorId.shopAddress.area}
+                                    </span>
+                                )}
+
+                                {/* Timings */}
+                                {v.vendorId.timings?.openTime && (
+                                    <span className="pvb-meta-item">
+                                        🕐 {v.vendorId.timings.openTime}–{v.vendorId.timings.closeTime}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Right — price */}
+                        <div className="pvb-price-col">
+                            <span className="pvb-price">₹{v.price}</span>
+                            {priceDiff > 0 && (
+                                <span className="pvb-price-diff">+₹{priceDiff}</span>
+                            )}
+                        </div>
+                    </button>
+                )
+            })}
+        </div>
     )
 }
 

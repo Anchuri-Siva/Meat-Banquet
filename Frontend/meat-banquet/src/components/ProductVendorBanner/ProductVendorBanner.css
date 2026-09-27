@@ -1,138 +1,204 @@
-.body {
-  background: #f5f5f5;
+/* =============================================
+   ProductVendorBanner — vendor picker list
+   Mobile-first, no images, info-first
+============================================= */
+
+.pvb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-main {
-  padding: 0 16px;
+/* ── VENDOR CARD ─────────────────────────── */
+.pvb-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Nunito', sans-serif;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
 
-/* Heading */
-.text {
-  font-family: 'Poppins', sans-serif;
-  font-weight: 700;
-  font-size: 24px;
-  margin-bottom: 25px;
-  text-align: center;
+.pvb-card:hover {
+  border-color: #E23744;
+  box-shadow: 0 4px 16px rgba(226, 55, 68, 0.1);
 }
 
-/* Links */
-a {
-  text-decoration: none;
-}
-
-/* Image */
-.card-img-top {
-  height: 180px;
-  object-fit: cover;
-  border-radius: 8px 8px 0 0;
-}
-
-/* Card */
-.card {
-  border-radius: 12px;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  border: 2px solid transparent;
-}
-
-/* Hover */
-.card:hover {
-  transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* 🔥 SELECTED CARD (STRONG UI FEEDBACK) */
-.card.selected {
-  position: relative;
-  border: 2px solid #E23744 !important;
-  box-shadow: 0 8px 22px rgba(226, 55, 68, 0.35) !important;
-  transform: translateY(-4px);
-}
-
-/* 🔴 LEFT RED STRIP */
-.card.selected::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  height: 100%;
-  width:4 px;
-  background: #E23744;
-  border-radius: 12px 0 0 12px;
-}
-
-/* ✨ OPTIONAL: subtle background highlight */
-.card.selected .card-body {
+.pvb-card--selected {
+  border-color: #E23744;
   background: #fff5f6;
-}
-/* 
-.card.selected {
-  border: 2px solid #7A1E1E;
-  box-shadow: 0 0 12px rgba(122, 30, 30, 0.5);
-} */
-
-/* Click */
-.card:active {
-  transform: scale(0.97);
+  box-shadow: 0 4px 16px rgba(226, 55, 68, 0.15);
 }
 
-/* Price text */
-.card-text {
+.pvb-card:active {
+  transform: scale(0.99);
+}
+
+/* ── RANK / CHECK ────────────────────────── */
+.pvb-rank {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pvb-card--selected .pvb-rank {
+  background: #E23744;
+}
+
+.pvb-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: #888;
+}
+
+.pvb-check {
   font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+}
+
+/* ── INFO ────────────────────────────────── */
+.pvb-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pvb-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+
+.pvb-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1C1C1C;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pvb-best {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1BA672;
+  background: #e9f7f2;
+  padding: 2px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.pvb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pvb-meta-item {
+  font-size: 12px;
+  color: #686B78;
   font-weight: 500;
 }
 
-/* Button */
-.btn {
-  border-radius: 8px;
+.pvb-meta-item--rating {
+  color: #b8860b;
+  font-weight: 600;
+}
+
+.pvb-meta-item--new {
+  font-size: 11px;
+  color: #888;
+  background: #f4f4f5;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* ── PRICE ───────────────────────────────── */
+.pvb-price-col {
+  flex-shrink: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.pvb-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1C1C1C;
+}
+
+.pvb-card--selected .pvb-price {
+  color: #E23744;
+}
+
+.pvb-price-diff {
+  font-size: 11px;
+  color: #aaa;
+  font-weight: 600;
+}
+
+/* ── SKELETON ────────────────────────────── */
+.pvb-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pvb-skeleton-card {
+  height: 72px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: pvb-shimmer 1.4s ease-in-out infinite;
+  border-radius: 14px;
+}
+
+@keyframes pvb-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── EMPTY STATE ─────────────────────────── */
+.pvb-empty {
+  text-align: center;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pvb-empty-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.pvb-empty p {
   font-size: 14px;
-  padding: 6px 10px;
-  transition: all 0.2s ease;
+  font-weight: 700;
+  color: #1C1C1C;
+  margin: 0;
 }
 
-.btn:hover {
-  opacity: 0.9;
-}
-
-/* ---------- MOBILE RESPONSIVENESS ---------- */
-@media (max-width: 768px) {
-  .text {
-    font-size: 20px;
-  }
-
-  .card-img-top {
-    height: 150px;
-  }
-}
-
-@media (max-width: 576px) {
-  main {
-    padding: 0 10px;
-  }
-
-  .text {
-    font-size: 18px;
-    margin-bottom: 18px;
-  }
-
-  .card-img-top {
-    height: 130px;
-  }
-
-  .card-body {
-    padding: 10px;
-  }
-
-  .card-title {
-    font-size: 15px;
-  }
-
-  .card-text {
-    font-size: 14px;
-  }
-
-  .btn {
-    font-size: 13px;
-    padding: 5px;
-  }
+.pvb-empty-sub {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: #888 !important;
+  max-width: 260px;
+  line-height: 1.5;
 }

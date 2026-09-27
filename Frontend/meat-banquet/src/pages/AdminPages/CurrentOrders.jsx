@@ -447,6 +447,7 @@ function CurrentOrders() {
     return () => { if (socket) socket.disconnect(); };
   }, []);
 
+
   const updateStatus = async (id, status) => {
     try {
       await Axios.patch(
@@ -458,6 +459,11 @@ function CurrentOrders() {
     } catch (err) { console.log(err.message); }
   };
 
+  const handleCancelClick = async (order) => {
+    const confirmMsg = `Cancel order #${order._id.slice(-6).toUpperCase()}?\n\nThis cannot be undone.`
+    if (!window.confirm(confirmMsg)) return
+    await updateStatus(order._id, "cancelled")
+  }
   const openDispatch = async (order) => {
     setDispatchOrder(order);
     setLoadingAgents(true);
@@ -670,10 +676,10 @@ function CurrentOrders() {
                   )}
 
                   {!["delivered", "cancelled"].includes(order.status) && (
-                    <button className="co-btn co-btn--cancel" onClick={() => updateStatus(order._id, "cancelled")}>
-                      ✕ Cancel
-                    </button>
-                  )}
+                  <button className="co-btn co-btn--cancel" onClick={() => handleCancelClick(order)}>
+                    ✕ Cancel
+                  </button>
+                )}
                 </div>
 
               </div>
