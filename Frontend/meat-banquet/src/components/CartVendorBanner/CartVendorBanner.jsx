@@ -55,7 +55,7 @@ function CartVendorsBanner({ productId, onVendorSelect, selectedVendorId, setHas
 
             {!loading && (
                 <div className="cvb-list">
-                    {activeServingVendors?.map((vendor) => {
+                    {activeServingVendors?.map((vendor, idx) => {
                         const vid = vendor.vendorId._id
                         const isSelected = vid === selectedVendorId
                         const isBest = vendor.price === lowestPrice
@@ -70,14 +70,11 @@ function CartVendorsBanner({ productId, onVendorSelect, selectedVendorId, setHas
                                     onClose()
                                 }}
                             >
-                                <div className="cvb-avatar">
-                                    {vendor.vendorId?.shopImage ? (
-                                        <img src={vendor.vendorId.shopImage} alt={vendor.vendorId.shopName} />
-                                    ) : (
-                                        <span className="cvb-avatar-fallback">
-                                            {vendor.vendorId?.shopName?.[0]?.toUpperCase() || "V"}
-                                        </span>
-                                    )}
+                                <div className="cvb-rank">
+                                    {isSelected
+                                        ? <span className="cvb-check">✓</span>
+                                        : <span className="cvb-num">{idx + 1}</span>
+                                    }
                                 </div>
 
                                 <div className="cvb-info">

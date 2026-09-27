@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
 /* =============================================
-   CartVendorsBanner — matches ProductVendorBanner / CartMultiVendorBanner
+   CartVendorsBanner — matches ProductVendorBanner
 ============================================= */
 
 .cvb-page {
@@ -57,7 +57,7 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 14px 16px;
   background: #fff;
   border: 1.5px solid #e8e8e8;
   border-radius: 14px;
@@ -80,29 +80,32 @@
   transform: scale(0.99);
 }
 
-/* AVATAR */
-.cvb-avatar {
+/* RANK / CHECK — matches ProductVendorBanner exactly */
+.cvb-rank {
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  overflow: hidden;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   background: #f4f4f5;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.cvb-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.cvb-card--selected .cvb-rank {
+  background: #E23744;
 }
 
-.cvb-avatar-fallback {
-  font-size: 16px;
-  font-weight: 800;
+.cvb-num {
+  font-size: 13px;
+  font-weight: 700;
   color: #888;
+}
+
+.cvb-check {
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
 }
 
 /* INFO */
@@ -279,11 +282,6 @@
 @media (max-width: 480px) {
   .cvb-title {
     font-size: 15px;
-  }
-
-  .cvb-avatar {
-    width: 40px;
-    height: 40px;
   }
 
   .cvb-name {
