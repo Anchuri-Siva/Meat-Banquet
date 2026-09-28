@@ -70,7 +70,7 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                 <div className="cmv-empty">
                     <span className="cmv-empty-icon">🚫</span>
                     <p>No vendor is serving all the items you selected.</p>
-                    <p className="cmv-empty-sub">Try removing an item, or check back later.</p>
+                    <p className="cmv-empty-sub">Try removing an item, or check back later or call this number for help: 9948978547.</p>
                 </div>
             )}
 
