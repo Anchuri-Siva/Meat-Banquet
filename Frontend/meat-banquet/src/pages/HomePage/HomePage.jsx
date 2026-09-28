@@ -1,13 +1,10 @@
 import VendorsBanner from "../../components/VendorsBanner/VendorsBanner"
 import Axios from 'axios'
-import { Link, useLoaderData } from "react-router-dom"
+import { Link, useLoaderData, useNavigate } from "react-router-dom"
 import './HomePage.css'
 import Footer from "../Footer/Footer"
 import Logo from '../../assets/logo.png'
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
-
-
 
 function fixedWeightLabel(fw) {
   if (!fw) return ""
@@ -19,8 +16,6 @@ function fixedWeightLabel(fw) {
   return parts.join(" · ")
 }
 
-
-
 export const homeLoader = async ({ request }) => {
   const url = new URL(request.url)
   const category = url.searchParams.get("category") || "chicken"
@@ -29,19 +24,19 @@ export const homeLoader = async ({ request }) => {
     const response = await Axios.get(
       `${import.meta.env.VITE_LOWEST_PRODUCT_URL}?category=${category}`
     )
-    return {
-      products: response.data.products,
-      category
-    }
+    return { products: response.data.products, category }
   } catch (error) {
     console.log(error)
     return { products: [], category }
   }
 }
 
+const CATEGORIES = [
+  { key: "chicken", label: "Chicken", emoji: "🐔" },
+  { key: "mutton", label: "Mutton", emoji: "🐐" },
+]
 
 function HomePage() {
-
   const { products, category } = useLoaderData()
   const navigate = useNavigate()
 
@@ -49,26 +44,17 @@ function HomePage() {
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
-
   const [marketPrice, setMarketPrice] = useState(null)
 
-  useEffect(() => {
-  fetchReviews(1)
-  }, [])
-
-  useEffect(() => {
-    fetchMarketPrice(category)
-  }, [category])
+  useEffect(() => { fetchReviews(1) }, [])
+  useEffect(() => { fetchMarketPrice(category) }, [category])
 
   const fetchReviews = async (pageNum) => {
     try {
       setLoadingMore(true)
       const res = await Axios.get(`${import.meta.env.VITE_BASE_REVIEW_URL}/reviews?page=${pageNum}`)
-      if (pageNum === 1) {
-        setReviews(res.data.reviews)
-      } else {
-        setReviews(prev => [...prev, ...res.data.reviews])
-      }
+      if (pageNum === 1) setReviews(res.data.reviews)
+      else setReviews(prev => [...prev, ...res.data.reviews])
       setHasMore(res.data.hasMore)
     } catch (err) {
       console.log(err)
@@ -78,15 +64,14 @@ function HomePage() {
   }
 
   const fetchMarketPrice = async (category) => {
-  try {
-    const res = await Axios.get(
-      `${import.meta.env.VITE_BASE_URL}/market-price?category=${category}`
-    ) 
-    setMarketPrice(res.data)
-  } catch (err) {
-    console.log(err)
+    try {
+      setMarketPrice(null)
+      const res = await Axios.get(`${import.meta.env.VITE_BASE_URL}/market-price?category=${category}`)
+      setMarketPrice(res.data)
+    } catch (err) {
+      console.log(err)
+    }
   }
-}
 
   const handleLoadMore = () => {
     const nextPage = page + 1
@@ -94,219 +79,188 @@ function HomePage() {
     fetchReviews(nextPage)
   }
 
+  const catLabel = category.charAt(0).toUpperCase() + category.slice(1)
+
+  // ── market price derived values ──
+  let dir = "flat", delta = null, timeStr = null
+  if (marketPrice && marketPrice.todayPrice !== null) {
+    const { todayPrice, yesterdayPrice, updatedAt } = marketPrice
+    delta = yesterdayPrice != null ? +(todayPrice - yesterdayPrice).toFixed(2) : null
+    dir = delta === null || delta === 0 ? "flat" : delta > 0 ? "up" : "down"
+    timeStr = updatedAt
+      ? new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : null
+  }
+
   return (
     <>
-      <main className="container mt-4 body">
+      <main className="hp-page">
+        <div className="hp-inner">
 
-        {/* MARKET PRICE CARD */}
-{marketPrice && marketPrice.todayPrice !== null && (() => {
-  const { todayPrice, yesterdayPrice, updatedAt } = marketPrice
+          {/* ── INTRO ── */}
+          <section className="hp-intro">
+            <h1 className="hp-intro-title">Fresh meat from local vendors, delivered to your door</h1>
+            <div className="hp-intro-chips">
+              <span>✅ Compare vendors</span>
+              <span>💵 Pay on delivery</span>
+              <span>📈 Fair daily rates</span>
+            </div>
+          </section>
 
-  const delta =
-    yesterdayPrice != null
-      ? +(todayPrice - yesterdayPrice).toFixed(2)
-      : null
+          {/* ── MARKET PRICE ── */}
+          {marketPrice && marketPrice.todayPrice !== null ? (
+            <section className={`hp-market hp-market--${dir}`}>
+              <div className="hp-market-left">
+                <div className="hp-market-eyebrow">
+                  <span className="hp-live-dot" /> Today's rate
+                </div>
+                <h2 className="hp-market-title">{catLabel} market price</h2>
+                <p className="hp-market-note">
+                  Our prices follow the daily market rate, so you always know why they change.
+                </p>
+              </div>
 
-  const dir =
-    delta === null
-      ? 'price-flat'
-      : delta > 0
-      ? 'price-up'
-      : delta < 0
-      ? 'price-down'
-      : 'price-flat'
+              <div className="hp-market-right">
+                <div className="hp-market-price">
+                  <span className="hp-rupee">₹</span>
+                  <span className="hp-price-num">{marketPrice.todayPrice}</span>
+                  <span className="hp-per">/ kg</span>
+                </div>
 
-  const timeStr = updatedAt
-    ? new Date(updatedAt).toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    : null
+                {delta !== null && (
+                  <span className="hp-delta">
+                    {delta > 0 && `▲ ₹${delta} from yesterday`}
+                    {delta < 0 && `▼ ₹${Math.abs(delta)} from yesterday`}
+                    {delta === 0 && `— No change today`}
+                  </span>
+                )}
+                {timeStr && <span className="hp-updated">Updated {timeStr}</span>}
+              </div>
+            </section>
+          ) : (
+            <section className="hp-market hp-market--loading">
+              <div className="hp-skel hp-skel--a" />
+              <div className="hp-skel hp-skel--b" />
+            </section>
+          )}
 
-  return (
-
-    
-    <div className={`market-price-card ${dir}`}>
-
-      {/* LEFT */}
-      <div className="market-left">
-        <div className="market-eyebrow">
-          <span className="market-live-dot" />
-          Today's rate
-        </div>
-
-        <div className="market-title">
-          {category.charAt(0).toUpperCase() + category.slice(1)} market price
-        </div>
-
-        <div className="market-note">
-          We set our prices based on the daily market rate — so you always know why they change.
-        </div>
-      </div>
-
-      {/* RIGHT */}
-      <div className="market-right">
-        <div className="market-main">
-          <span className="market-rupee">₹</span>
-          <span className="today-price">{todayPrice}</span>
-          <span className="per-kg">/ kg</span>
-        </div>
-
-        {delta !== null && (
-          <div className="market-change">
-            {delta > 0 && `▲ ₹${delta} from yesterday`}
-            {delta < 0 && `▼ ₹${Math.abs(delta)} from yesterday`}
-            {delta === 0 && `━ No change today`}
+          {/* ── CATEGORY ── */}
+          <div className="hp-cats">
+            {CATEGORIES.map(c => (
+              <button
+                key={c.key}
+                className={`hp-cat ${category === c.key ? "hp-cat--active" : ""}`}
+                onClick={() => navigate(`/?category=${c.key}`)}
+              >
+                <span>{c.emoji}</span> {c.label}
+              </button>
+            ))}
           </div>
-        )}
 
-        {timeStr && (
-          <div className="market-updated">
-            Updated {timeStr}
+          {/* ── PRODUCTS ── */}
+          <div className="hp-section-head">
+            <h2 className="hp-section-title">{catLabel} cuts</h2>
+            <p className="hp-section-sub">Tap a product to compare vendors and prices</p>
           </div>
-        )}
-      </div>
 
-    </div>
-  )
-})()}
-
-
-  
-  {!marketPrice && (
-    <div className="market-price-card">
-      <p className="loading-text">Fetching latest market price...</p>
-    </div>
-  )}
-
-      <div className="category-filter">
-        <button
-          className={category === "chicken" ? "active" : ""}
-          onClick={() => navigate("/?category=chicken")}
-        >
-          Chicken
-        </button>
-
-        <button
-          className={category === "mutton" ? "active" : ""}
-          onClick={() => navigate("/?category=mutton")}
-        >
-          Mutton
-        </button>
-      </div>
-
- 
-
-        {/* PRODUCTS GRID */}
-        <div className="row g-3">
           {products && products.length > 0 ? (
-            products.map((product) => {
-              const isFixed = product.weightType === 'fixed'
-              const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
+            <div className="hp-grid">
+              {products.map((product) => {
+                const isFixed = product.weightType === 'fixed'
+                const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
+                const imgSrc = product.image
+                  ? (product.updatedAt ? `${product.image}?v=${new Date(product.updatedAt).getTime()}` : product.image)
+                  : Logo
 
-              return (
-                <div key={product.productId} className="col-12 col-sm-6 col-md-4 col-lg-3">
-                  <Link to={`/product/${product.productId}`}>
-                    <div className="card h-100 shadow-sm">
-                      <img
-                        src={product.image ? `${product.image}?v=${new Date(product.updatedAt).getTime()}` : Logo}
-                        alt={product.name}
-                        className="card-img-top"
-                        style={{ height: '180px', objectFit: 'cover' }}
-                      />
-                      <div className="card-body">
-                        <h5 className="card-title">{product.name}</h5>
+                return (
+                  <Link key={product.productId} to={`/product/${product.productId}`} className="hp-card">
+                    <div className="hp-card-img-wrap">
+                      <img src={imgSrc} alt={product.name} className="hp-card-img" loading="lazy" />
+                      <span className="hp-card-badge">{isFixed ? "Fixed pack" : "Fresh"}</span>
+                    </div>
 
-                        {isFixed ? (
-                          <>
-                            <p className="card-text text-muted">₹{product.lowestPrice} / pack</p>
-                            {weightInfo && (
-                              <p className="card-text" style={{ fontSize: '12px', color: '#888' }}>
-                                📦 {weightInfo}
-                              </p>
-                            )}
-                          </>
-                        ) : (
-                          <p className="card-text text-muted">
-                            Starting from ₹{(product.lowestPrice / 2).toFixed(0)} / 500g
+                    <div className="hp-card-body">
+                      <h3 className="hp-card-title">{product.name}</h3>
+
+                      {isFixed ? (
+                        <>
+                          <p className="hp-card-price">
+                            ₹{product.lowestPrice}<span> / pack</span>
                           </p>
-                        )}
+                          {weightInfo && <p className="hp-card-pack">📦 {weightInfo}</p>}
+                        </>
+                      ) : (
+                        <p className="hp-card-price">
+                          <em>From</em> ₹{(product.lowestPrice / 2).toFixed(0)}<span> / 500g</span>
+                        </p>
+                      )}
 
-                        <button
-                          className="btn btn-sm w-100"
-                          style={{ background: '#7A1E1E', color: 'white' }}
-                        >
-                          View Vendors
-                        </button>
-                      </div>
+                      <span className="hp-card-cta">View vendors →</span>
                     </div>
                   </Link>
-                </div>
-              )
-            })
+                )
+              })}
+            </div>
           ) : (
-            <h4>No products available</h4>
-          )}
-        </div>
-        
-
-        {/* REVIEWS SECTION */}
-        <div className="reviews-section">
-          <h4 className="section-label">Customer Reviews</h4>
-
-          <div className="reviews-grid">
-            {reviews.length > 0 ? (
-              reviews.map((rev) => (
-                <div key={rev._id} className="review-card">
-
-                  {/* TOP ROW — name + stars */}
-                  <div className="review-top">
-                    <span className="review-username">{rev.userId?.name || "User"}</span>
-                    <span className="review-stars">{"⭐".repeat(rev.rating)}</span>
-                  </div>
-
-                  {/* VENDOR NAME */}
-                  <p className="review-vendor">{rev.vendorId?.shopName}</p>
-
-                  {/* COMMENT */}
-                  {rev.comment && (
-                    <p className="review-text">"{rev.comment}"</p>
-                  )}
-
-                  {/* DATE */}
-                  <p className="review-date">
-                    {new Date(rev.createdAt).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric"
-                    })}
-                  </p>
-
-                </div>
-              ))
-            ) : (
-              <p className="reviews-empty">No reviews yet. Be the first to review!</p>
-            )}
-          </div>
-
-          {hasMore && (
-            <div className="reviews-load-more">
-              <button
-                onClick={handleLoadMore}
-                disabled={loadingMore}
-              >
-                {loadingMore ? "Loading..." : "See More Reviews"}
-              </button>
+            <div className="hp-empty">
+              <div className="hp-empty-icon">🥩</div>
+              <p>No products available right now</p>
             </div>
           )}
-        </div>
 
+          {/* ── REVIEWS ── */}
+          <section className="hp-reviews">
+            <div className="hp-section-head">
+              <h2 className="hp-section-title">What customers say</h2>
+            </div>
+
+            {reviews.length > 0 ? (
+              <div className="hp-reviews-grid">
+                {reviews.map((rev) => (
+                  <div key={rev._id} className="hp-review">
+                    <div className="hp-review-top">
+                      <div className="hp-review-avatar">
+                        {(rev.userId?.name || "U").charAt(0).toUpperCase()}
+                      </div>
+                      <div className="hp-review-who">
+                        <p className="hp-review-name">{rev.userId?.name || "User"}</p>
+                        <p className="hp-review-vendor">{rev.vendorId?.shopName}</p>
+                      </div>
+                      <span className="hp-review-stars">
+                        {"★".repeat(rev.rating)}<i>{"★".repeat(5 - rev.rating)}</i>
+                      </span>
+                    </div>
+
+                    {rev.comment && <p className="hp-review-text">“{rev.comment}”</p>}
+
+                    <p className="hp-review-date">
+                      {new Date(rev.createdAt).toLocaleDateString("en-GB", {
+                        day: "numeric", month: "short", year: "numeric"
+                      })}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="hp-reviews-empty">No reviews yet. Be the first to review!</p>
+            )}
+
+            {hasMore && reviews.length > 0 && (
+              <div className="hp-load-more">
+                <button onClick={handleLoadMore} disabled={loadingMore}>
+                  {loadingMore ? "Loading…" : "See more reviews"}
+                </button>
+              </div>
+            )}
+          </section>
+
+        </div>
       </main>
 
       <div className="active-serving-vendors">
         <VendorsBanner />
       </div>
-      
+
       <Footer />
     </>
   )
