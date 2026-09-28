@@ -1,506 +1,378 @@
-/* ============================================================
-   CheckOut — food delivery style, mobile-first
-   Consistent row system across Order Summary & Bill Summary
-   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+/* =============================================
+   CheckOut — scoped under .ck-page (no global resets)
+============================================= */
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+.ck-page {
+  --red: #E23744;
+  --red-dark: #c02535;
+  --red-light: #fef0f1;
+  --green: #1BA672;
+  --text: #1C1C1C;
+  --sub: #686B78;
+  --border: #EBEBEB;
+  --bg: #F4F4F5;
+  --footer-h: 76px;
 
-:root {
-  --red:        #E23744;
-  --red-light:  #fef0f1;
-  --green:      #1BA672;
-  --text:       #1C1C1C;
-  --sub:        #686B78;
-  --border:     #EBEBEB;
-  --bg:         #F4F4F5;
-  --card:       #FFFFFF;
-  --footer-h:   74px;
-  --font:       'Nunito', sans-serif;
-}
-
-/* ── PAGE ── */
-.co-page {
-  font-family: var(--font);
+  font-family: 'Nunito', sans-serif;
   background: var(--bg);
+  color: var(--text);
   min-height: 100vh;
   width: 100%;
-  max-width: 600px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 16px 12px calc(var(--footer-h) + 20px);
+  padding: 14px 12px calc(var(--footer-h) + 24px);
   overflow-x: hidden;
 }
 
+.ck-page *, .ck-page *::before, .ck-page *::after { box-sizing: border-box; }
+.ck-page h1, .ck-page h2, .ck-page h3, .ck-page p { margin: 0; }
+
+/* ── HEADER ── */
+.ck-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ck-back {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+  color: var(--text);
+}
+.ck-back:hover { border-color: var(--red); color: var(--red); }
+
+.ck-title { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.ck-subtitle { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 3px; }
+.ck-subtitle strong { color: var(--text); font-weight: 800; }
+
 /* ── CARD ── */
-.co-card {
-  background: var(--card);
-  border-radius: 14px;
+.ck-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
   padding: 18px 16px;
   margin-bottom: 12px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
-  width: 100%;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
 }
 
-.co-card--muted {
-  background: #fafafa;
-  box-shadow: none;
-  border: 1px solid var(--border);
-}
+.ck-card--muted { background: #fafafa; box-shadow: none; }
 
-/* ── CARD HEADER ── */
-.co-card-header {
+.ck-card-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.co-card-icon {
-  font-size: 18px;
-  line-height: 1;
-}
+.ck-card-icon { font-size: 18px; line-height: 1; }
+.ck-card-head h2 { font-size: 15px; font-weight: 800; flex: 1; }
+.ck-card-head h3 { font-size: 14px; font-weight: 700; color: var(--sub); }
 
-.co-card-header h2 {
-  font-size: 15px;
+.ck-card-count {
+  font-size: 11px;
   font-weight: 800;
-  color: var(--text);
-  letter-spacing: 0.1px;
-}
-
-.co-card-header h3 {
-  font-size: 14px;
-  font-weight: 700;
   color: var(--sub);
+  background: var(--bg);
+  padding: 3px 10px;
+  border-radius: 20px;
 }
 
-/* ── SHARED ROW SYSTEM ── */
-.co-item-block {
+/* ── ITEMS ── */
+.ck-items { display: flex; flex-direction: column; }
+
+.ck-item {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-.co-item-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 12px 0;
-}
-
-.co-row {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 9px 0;
+  gap: 12px;
+  padding: 10px 0;
   border-bottom: 1px solid #f2f2f2;
 }
+.ck-item:last-child { border-bottom: none; padding-bottom: 0; }
+.ck-item:first-child { padding-top: 0; }
 
-.co-row:last-child {
-  border-bottom: none;
+.ck-item-img {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #eee;
 }
 
-.co-row-label {
-  font-size: 13px;
-  color: var(--sub);
-  font-weight: 500;
-}
-
-.co-row-value {
-  font-size: 13px;
-  color: var(--text);
-  font-weight: 600;
-  text-align: right;
-  max-width: 60%;
-  word-break: break-word;
-}
-
-.co-row-value--bold {
-  font-weight: 800;
-  font-size: 14px;
-  color: var(--text);
-}
-
-.co-row-value--accent {
-  color: var(--red);
-  font-weight: 800;
-}
-
-.co-row--subtotal {
-  background: #fafafa;
-  border-radius: 8px;
-  padding: 10px 10px;
-  margin-top: 4px;
-  border-bottom: none !important;
-}
-
-.co-row--subtotal .co-row-label {
-  font-weight: 700;
-  color: var(--text);
-}
-
-.co-row--total {
-  padding: 12px 0 4px;
-  border-bottom: none !important;
-}
-
-.co-row--total span:first-child {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text);
-}
-
-.co-row--total .co-row-value--accent {
-  font-size: 17px;
-}
-
-.co-bill-dashed {
-  border-top: 1.5px dashed var(--border);
-  margin: 6px 0 2px;
-}
-
-.co-warn {
-  color: #f59e0b;
-  font-weight: 600;
-}
+.ck-item-body { flex: 1; min-width: 0; }
+.ck-item-name { font-size: 14px; font-weight: 800; line-height: 1.3; }
+.ck-item-meta { font-size: 12px; color: var(--sub); font-weight: 600; margin-top: 2px; }
+.ck-item-warn { font-size: 12px; color: #f59e0b; font-weight: 700; margin-top: 2px; }
+.ck-item-price { font-size: 15px; font-weight: 900; flex-shrink: 0; }
 
 /* ── ADDRESS CHIPS ── */
-.co-addr-chips {
+.ck-chips {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 
-.co-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 12px;
-  background: var(--card);
+.ck-chip {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  background: #fff;
   border: 1.5px solid var(--border);
   border-radius: 20px;
-  font-family: var(--font);
+  font-family: inherit;
   font-size: 12px;
   font-weight: 700;
   color: var(--sub);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
   white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
-
-.co-chip:hover {
-  border-color: var(--red);
-  color: var(--red);
-  background: var(--red-light);
-}
+.ck-chip:hover { border-color: var(--red); color: var(--red); background: var(--red-light); }
 
 /* ── FORM ── */
-.co-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
+.ck-form { display: flex; flex-direction: column; gap: 14px; }
 
-.co-field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-  min-width: 0; /* prevents flex children from overflowing */
-}
+.ck-field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
 
-.co-field label {
-  font-size: 12px;
-  font-weight: 700;
+.ck-field label {
+  font-size: 11px;
+  font-weight: 800;
   color: var(--sub);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.4px;
   text-transform: uppercase;
 }
 
-.co-required {
-  color: var(--red);
-}
+.ck-req { color: var(--red); }
 
-.co-field input {
+.ck-field input {
   width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
+  padding: 13px 14px;
   border: 1.5px solid var(--border);
-  border-radius: 10px;
-  font-family: var(--font);
-  font-size: 14px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;   /* 16px-ish avoids iOS zoom-on-focus */
   font-weight: 600;
   color: var(--text);
-  background: #fff;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  background: #fafafa;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
-
-.co-field input::placeholder {
-  color: #c4c4c4;
-  font-weight: 400;
-}
-
-.co-field input:focus {
+.ck-field input::placeholder { color: #bdbdc2; font-weight: 500; }
+.ck-field input:focus {
   outline: none;
+  background: #fff;
   border-color: var(--red);
   box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.1);
 }
 
-.co-field-row {
+.ck-help { font-size: 11px; color: #999; font-weight: 600; }
+
+.ck-field-row { display: flex; gap: 12px; }
+
+/* ── LOCATION NOTE ── */
+.ck-note {
   display: flex;
   gap: 12px;
-  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  background: linear-gradient(135deg, #f0f7ff, #f7f3ff);
+  border: 1px solid #d8e6fb;
+  border-radius: 14px;
 }
 
-/* ── POLICY TEXT ── */
-.co-policy-text {
+.ck-note-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.ck-note-body { flex: 1; min-width: 0; }
+
+.ck-note-title {
   font-size: 13px;
-  color: var(--sub);
-  line-height: 1.65;
-  font-weight: 500;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* ── STICKY FOOTER ── */
-.co-footer {
+.ck-note-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #3b5bdb;
+  background: #dbe4ff;
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.ck-note-text {
+  font-size: 12px;
+  color: #4a5068;
+  font-weight: 600;
+  line-height: 1.6;
+  margin-top: 5px;
+}
+
+.ck-note-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 16px;
+  background: #25D366;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.ck-note-btn:hover { background: #1ebe5a; color: #fff; }
+
+/* ── BILL ── */
+.ck-bill-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  padding: 7px 0;
+}
+
+.ck-bill-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--border);
+  font-size: 16px;
+  font-weight: 900;
+}
+.ck-bill-total span:last-child { color: var(--red); font-size: 20px; }
+
+.ck-pay-chip {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #14704e;
+  background: #e9f7f2;
+  border: 1px solid #b7e4d3;
+  border-radius: 10px;
+  padding: 9px;
+}
+
+/* ── POLICY ── */
+.ck-policy { font-size: 12px; color: var(--sub); line-height: 1.65; font-weight: 600; }
+
+/* ── FOOTER ── */
+.ck-footer {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  background: var(--card);
+  height: var(--footer-h);
+  background: #fff;
   border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.07);
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  height: var(--footer-h);
-  box-shadow: 0 -4px 20px rgba(0,0,0,0.07);
 }
 
-.co-footer-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 80px;
-}
+.ck-footer-total { display: flex; flex-direction: column; min-width: 78px; }
+.ck-footer-label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: 0.4px; }
+.ck-footer-amount { font-size: 19px; font-weight: 900; }
 
-.co-footer-label {
-  font-size: 11px;
-  color: var(--sub);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-}
-
-.co-footer-amount {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text);
-}
-
-.co-place-btn {
+.ck-place-btn {
   flex: 1;
+  min-width: 0;
   padding: 14px;
   background: var(--red);
   color: #fff;
   border: none;
-  border-radius: 10px;
-  font-family: var(--font);
+  border-radius: 12px;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 800;
   cursor: pointer;
-  letter-spacing: 0.2px;
-  transition: background 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s, transform 0.1s;
+}
+.ck-place-btn:hover:not(:disabled) { background: var(--red-dark); }
+.ck-place-btn:active:not(:disabled) { transform: scale(0.98); }
+.ck-place-btn:disabled { background: #e0e0e0; color: #999; cursor: not-allowed; }
+
+/* ── EMPTY ── */
+.ck-empty {
+  text-align: center;
+  background: #fff;
+  border: 1px dashed #d8d8dc;
+  border-radius: 20px;
+  padding: 48px 24px;
+  margin-top: 40px;
+}
+.ck-empty-icon { font-size: 48px; margin-bottom: 8px; }
+.ck-empty h2 { font-size: 19px; font-weight: 900; margin-bottom: 6px; }
+.ck-empty p { font-size: 14px; color: var(--sub); font-weight: 600; margin-bottom: 18px; }
+.ck-empty-btn {
+  display: inline-block;
+  background: var(--red);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
 }
 
-.co-place-btn:hover:not(:disabled) {
-  background: #c02535;
+/* ── SMALL MOBILE ── */
+@media (max-width: 360px) {
+  .ck-page { padding: 12px 10px calc(var(--footer-h) + 16px); }
+  .ck-card { padding: 14px 12px; border-radius: 14px; }
+  .ck-field-row { flex-direction: column; gap: 14px; }
+  .ck-item-img { width: 46px; height: 46px; }
+  .ck-footer { padding: 10px 12px; }
+  .ck-place-btn { font-size: 13px; padding: 12px 8px; }
 }
 
-.co-place-btn:disabled {
-  background: #e0e0e0;
-  color: #aaa;
-  cursor: not-allowed;
-}
-
-/* ── TABLET 480px+ ── */
+/* ── TABLET+ ── */
 @media (min-width: 480px) {
-  .co-page {
-    padding: 20px 20px calc(var(--footer-h) + 24px);
-  }
-
-  .co-card {
-    padding: 20px 20px;
-  }
-
-  .co-row-label,
-  .co-row-value {
-    font-size: 14px;
-  }
-
-  .co-footer {
-    padding: 12px 20px;
-  }
+  .ck-page { padding: 20px 16px calc(var(--footer-h) + 28px); }
+  .ck-card { padding: 20px; }
 }
 
-/* ── DESKTOP 768px+ ── */
+/* ── DESKTOP: footer matches content width ── */
 @media (min-width: 768px) {
-  .co-page {
-    max-width: 640px;
-    padding: 28px 0 calc(var(--footer-h) + 32px);
-  }
-
-  .co-card {
-    border-radius: 16px;
-    padding: 22px 24px;
-  }
-
-  .co-card-header h2 {
-    font-size: 16px;
-  }
-
-  /* Footer matches content width and stays centered */
-  .co-footer {
+  .ck-page { padding: 28px 0 calc(var(--footer-h) + 36px); }
+  .ck-title { font-size: 26px; }
+  .ck-footer {
     width: 640px;
     left: 50%;
+    right: auto;
     transform: translateX(-50%);
-    border-radius: 14px 14px 0 0;
-    padding: 12px 28px;
-  }
-}
-
-/* ── LARGE SCREEN (1024px+) ── */
-@media (min-width: 1024px) {
-  .co-page {
-    max-width: 900px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 30px 20px calc(var(--footer-h) + 40px);
-
-    /* ✅ REMOVE GRID */
-    display: block;
-  }
-
-  /* ✅ REMOVE ALL GRID POSITIONING */
-  .co-page > section,
-  .co-addr-chips {
-    width: 100%;
-  }
-
-  /* ✅ BILL SUMMARY behaves like mobile (normal flow) */
-  .co-page > section:nth-child(4) {
-    position: static;
-  }
-
-  /* ✅ FOOTER centered & full width */
-  .co-footer {
-    width: 900px;
-    max-width: 900px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: 14px 14px 0 0;
-    padding: 12px 28px;
-  }
-
-  /* ✅ BUTTON same feel as mobile but bigger */
-  .co-place-btn {
-    flex: 1;
-    font-size: 16px;
-    padding: 16px 24px;
-  }
-
-  .co-footer-amount {
-    font-size: 20px;
-  }
-}
-
-/* ── SMALL MOBILE (320px & below) ── */
-@media (max-width: 320px) {
-  /* FIX 320px: no horizontal scroll, full width */
-  html, body {
-    overflow-x: hidden;
-    width: 100%;
-  }
-
-  .co-page {
-    width: 100%;
-    max-width: 100%;
-    padding: 12px 10px calc(var(--footer-h) + 16px);
-    overflow-x: hidden;
-  }
-
-  .co-card {
-    padding: 14px 12px;
-    border-radius: 12px;
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .co-card-header h2 {
-    font-size: 14px;
-  }
-
-  .co-row {
-    padding: 7px 0;
-  }
-
-  .co-row-label {
-    font-size: 12px;
-  }
-
-  .co-row-value {
-    font-size: 12px;
-    max-width: 55%;
-  }
-
-  .co-row-value--bold {
-    font-size: 13px;
-  }
-
-  .co-row--subtotal {
-    padding: 8px;
-  }
-
-  .co-field input {
-    padding: 10px 12px;
-    font-size: 13px;
-    width: 100%;
-  }
-
-  .co-field label {
-    font-size: 11px;
-  }
-
-  .co-addr-chips {
-    gap: 6px;
-  }
-
-  .co-chip {
-    padding: 6px 10px;
-    font-size: 11px;
-  }
-
-  /* FIX 320px: footer fills full screen width, no centering transform */
-  .co-footer {
-    left: 0;
-    right: 0;
-    width: 100%;
-    transform: none;
-    height: 64px;
-    padding: 10px 12px;
-    border-radius: 0;
-  }
-
-  .co-footer-summary {
-    min-width: 64px;
-  }
-
-  .co-footer-amount {
-    font-size: 16px;
-  }
-
-  .co-place-btn {
-    padding: 12px;
-    font-size: 14px;
+    border-radius: 16px 16px 0 0;
+    padding: 12px 24px;
   }
 }

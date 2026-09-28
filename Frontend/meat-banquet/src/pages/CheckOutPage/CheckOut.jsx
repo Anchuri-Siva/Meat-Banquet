@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useCart } from '../../context/CartContext'
 import './CheckOut.css'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate, useLocation, Link } from 'react-router-dom'
 import Axios from 'axios'
 
 function fixedWeightLabel(fw) {
@@ -14,15 +14,13 @@ function fixedWeightLabel(fw) {
   return parts.join(" · ")
 }
 
+const EMPTY_ADDRESS = { phoneNumber: "", street: "", area: "", city: "", pincode: "" }
+
 function CheckOut() {
   const navigate = useNavigate()
   const location = useLocation()
   const { cart: contextCart, totalAmount: contextTotal, clearCart } = useCart()
 
-  // ── BUY NOW vs CART flow ─────────────────────────────────
-  // When the user clicks "Buy Now" on the dedicated page, we
-  // receive a buyNowCart via navigation state.  In that case we
-  // render ONLY that single item instead of the full cart.
   const isBuyNow   = location.state?.from === 'buyNow'
   const buyNowCart = location.state?.buyNowCart ?? []
 
@@ -33,12 +31,11 @@ function CheckOut() {
 
   const [address, setAddress] = useState(() => {
     const saved = localStorage.getItem("checkoutAddress")
-    return saved ? JSON.parse(saved) : {
-      phoneNumber: "", street: "", area: "", city: "", pincode: ""
-    }
+    return saved ? JSON.parse(saved) : EMPTY_ADDRESS
   })
-
   const [profileAddress, setProfileAddress] = useState(null)
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const isPlacingRef = useRef(false)
 
   useEffect(() => {
     localStorage.setItem("checkoutAddress", JSON.stringify(address))
@@ -68,26 +65,27 @@ function CheckOut() {
 
   const handleChange = (e) => setAddress({ ...address, [e.target.name]: e.target.value })
 
-  // Packaging charge
- const packagingCharge = cart.reduce((total, item) => {
-
-    if (item.weightType === 'fixed') {
-      return total + 10
-    }
-
-    // variable products
+  const packagingCharge = cart.reduce((total, item) => {
+    if (item.weightType === 'fixed') return total + 10
     return total + (item.quantity * 10)
-
   }, 0)
 
   const deliveryCharge = 20
   const finalAmount = totalAmount + packagingCharge + deliveryCharge
 
-  const canPlaceOrder =
-    address.phoneNumber?.length === 10 &&
-    address.area !== "" &&
-    cart.length > 0 &&
-    cart[0].vendorId
+  const phoneOk = address.phoneNumber?.length === 10
+  const areaOk = address.area !== ""
+  const canPlaceOrder = phoneOk && areaOk && cart.length > 0 && cart[0]?.vendorId
+
+  const vendorName = cart[0]?.vendorShopName
+
+  // Optional: set VITE_SUPPORT_WHATSAPP=91XXXXXXXXXX (country code + number, digits only)
+  const supportWhatsapp = import.meta.env.VITE_SUPPORT_WHATSAPP
+  const waLink = supportWhatsapp
+    ? `https://wa.me/${supportWhatsapp}?text=${encodeURIComponent(
+        "Hello, I have placed an order on Meat Banquet. Sharing my current location to help with delivery."
+      )}`
+    : null
 
   const handlePlaceOrder = () => {
     const token = localStorage.getItem("token")
@@ -98,11 +96,6 @@ function CheckOut() {
     }
     createOrder()
   }
-
-
-  
-  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
-  const isPlacingRef = useRef(false)
 
   const createOrder = async () => {
     if (isPlacingRef.current) return
@@ -143,199 +136,215 @@ function CheckOut() {
       setIsPlacingOrder(false)
     }
   }
+
+  // Empty state (skipped while an order is being placed, since clearCart empties the cart)
+  if (cart.length === 0 && !isPlacingOrder) {
+    return (
+      <div className="ck-page">
+        <div className="ck-empty">
+          <div className="ck-empty-icon">🛒</div>
+          <h2>Nothing to check out</h2>
+          <p>Your cart is empty. Add some items and come back.</p>
+          <Link to="/" className="ck-empty-btn">Browse products</Link>
+        </div>
+      </div>
+    )
+  }
+
+  const buttonLabel = isPlacingOrder
+    ? "Placing order…"
+    : !cart[0]?.vendorId
+    ? "Choose a vendor first"
+    : !phoneOk
+    ? "Enter a 10-digit phone number"
+    : !areaOk
+    ? "Enter your area"
+    : "Place Order →"
+
   return (
-    <>
-      <div className="co-page">
+    <div className="ck-page">
 
-        {/* ── ORDER SUMMARY ── */}
-        <section className="co-card">
-          <div className="co-card-header">
-            <span className="co-card-icon">🛒</span>
-            <h2>Order Summary</h2>
-          </div>
+      {/* ── HEADER ── */}
+      <div className="ck-header">
+        <button className="ck-back" onClick={() => navigate(-1)} aria-label="Go back">←</button>
+        <div>
+          <h1 className="ck-title">Checkout</h1>
+          {vendorName && <p className="ck-subtitle">Ordering from <strong>{vendorName}</strong></p>}
+        </div>
+      </div>
 
-          {cart.map((item, idx) => {
+      {/* ── ORDER SUMMARY ── */}
+      <section className="ck-card">
+        <div className="ck-card-head">
+          <span className="ck-card-icon">🛒</span>
+          <h2>Your order</h2>
+          <span className="ck-card-count">{cart.length} item{cart.length > 1 ? "s" : ""}</span>
+        </div>
+
+        <div className="ck-items">
+          {cart.map((item) => {
             const isFixed = item.weightType === 'fixed'
             const weightInfo = isFixed ? fixedWeightLabel(item.fixedWeight) : null
 
             return (
-              <div key={item.productId} className="co-item-block">
-                {idx > 0 && <div className="co-item-divider" />}
+              <div key={item.productId} className="ck-item">
+                {item.image && <img src={item.image} alt={item.name} className="ck-item-img" />}
 
-                <div className="co-row">
-                  <span className="co-row-label">Product</span>
-                  <span className="co-row-value co-row-value--bold">{item.name}</span>
+                <div className="ck-item-body">
+                  <p className="ck-item-name">{item.name}</p>
+                  <p className="ck-item-meta">
+                    {isFixed
+                      ? `1 pack${weightInfo ? ` · ${weightInfo}` : ""}`
+                      : `${item.quantity} kg × ₹${item.price}`}
+                  </p>
+                  {!item.vendorShopName && <p className="ck-item-warn">No vendor selected</p>}
                 </div>
 
-                <div className="co-row">
-                  <span className="co-row-label">Vendor</span>
-                  <span className="co-row-value">
-                    {item.vendorShopName || <span className="co-warn">No vendor selected</span>}
-                  </span>
-                </div>
-
-                {isFixed ? (
-                  <>
-                    {weightInfo && (
-                      <div className="co-row">
-                        <span className="co-row-label">Pack Info</span>
-                        <span className="co-row-value">{weightInfo}</span>
-                      </div>
-                    )}
-                    <div className="co-row">
-                      <span className="co-row-label">Type</span>
-                      <span className="co-row-value">Fixed Pack (Qty: 1)</span>
-                    </div>
-                    <div className="co-row">
-                      <span className="co-row-label">Price</span>
-                      <span className="co-row-value">₹{item.price}</span>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="co-row">
-                      <span className="co-row-label">Quantity</span>
-                      <span className="co-row-value">{item.quantity} kg</span>
-                    </div>
-                    <div className="co-row">
-                      <span className="co-row-label">Rate</span>
-                      <span className="co-row-value">₹{item.price}/kg</span>
-                    </div>
-                  </>
-                )}
-
-                <div className="co-row co-row--subtotal">
-                  <span className="co-row-label">Subtotal</span>
-                  <span className="co-row-value co-row-value--accent">₹{item.price * item.quantity}</span>
-                </div>
+                <span className="ck-item-price">₹{item.price * item.quantity}</span>
               </div>
             )
           })}
-        </section>
+        </div>
+      </section>
 
-        {/* ── ADDRESS OPTIONS ── */}
-        <div className="co-addr-chips">
-          <button className="co-chip" onClick={() => {
-            if (profileAddress) setAddress(prev => ({ ...prev, ...profileAddress }))
-            else alert("No saved profile address found")
-          }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            Profile Address
-          </button>
-          <button className="co-chip" onClick={() => {
-            const saved = localStorage.getItem("lastUsedAddress")
-            if (saved) setAddress(JSON.parse(saved))
-            else alert("No previous address found")
-          }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
-            Last Used
-          </button>
-          <button className="co-chip" onClick={() => setAddress({ phoneNumber: "", street: "", area: "", city: "", pincode: "" })}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            New Address
-          </button>
+      {/* ── DELIVERY ADDRESS ── */}
+      <section className="ck-card">
+        <div className="ck-card-head">
+          <span className="ck-card-icon">📍</span>
+          <h2>Delivery address</h2>
         </div>
 
-        {/* ── DELIVERY ADDRESS ── */}
-        <section className="co-card">
-          <div className="co-card-header">
-            <span className="co-card-icon">📍</span>
-            <h2>Delivery Address</h2>
-          </div>
-          <div className="co-form">
-            <div className="co-field">
-              <label>Phone Number <span className="co-required">*</span></label>
-              <input
-                type="tel"
-                name="phoneNumber"
-                placeholder="10-digit mobile number"
-                value={address.phoneNumber || ""}
-                onChange={(e) => {
-                  const n = e.target.value.replace(/\D/g, "")
-                  setAddress({ ...address, phoneNumber: n })
-                }}
-                maxLength={10}
-              />
-            </div>
-            <div className="co-field">
-              <label>Street</label>
-              <input type="text" name="street" placeholder="House no., Street name" value={address.street || ""} onChange={handleChange} />
-            </div>
-            <div className="co-field">
-              <label>Area <span className="co-required">*</span></label>
-              <input type="text" name="area" placeholder="Colony / Area / Locality" value={address.area || ""} onChange={handleChange} />
-            </div>
-            <div className="co-field-row">
-              <div className="co-field">
-                <label>City</label>
-                <input type="text" name="city" placeholder="City" value={address.city || ""} onChange={handleChange} />
-              </div>
-              <div className="co-field">
-                <label>Pincode</label>
-                <input type="text" name="pincode" placeholder="Pincode" value={address.pincode || ""} onChange={handleChange} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── BILL SUMMARY ── */}
-        <section className="co-card">
-          <div className="co-card-header">
-            <span className="co-card-icon">🧾</span>
-            <h2>Bill Summary</h2>
-          </div>
-          <div className="co-item-block">
-            <div className="co-row">
-              <span className="co-row-label">Item Total</span>
-              <span className="co-row-value">₹{totalAmount}</span>
-            </div>
-            <div className="co-row">
-              <span className="co-row-label">Packaging Charges</span>
-              <span className="co-row-value">₹{packagingCharge}</span>
-            </div>
-            <div className="co-row">
-              <span className="co-row-label">Delivery Charges</span>
-              <span className="co-row-value">₹{deliveryCharge}</span>
-            </div>
-            <div className="co-bill-dashed" />
-            <div className="co-row co-row--total">
-              <span>Total To Pay</span>
-              <span className="co-row-value--accent">₹{finalAmount}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* ── CANCELLATION POLICY ── */}
-        <section className="co-card co-card--muted">
-          <div className="co-card-header">
-            <span className="co-card-icon">ℹ️</span>
-            <h3>Cancellation Policy</h3>
-          </div>
-          <p className="co-policy-text">
-            Cancellation rules depend on the vendor. Please verify your order before confirming.
-            Payment should be made only after checking your order at delivery.
-          </p>
-        </section>
-
-        {/* ── PLACE ORDER ── */}
-        <div className="co-footer">
-          <div className="co-footer-summary">
-            <span className="co-footer-label">Total</span>
-            <span className="co-footer-amount">₹{finalAmount}</span>
-          </div>
+        <div className="ck-chips">
           <button
-            className="co-place-btn"
-            disabled={!canPlaceOrder || isPlacingOrder}
-            onClick={handlePlaceOrder}
+            type="button"
+            className="ck-chip"
+            onClick={() => {
+              if (profileAddress) setAddress(prev => ({ ...prev, ...profileAddress }))
+              else alert("No saved profile address found")
+            }}
           >
-            {isPlacingOrder ? "Placing Order..." :
-            !canPlaceOrder ? "Fill required fields" :
-            "Place Order →"}
+            👤 Profile address
+          </button>
+          <button
+            type="button"
+            className="ck-chip"
+            onClick={() => {
+              const saved = localStorage.getItem("lastUsedAddress")
+              if (saved) setAddress(JSON.parse(saved))
+              else alert("No previous address found")
+            }}
+          >
+            🕘 Last used
+          </button>
+          <button type="button" className="ck-chip" onClick={() => setAddress(EMPTY_ADDRESS)}>
+            ＋ New
           </button>
         </div>
 
+        <div className="ck-form">
+          <div className="ck-field">
+            <label>Phone number <span className="ck-req">*</span></label>
+            <input
+              type="tel"
+              inputMode="numeric"
+              name="phoneNumber"
+              placeholder="10-digit mobile number"
+              value={address.phoneNumber || ""}
+              onChange={(e) => setAddress({ ...address, phoneNumber: e.target.value.replace(/\D/g, "") })}
+              maxLength={10}
+            />
+            <span className="ck-help">Our delivery partner may call this number.</span>
+          </div>
+
+          <div className="ck-field">
+            <label>Street</label>
+            <input type="text" name="street" placeholder="House no., street name" value={address.street || ""} onChange={handleChange} />
+          </div>
+
+          <div className="ck-field">
+            <label>Area <span className="ck-req">*</span></label>
+            <input type="text" name="area" placeholder="Colony / area / locality" value={address.area || ""} onChange={handleChange} />
+          </div>
+
+          <div className="ck-field-row">
+            <div className="ck-field">
+              <label>City</label>
+              <input type="text" name="city" placeholder="City" value={address.city || ""} onChange={handleChange} />
+            </div>
+            <div className="ck-field">
+              <label>Pincode</label>
+              <input type="text" inputMode="numeric" name="pincode" placeholder="Pincode" value={address.pincode || ""} onChange={handleChange} />
+            </div>
+          </div>
+        </div>
+
+        {/* ── LOCATION NOTE ── */}
+        <div className="ck-note">
+          <div className="ck-note-icon">📌</div>
+          <div className="ck-note-body">
+            <p className="ck-note-title">Help us find you faster <span className="ck-note-tag">Optional</span></p>
+            <p className="ck-note-text">
+              Live location tracking is not available on our platform yet. Once your order is placed,
+              you may share your current location on WhatsApp with your delivery partner. This helps
+              them locate your address more easily and reach you smoothly. Your location is used only
+              for this delivery.
+            </p>
+            {waLink && (
+              <a className="ck-note-btn" href={waLink} target="_blank" rel="noopener noreferrer">
+                Open WhatsApp
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ── BILL ── */}
+      <section className="ck-card">
+        <div className="ck-card-head">
+          <span className="ck-card-icon">🧾</span>
+          <h2>Bill summary</h2>
+        </div>
+
+        <div className="ck-bill-row"><span>Item total</span><span>₹{totalAmount}</span></div>
+        <div className="ck-bill-row"><span>Packaging charges</span><span>₹{packagingCharge}</span></div>
+        <div className="ck-bill-row"><span>Delivery charges</span><span>₹{deliveryCharge}</span></div>
+
+        <div className="ck-bill-total">
+          <span>Total to pay</span>
+          <span>₹{finalAmount}</span>
+        </div>
+
+        <div className="ck-pay-chip">💵 Pay on delivery</div>
+      </section>
+
+      {/* ── POLICY ── */}
+      <section className="ck-card ck-card--muted">
+        <div className="ck-card-head">
+          <span className="ck-card-icon">ℹ️</span>
+          <h3>Cancellation policy</h3>
+        </div>
+        <p className="ck-policy">
+          Cancellation rules depend on the vendor. Please verify your order before confirming.
+          Payment should be made only after checking your order at delivery.
+        </p>
+      </section>
+
+      {/* ── STICKY FOOTER ── */}
+      <div className="ck-footer">
+        <div className="ck-footer-total">
+          <span className="ck-footer-label">Total</span>
+          <span className="ck-footer-amount">₹{finalAmount}</span>
+        </div>
+        <button
+          className="ck-place-btn"
+          disabled={!canPlaceOrder || isPlacingOrder}
+          onClick={handlePlaceOrder}
+        >
+          {buttonLabel}
+        </button>
       </div>
-    </>
+
+    </div>
   )
 }
 
