@@ -5,281 +5,286 @@ import "./OrderDetails.css";
 function fixedWeightLabel(fw) {
   if (!fw) return "";
   const parts = [];
-  if (fw.minWeight && fw.maxWeight)
-    parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`);
+  if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`);
   else if (fw.minWeight) parts.push(`${fw.minWeight}g`);
   else if (fw.maxWeight) parts.push(`${fw.maxWeight}g`);
   if (fw.pieces) parts.push(`${fw.pieces} pcs`);
   return parts.join(" · ");
 }
 
-const statusSteps = [
-  "placed",
-  "preparing",
-  "out for delivery",
-  "delivered" 
+const STEPS = [
+  { key: "placed", label: "Placed" },
+  { key: "preparing", label: "Preparing" },
+  { key: "out for delivery", label: "On the way" },
+  { key: "delivered", label: "Delivered" },
 ];
 
+const STATUS_TEXT = {
+  placed: "Order placed",
+  preparing: "Being prepared",
+  "out for delivery": "On the way",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
 
+const SUPPORT_PHONE = import.meta.env.VITE_SUPPORT_PHONE || "9948978547";
+
+function getItemLabel(item) {
+  const product = item.productId || {};
+  const type = item.weightType || product.weightType || "variable";
+  const qty = item.quantity || 0;
+
+  if (type === "fixed") {
+    const fw = item.fixedWeight || product.fixedWeight;
+    const info = fixedWeightLabel(fw);
+    return info ? `1 pack · ${info}` : "1 pack";
+  }
+  return `${qty} ${product.unit || "kg"}`;
+}
 
 function OrderDetails() {
+  const [orders, setOrders] = useState([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
+  const [expanded, setExpanded] = useState({});
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [orders, setOrders] = useState([]);
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const res = await Axios.get(import.meta.env.VITE_Order_Details_Url, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const ordersData = res.data?.myorders || [];
+
+        const updated = await Promise.all(
+          ordersData.map(async (order) => {
+            // only delivered orders can be reviewed, so skip the check for the rest
+            if (order.status !== "delivered") return { ...order, reviewed: false };
+            try {
+              const check = await Axios.get(
+                import.meta.env.VITE_BASE_REVIEW_URL + `/review/check/${order._id}`,
+                { headers: { Authorization: `Bearer ${token}` } }
+              );
+              return { ...order, reviewed: check.data.reviewed };
+            } catch {
+              return { ...order, reviewed: false };
+            }
+          })
+        );
+        setOrders(updated);
+      } catch (err) {
+        console.log(err.response?.data?.message);
+      } finally {
+        setLoadingOrders(false);
+      }
+    };
+    fetchOrders();
+  }, []);
 
   const submitReview = async () => {
     if (!rating) return;
-
     try {
-      setLoading(true);
-
+      setSubmitting(true);
       const token = localStorage.getItem("token");
-
       await Axios.post(
         import.meta.env.VITE_BASE_REVIEW_URL + "/review",
-        {
-          orderId: selectedOrder._id,
-          rating,
-          comment
-        },
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
+        { orderId: selectedOrder._id, rating, comment },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
-      alert("✅ Thanks for your feedback!");
-
-      // update UI
       setOrders((prev) =>
-        prev.map((o) =>
-          o._id === selectedOrder._id ? { ...o, reviewed: true } : o
-        )
+        prev.map((o) => (o._id === selectedOrder._id ? { ...o, reviewed: true } : o))
       );
-
       setSelectedOrder(null);
       setComment("");
       setRating(5);
-
     } catch (err) {
-      alert(err.response?.data?.message || "Error");
+      alert(err.response?.data?.message || "Could not submit review");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
-  useEffect(() => {
-  const fetchOrders = async () => {
-    try {
-      const token = localStorage.getItem("token");
+  const toggle = (id) => setExpanded((p) => ({ ...p, [id]: !p[id] }));
 
-      const res = await Axios.get(
-        import.meta.env.VITE_Order_Details_Url,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-
-      const ordersData = res.data?.myorders || [];
-
-      // 🔥 Check review status for each order
-      const updatedOrders = await Promise.all(
-        ordersData.map(async (order) => {
-          try {
-            const check = await Axios.get(
-              import.meta.env.VITE_BASE_REVIEW_URL + `/review/check/${order._id}`,
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
-
-            return {
-              ...order,
-              reviewed: check.data.reviewed
-            };
-          } catch {
-            return { ...order, reviewed: false };
-          }
-        })
-      );
-
-      setOrders(updatedOrders);
-
-    } catch (err) {
-      console.log(err.response?.data?.message);
-    }
-  };
-
-  fetchOrders();
-}, []);
-
-  const getStatusClass = (status) => {
-    const clean = status?.toLowerCase().trim().replace(/\s+/g, "-");
-    return `status-badge ${clean}`;
-  };
-
-  const getStepStatus = (current, step) => {
-    const currentIndex = statusSteps.indexOf(current);
-    const stepIndex = statusSteps.indexOf(step);
-
-    if (current === "cancelled") return "cancelled";
-
-    if (stepIndex < currentIndex) return "completed";
-    if (stepIndex === currentIndex) return "active";
-    return "pending";
-  };
+  const stepIndex = (status) => STEPS.findIndex((s) => s.key === status);
 
   return (
-  <div className="od-wrapper">
-    <h1 className="od-title">Your Orders</h1>
-    {!orders || orders.length === 0 ? (
-      <p className="od-empty">No orders yet. Start shopping! 🛒</p>
-    ) : (
-      <div className="od-list">
-        {orders.map((order) => {
-          let itemsTotal = 0;
-          return (
-            <div className="od-card" key={order._id}>
-              <div className="od-top">
-                <div>
-                  <p className="od-order-id">#{(order._id || "").slice(-8).toUpperCase()}</p>
-                  <p className="od-vendor-name">{order.vendorId?.shopName}</p>
+    <div className="od-wrapper">
+      <div className="od-head">
+        <h2 className="od-title">Your orders</h2>
+        {orders.length > 0 && <span className="od-count">{orders.length}</span>}
+      </div>
+
+      {loadingOrders ? (
+        <div className="od-list">
+          {[1, 2].map((i) => <div key={i} className="od-skeleton" />)}
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="od-empty">
+          <div className="od-empty-icon">🛍️</div>
+          <p className="od-empty-title">No orders yet</p>
+          <p className="od-empty-sub">Your orders will show up here once you place one.</p>
+        </div>
+      ) : (
+        <div className="od-list">
+          {orders.map((order) => {
+            const items = order.items || [];
+            const itemsTotal = items.reduce((s, i) => s + (i.price || 0) * (i.quantity || 0), 0);
+            const cancelled = order.status === "cancelled";
+            const current = stepIndex(order.status);
+            const isOpen = !!expanded[order._id];
+            const address = [
+              order.deliveryAddress?.street, order.deliveryAddress?.area,
+              order.deliveryAddress?.city, order.deliveryAddress?.pincode,
+            ].filter(Boolean).join(", ");
+
+            return (
+              <div className="od-card" key={order._id}>
+
+                {/* TOP */}
+                <div className="od-top">
+                  <div className="od-top-left">
+                    <p className="od-vendor">{order.vendorId?.shopName || "Order"}</p>
+                    <p className="od-meta">
+                      #{(order._id || "").slice(-8).toUpperCase()} ·{" "}
+                      {order.createdAt
+                        ? new Date(order.createdAt).toLocaleDateString("en-GB", {
+                            day: "numeric", month: "short",
+                          }) + ", " +
+                          new Date(order.createdAt).toLocaleTimeString("en-GB", {
+                            hour: "2-digit", minute: "2-digit",
+                          })
+                        : "N/A"}
+                    </p>
+                  </div>
+                  <span className={`od-badge od-badge--${(order.status || "").replace(/\s+/g, "-")}`}>
+                    {STATUS_TEXT[order.status] || order.status}
+                  </span>
                 </div>
-                <span className={`od-badge ${order.status?.toLowerCase().replace(/\s+/g, "-")}`}>
-                  {order.status}
-                </span>
-              </div>
 
-              <div className="od-tracker">
-                {order.status === "cancelled" ? (
-                  <div className="od-cancelled-box">Order Cancelled</div>
+                {/* TRACKER */}
+                {cancelled ? (
+                  <div className="od-cancelled">✕ This order was cancelled</div>
                 ) : (
-                  statusSteps.map((step, index) => (
-                    <div className="od-step" key={index}>
-                      <div className={`od-circle ${getStepStatus(order.status, step)}`} />
-                      <p className="od-step-label">{step}</p>
-                    </div>
-                  ))
+                  <div className="od-tracker">
+                    {STEPS.map((step, i) => {
+                      const state = i < current ? "done" : i === current ? "active" : "todo";
+                      return (
+                        <div key={step.key} className={`od-step od-step--${state}`}>
+                          <div className="od-dot">{state === "done" ? "✓" : ""}</div>
+                          <p className="od-step-label">{step.label}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
-              </div>
 
-              <div className="od-items">
-  {order.items?.map((item, i) => {
-    const qty = item.quantity || 0;
-    const price = item.price || 0;
-    const product = item.productId || {};
+                {/* SUMMARY LINE */}
+                <button className="od-toggle" onClick={() => toggle(order._id)}>
+                  <span>
+                    {items.length} item{items.length !== 1 ? "s" : ""} ·{" "}
+                    <strong>₹{order.totalAmount}</strong>
+                  </span>
+                  <span className="od-toggle-link">
+                    {isOpen ? "Hide details ▴" : "View details ▾"}
+                  </span>
+                </button>
 
-    const itemTotal = qty * price;
-    itemsTotal += itemTotal;
+                {/* DETAILS */}
+                {isOpen && (
+                  <div className="od-details">
+                    <div className="od-items">
+                      {items.map((item, i) => (
+                        <div className="od-item" key={i}>
+                          <div className="od-item-info">
+                            <p className="od-item-name">{item.productId?.name || "Item"}</p>
+                            <p className="od-item-meta">
+                              {getItemLabel(item)} · ₹{item.price}
+                            </p>
+                          </div>
+                          <p className="od-item-price">₹{(item.price || 0) * (item.quantity || 0)}</p>
+                        </div>
+                      ))}
+                    </div>
 
-    let label = "";
+                    <div className="od-bill">
+                      <div className="od-bill-row"><span>Items total</span><span>₹{itemsTotal}</span></div>
+                      <div className="od-bill-row"><span>Delivery</span><span>₹{order.deliveryCharges || 0}</span></div>
+                      <div className="od-bill-row"><span>Packaging</span><span>₹{order.packagingCharge || 0}</span></div>
+                      <div className="od-bill-total"><span>Total</span><span>₹{order.totalAmount}</span></div>
+                    </div>
 
-    // ✅ FIXED WEIGHT
-    if (product.weightType === "fixed") {
-      label = `${qty} × ${fixedWeightLabel(product.fixedWeight)}`;
-    } 
-    // ✅ VARIABLE WEIGHT
-    else {
-      label = `${qty} ${product.unit || "kg"}`;
-    }
+                    {address && (
+                      <div className="od-address">
+                        <span>📍</span>
+                        <p>{address}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
 
-    return (
-      <div className="od-item-row" key={i}>
-        <div>
-              <p className="od-item-name">{product?.name}</p>
+                {/* ACTIONS */}
+                <div className="od-actions">
+                  <a className="od-help" href={`tel:${SUPPORT_PHONE}`}>📞 Need help?</a>
 
-              {/* ✅ UPDATED META */}
-              <p className="od-item-meta">
-                {label} × ₹{price}
-              </p>
-              </div>
-
-              <p className="od-item-price">₹{itemTotal}</p>
+                  {order.status === "delivered" &&
+                    (!order.reviewed ? (
+                      <button className="od-review-btn" onClick={() => setSelectedOrder(order)}>
+                        ⭐ Rate order
+                      </button>
+                    ) : (
+                      <span className="od-reviewed">✓ Reviewed</span>
+                    ))}
+                </div>
               </div>
             );
           })}
         </div>
+      )}
 
-              <div className="od-bill">
-                <div className="od-bill-row"><span>Items Total</span><span>₹{itemsTotal}</span></div>
-                <div className="od-bill-row"><span>Delivery</span><span>₹{order.deliveryCharges || 0}</span></div>
-                <div className="od-bill-row"><span>Packaging</span><span>₹{order.packagingCharge || 0}</span></div>
-                <div className="od-bill-total"><span>Total</span><strong>₹{order.totalAmount}</strong></div>
-              </div>
-              <p className="od-contact">
-                📞 Order enquiry: <a href="tel:9948978547">9948978547</a>
-              </p>
-              {order.status === "delivered" && (
-                <>
-                  {!order.reviewed ? (
-                    <button
-                      className="od-review-btn"
-                      onClick={() => setSelectedOrder(order)}
-                    >
-                      ⭐ Give Review
-                    </button>
-                  ) : (
-                    <p style={{ color: "green", fontSize: "13px", marginTop: "8px" }}>
-                      ⭐ Thanks for your review
-                    </p>
-                  )}
-                </>
-              )}
+      {/* REVIEW MODAL */}
+      {selectedOrder && (
+        <div className="od-modal" onClick={() => setSelectedOrder(null)}>
+          <div className="od-modal-box" onClick={(e) => e.stopPropagation()}>
+            <h3>How was your order?</h3>
+            <p className="od-modal-sub">{selectedOrder.vendorId?.shopName}</p>
 
-              <p className="od-address">
-                {[order.deliveryAddress?.street, order.deliveryAddress?.area,
-                  order.deliveryAddress?.city, order.deliveryAddress?.pincode]
-                  .filter(Boolean).join(", ")}
-              </p>
-              <p className="od-date">{order.createdAt 
-                  ? new Date(order.createdAt).toLocaleString("en-GB") 
-                  : "N/A"}</p>
+            <div className="od-stars">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  className={`od-star ${star <= rating ? "od-star--on" : ""}`}
+                  onClick={() => setRating(star)}
+                  aria-label={`${star} star${star > 1 ? "s" : ""}`}
+                >
+                  ★
+                </button>
+              ))}
             </div>
-          );
-        })}
-      </div>
-    )}
-    {selectedOrder && (
-      <div className="review-modal">
-        <div className="review-box">
-          <h3>Rate your order</h3>
 
-          {/* ⭐ Stars */}
-          <div className="stars">
-            {[1,2,3,4,5].map((star) => (
-              <span
-                key={star}
-                onClick={() => setRating(star)}
-                style={{
-                  cursor: "pointer",
-                  fontSize: "24px",
-                  color: star <= rating ? "gold" : "gray"
-                }}
-              >
-                ★
-              </span>
-            ))}
-          </div>
+            <textarea
+              placeholder="Tell us more (optional)"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              rows={3}
+            />
 
-          {/* Comment */}
-          <textarea
-            placeholder="Write your feedback (optional)"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
-
-          <div className="review-actions">
-            <button onClick={() => setSelectedOrder(null)}>
-              Cancel
-            </button>
-
-            <button onClick={submitReview} disabled={loading}>
-              {loading ? "Submitting..." : "Submit"}
-            </button>
+            <div className="od-modal-actions">
+              <button className="od-btn-ghost" onClick={() => setSelectedOrder(null)}>Cancel</button>
+              <button className="od-btn-red" onClick={submitReview} disabled={submitting}>
+                {submitting ? "Submitting…" : "Submit"}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    )}
-  </div>
-);
+      )}
+    </div>
+  );
 }
 
 export default OrderDetails;
