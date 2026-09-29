@@ -37,6 +37,8 @@ const corsOptions = {
 app.use(cors(corsOptions))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+const compression = require('compression')
+app.use(compression())
 
 
 // SOCKET.IO

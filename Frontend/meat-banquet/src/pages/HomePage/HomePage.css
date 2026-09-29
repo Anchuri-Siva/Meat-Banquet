@@ -243,3 +243,22 @@
   .hp-card-img { height: 180px; }
   .hp-card-title { font-size: 15px; }
 }
+
+.hp-card--oos {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.hp-card--oos .hp-card-img {
+  filter: grayscale(60%);
+}
+
+.hp-card-badge--oos {
+  background: #fff;
+  color: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.hp-card--oos .hp-card-cta {
+  color: var(--sub);
+}

@@ -5,6 +5,7 @@ import './HomePage.css'
 import Footer from "../Footer/Footer"
 import Logo from '../../assets/logo.png'
 import { useEffect, useState } from "react"
+import { optimizeImage } from '../../utils/optimizeImage'
 
 function fixedWeightLabel(fw) {
   if (!fw) return ""
@@ -158,55 +159,74 @@ function HomePage() {
           </div>
 
           {/* ── PRODUCTS ── */}
-          <div className="hp-section-head">
-            <h2 className="hp-section-title">{catLabel} cuts</h2>
-            <p className="hp-section-sub">Tap a product to compare vendors and prices</p>
+<div className="hp-section-head">
+  <h2 className="hp-section-title">{catLabel} cuts</h2>
+  <p className="hp-section-sub">Tap a product to compare vendors and prices</p>
+</div>
+
+{products && products.length > 0 ? (
+  <div className="hp-grid">
+    {products.map((product) => {
+      const isFixed = product.weightType === 'fixed'
+      const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
+      const outOfStock = product.inStock === false
+
+      const imgSrc = product.image
+        ? `${optimizeImage(product.image, 400)}${product.updatedAt ? `?v=${new Date(product.updatedAt).getTime()}` : ''}`
+        : Logo
+
+      const cardBody = (
+        <>
+          <div className="hp-card-img-wrap">
+            <img src={imgSrc} alt={product.name} className="hp-card-img" loading="lazy" />
+            {outOfStock ? (
+              <span className="hp-card-badge hp-card-badge--oos">Out of stock</span>
+            ) : (
+              <span className="hp-card-badge">{isFixed ? "Fixed pack" : "Fresh"}</span>
+            )}
           </div>
 
-          {products && products.length > 0 ? (
-            <div className="hp-grid">
-              {products.map((product) => {
-                const isFixed = product.weightType === 'fixed'
-                const weightInfo = isFixed ? fixedWeightLabel(product.fixedWeight) : null
-                const imgSrc = product.image
-                  ? (product.updatedAt ? `${product.image}?v=${new Date(product.updatedAt).getTime()}` : product.image)
-                  : Logo
+          <div className="hp-card-body">
+            <h3 className="hp-card-title">{product.name}</h3>
 
-                return (
-                  <Link key={product.productId} to={`/product/${product.productId}`} className="hp-card">
-                    <div className="hp-card-img-wrap">
-                      <img src={imgSrc} alt={product.name} className="hp-card-img" loading="lazy" />
-                      <span className="hp-card-badge">{isFixed ? "Fixed pack" : "Fresh"}</span>
-                    </div>
+            {isFixed ? (
+              <>
+                <p className="hp-card-price">
+                  ₹{product.lowestPrice}<span> / pack</span>
+                </p>
+                {weightInfo && <p className="hp-card-pack">📦 {weightInfo}</p>}
+              </>
+            ) : (
+              <p className="hp-card-price">
+                <em>From</em> ₹{(product.lowestPrice / 2).toFixed(0)}<span> / 500g</span>
+              </p>
+            )}
 
-                    <div className="hp-card-body">
-                      <h3 className="hp-card-title">{product.name}</h3>
+            <span className="hp-card-cta">
+              {outOfStock ? "Notify me when back" : "View vendors →"}
+            </span>
+          </div>
+        </>
+      )
 
-                      {isFixed ? (
-                        <>
-                          <p className="hp-card-price">
-                            ₹{product.lowestPrice}<span> / pack</span>
-                          </p>
-                          {weightInfo && <p className="hp-card-pack">📦 {weightInfo}</p>}
-                        </>
-                      ) : (
-                        <p className="hp-card-price">
-                          <em>From</em> ₹{(product.lowestPrice / 2).toFixed(0)}<span> / 500g</span>
-                        </p>
-                      )}
-
-                      <span className="hp-card-cta">View vendors →</span>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          ) : (
-            <div className="hp-empty">
-              <div className="hp-empty-icon">🥩</div>
-              <p>No products available right now</p>
-            </div>
-          )}
+      return outOfStock ? (
+        <div key={product.productId} className="hp-card hp-card--oos">
+          {cardBody}
+        </div>
+      ) : (
+        <Link key={product.productId} to={`/product/${product.productId}`} className="hp-card">
+          {cardBody}
+        </Link>
+      )
+    })}
+  </div>
+) : (
+  <div className="hp-empty">
+    <div className="hp-empty-icon">🥩</div>
+    <p>No products available right now</p>
+  </div>
+)}
+          
 
           {/* ── REVIEWS ── */}
           <section className="hp-reviews">

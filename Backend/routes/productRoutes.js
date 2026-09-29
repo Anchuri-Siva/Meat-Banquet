@@ -4,7 +4,7 @@ const Product = require('../models/Product')
 const Vendor = require('../models/Vendor')
 const { authenticateVendor } = require('../middleware/authmiddleware')
 const upload = require("../middleware/upload")
-const {lowestCache, invalidateCache} = require('../utils/cache')
+const {getLowestCache, setLowestCache, invalidateCache} = require('../utils/cache')
 const MarketPrice = require('../models/MarketPrice')
 const { calculatePrice } = require('../utils/priceCalculator')
 
@@ -108,24 +108,20 @@ productRoutes.get('/allproducts', async (req, res) => {
 // ─── LOWEST PRICE ────────────────────────────────────────────
 productRoutes.get('/lowest', async (req, res) => {
     try {
-        const { category } = req.query   // 👈 NEW
+        const category = (req.query.category || 'chicken').toLowerCase()
 
-        // ── serve cache ONLY if no filter ─────────────────
-        if (!category && lowestCache.data && Date.now() - lowestCache.at < lowestCache.TTL) {
+        const cached = getLowestCache(category)
+        if (cached) {
             return res.status(200).json({
                 message: "Products with lowest price.",
-                Count: lowestCache.data.length,
-                products: lowestCache.data
+                Count: cached.length,
+                products: cached
             })
         }
 
         const matchStage = {
-            "vendor.status": "approved"
-        }
-
-        // 👇 APPLY CATEGORY FILTER
-        if (category) {
-            matchStage.category = category.toLowerCase()
+            "vendor.status": "approved",
+            category
         }
 
         const products = await Product.aggregate([
@@ -139,19 +135,21 @@ productRoutes.get('/lowest', async (req, res) => {
             },
             { $unwind: "$vendor" },
 
-            {
-                $match: matchStage
-            },
+            { $match: matchStage },
 
             {
                 $addFields: {
                     normalizedName: {
                         $toLower: { $trim: { input: "$name" } }
-                    }
+                    },
+                    // out of stock ONLY when no vendor marks this product available —
+                    // a vendor being closed right now (isActive: false) does NOT count as out of stock
+                    inStock: "$isAvailable"
                 }
             },
 
-            { $sort: { price: 1, updatedAt: -1 } },
+            // in-stock vendor's doc sorts first within each name group, then cheapest, then freshest
+            { $sort: { inStock: -1, price: 1, updatedAt: -1 } },
 
             {
                 $group: {
@@ -163,6 +161,7 @@ productRoutes.get('/lowest', async (req, res) => {
                     weightType: { $first: "$weightType" },
                     fixedWeight: { $first: "$fixedWeight" },
                     lowestPrice: { $first: "$price" },
+                    inStock: { $first: "$inStock" },
                     updatedAt: { $max: "$updatedAt" }
                 }
             },
@@ -177,6 +176,7 @@ productRoutes.get('/lowest', async (req, res) => {
                     weightType: 1,
                     fixedWeight: 1,
                     lowestPrice: 1,
+                    inStock: 1,
                     updatedAt: 1
                 }
             },
@@ -184,11 +184,7 @@ productRoutes.get('/lowest', async (req, res) => {
             { $sort: { name: 1 } }
         ])
 
-        // cache only non-filtered
-        if (!category) {
-            lowestCache.data = products
-            lowestCache.at = Date.now()
-        }
+        setLowestCache(category, products)
 
         res.status(200).json({
             message: "Products with lowest price.",
