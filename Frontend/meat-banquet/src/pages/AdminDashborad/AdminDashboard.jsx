@@ -1,7 +1,7 @@
-import React, { useState,useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Axios from "axios";
-import { messaging } from "../../firebase";   // adjust path if needed
+import { messaging } from "../../firebase";
 import { getToken } from "firebase/messaging";
 
 import AdminNavbar from "./AdminNavbar";
@@ -20,10 +20,27 @@ import AdminReviews from "../AdminPages/AdminReviews";
 import DeliveryAgentManagement from "../AdminPages/AgentManagement";
 import DeliveryAgentSettlements from "../AdminPages/AgentSettlements";
 
+import ProductManagement from "../AdminPages/ProductManagement";
+
+
+
 import "./AdminDashboard.css";
 
-function AdminDashboard() {
+const PAGE_TITLES = {
+  currentOrders: "Current Orders",
+  allOrders: "All Orders",
+  revenue: "Revenue",
+  settlements: "Vendor Settlements",
+  earnings: "My Earnings",
+  vendors: "Vendor Management",
+  newVendor: "Add Vendor",
+  customers: "Customers",
+  reviews: "Reviews",
+  agents: "Delivery Agents",
+  agentSettlements: "Agent Settlements",
+};
 
+function AdminDashboard() {
   const location = useLocation();
 
   const params = new URLSearchParams(location.search);
@@ -44,35 +61,27 @@ function AdminDashboard() {
       case "reviews": return <AdminReviews />;
       case "agents": return <DeliveryAgentManagement />;
       case "agentSettlements": return <DeliveryAgentSettlements />;
+      case "products": return <ProductManagement />;
       default: return <CurrentOrders />;
     }
   };
-  
+
   const requestPermission = async () => {
     try {
       const permission = await Notification.requestPermission();
-
       if (permission === "granted") {
         const token = await getToken(messaging, {
           vapidKey: "BFQMAv20DwvYjM4K0dCfdX5giCLNErBB0SH7LgmpUMoVrDx3i_i6m9VguQDUiqdn2XwXxKC-9vCfFHr6IYEgQhs"
         });
-
-        console.log("🔥 ADMIN TOKEN:", token);
         await saveFCMToken(token);
-
-        // 👉 Next step: send to backend
-      } else {
-        console.log("❌ Permission denied");
       }
     } catch (err) {
       console.log(err);
     }
   };
-  useEffect(() => {
-    requestPermission();
-  }, []);
 
-    // After you get the FCM token, send it to backend
+  useEffect(() => { requestPermission(); }, []);
+
   const saveFCMToken = async (fcmToken) => {
     try {
       const adminToken = localStorage.getItem("adminToken");
@@ -81,33 +90,31 @@ function AdminDashboard() {
         { fcmToken },
         { headers: { Authorization: `Bearer ${adminToken}` } }
       );
-      console.log("✅ FCM token saved to backend");
     } catch (err) {
       console.log("❌ Failed to save FCM token:", err.message);
     }
   };
 
- 
   return (
     <div className="ad-page">
-    <div className="admin-dashboard-container">
+      <div className="admin-dashboard-container">
 
-      <AdminNavbar />
+        <AdminNavbar />
 
-      <div className="dashboard-layout">
+        <div className="dashboard-layout">
+          <AdminSidebar activePage={activePage} setActivePage={setActivePage} />
 
-        <AdminSidebar
-          activePage={activePage}
-          setActivePage={setActivePage}
-        />
-
-        <div className="dashboard-content">
-          {renderPage()}
+          <div className="dashboard-content">
+            <div className="dc-header">
+              <h1 className="dc-title">{PAGE_TITLES[activePage] || "Dashboard"}</h1>
+            </div>
+            <div className="dc-body">
+              {renderPage()}
+            </div>
+          </div>
         </div>
 
       </div>
-
-    </div>
     </div>
   );
 }

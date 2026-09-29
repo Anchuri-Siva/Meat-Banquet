@@ -2,8 +2,42 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./AdminDashboard.css";
 
-function AdminSidebar({ activePage, setActivePage }) {
+const NAV_GROUPS = [
+  {
+    label: "Orders",
+    items: [
+      { key: "currentOrders", label: "Current Orders", icon: "📦" },
+      { key: "allOrders", label: "All Orders", icon: "🧾" },
+    ],
+  },
+  {
+    label: "Finance",
+    items: [
+      { key: "revenue", label: "Revenue", icon: "💰" },
+      { key: "settlements", label: "Vendor Settlements", icon: "💼" },
+      { key: "earnings", label: "My Earnings", icon: "💸" },
+      { key: "agentSettlements", label: "Agent Settlements", icon: "💳" },
+    ],
+  },
+  {
+    label: "Network",
+    items: [
+      { key: "products", label: "Product Management", icon: "📦" },
+      { key: "vendors", label: "Vendor Management", icon: "🏪" },
+      { key: "newVendor", label: "Add Vendor", icon: "➕" },
+      { key: "agents", label: "Delivery Agents", icon: "🚚" },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      { key: "customers", label: "Customers", icon: "👥" },
+      { key: "reviews", label: "Reviews", icon: "⭐" },
+    ],
+  },
+];
 
+function AdminSidebar({ activePage, setActivePage }) {
   const navigate = useNavigate();
 
   const handleNav = (page) => {
@@ -13,83 +47,23 @@ function AdminSidebar({ activePage, setActivePage }) {
 
   return (
     <div className="admin-sidebar">
-
-      <ul>
-
-        <li
-          className={activePage === "currentOrders" ? "active-menu" : ""}
-          onClick={() => handleNav("currentOrders")}
-        >
-          📦 Current Orders
-        </li>
-
-        <li
-          className={activePage === "allOrders" ? "active-menu" : ""}
-          onClick={() => handleNav("allOrders")}
-        >
-          🧾 All Orders
-        </li>
-
-        <li
-          className={activePage === "revenue" ? "active-menu" : ""}
-          onClick={() => handleNav("revenue")}
-        >
-          💰 Revenue
-        </li>
-        <li 
-          className={activePage === "settlements" ? "active-menu" : ""}
-          onClick={() => handleNav("settlements")}
-        >
-          💼 Vendor Settlements
-        </li>
-
-        <li
-          className={activePage === "earnings" ? "active-menu" : ""}
-          onClick={() => handleNav("earnings")}
-        >
-          💸 My Earnings
-        </li>
-
-        <li
-          className={activePage === "vendors" ? "active-menu" : ""}
-          onClick={() => handleNav("vendors")}
-        >
-          🏪 Vendor Management
-        </li>
-        <li
-        className={activePage === "agents" ? "active-menu" : ""}
-        onClick={() => handleNav("agents")}
-        >
-          🚚 Delivery Agents Management
-        </li>
-        <li
-          className={activePage === "agentSettlements" ? "active-menu" : ""}
-          onClick={() => handleNav("agentSettlements")}
-        >
-          💳 Agent Settlements
-        </li>
-        <li
-          className={activePage === "newVendor" ? "active-menu" : ""}
-          onClick={() => handleNav("newVendor")}
-        >
-          ➕ Add Vendor
-        </li>
-
-        <li
-          className={activePage === "customers" ? "active-menu" : ""}
-          onClick={() => handleNav("customers")}
-        >
-          👥 Customers
-        </li>
-      <li
-        className={activePage === "reviews" ? "active-menu" : ""}
-        onClick={() => handleNav("reviews")}
-      >
-        ⭐ Reviews
-      </li>
-      
-      </ul>
-
+      {NAV_GROUPS.map((group) => (
+        <div className="as-group" key={group.label}>
+          <p className="as-group-label">{group.label}</p>
+          <ul>
+            {group.items.map((item) => (
+              <li
+                key={item.key}
+                className={activePage === item.key ? "active-menu" : ""}
+                onClick={() => handleNav(item.key)}
+              >
+                <span className="as-icon">{item.icon}</span>
+                <span className="as-text">{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }

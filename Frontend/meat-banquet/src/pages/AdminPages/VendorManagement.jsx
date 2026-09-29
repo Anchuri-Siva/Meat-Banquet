@@ -32,9 +32,11 @@ function VendorManagement() {
   const [saving, setSaving]                   = useState(false);
   const [deleting, setDeleting]               = useState(null);
   const [vendorImage, setVendorImage]         = useState(null);
+  const [pendingCount, setPendingCount] = useState(0);
 
   const token = localStorage.getItem("adminToken");
 
+   // re-check whenever the vendor list changes (e.g. after an approve/reject)
   // ─── FETCH VENDORS ───────────────────────────────────────────
   const fetchVendors = async () => {
     try {
@@ -52,6 +54,21 @@ function VendorManagement() {
   };
 
   useEffect(() => { fetchVendors(); }, [activeTab]);
+
+  useEffect(() => {
+    const fetchPendingCount = async () => {
+      try {
+        const res = await Axios.get(
+          `${import.meta.env.VITE_GET_PENDING_VENDORS_URL}?status=pending`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        setPendingCount((res.data.data || []).length);
+      } catch (err) {
+        console.log(err.message);
+      }
+    };
+    fetchPendingCount();
+  }, [vendors]);
 
   // ─── VENDOR STATUS UPDATE ────────────────────────────────────
   const updateVendorStatus = async (id, status) => {
@@ -261,6 +278,9 @@ function VendorManagement() {
             onClick={() => setActiveTab(tab)}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
+            {tab === "pending" && pendingCount > 0 && (
+              <span className="vm-tab-badge">{pendingCount}</span>
+            )}
           </button>
         ))}
       </div>

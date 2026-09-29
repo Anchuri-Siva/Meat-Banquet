@@ -728,6 +728,29 @@ adminRouter.get("/available-agents", verifyAdmin, async (req, res) => {
     }
 })
 
+// ─── ADMIN: LIST ALL PRODUCTS (with vendor info, filters) ─────
+adminRouter.get("/products", verifyAdmin, async (req, res) => {
+  try {
+    const { search, category, vendorId, stock } = req.query
+
+    const query = {}
+    if (search) query.name = { $regex: search, $options: "i" }
+    if (category && category !== "all") query.category = category
+    if (vendorId && vendorId !== "all") query.vendorId = vendorId
+    if (stock === "in") query.isAvailable = true
+    if (stock === "out") query.isAvailable = false
+
+    const products = await Product.find(query)
+      .populate("vendorId", "shopName name status isActive")
+      .sort({ updatedAt: -1 })
+
+    res.json({ success: true, data: products })
+  } catch (err) {
+    console.log("Admin products list error:", err.message)
+    res.status(500).json({ message: "Failed to fetch products" })
+  }
+})
+
 // ── ASSIGN ORDER TO AGENT, OR ADMIN SELF-DELIVERS ───────────
 adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
     try {
