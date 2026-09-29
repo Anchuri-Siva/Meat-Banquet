@@ -189,6 +189,55 @@ router.post('/update-profile', authenticateUser, async (req,res)=>{
     }
 })
 
+router.post('/google-login', async (req, res) => {
+    try {
+        const admin = require('../FirebaseAdmin')  // adjust path to match your project structure
+        const { idToken } = req.body
+
+        if (!idToken) {
+            return res.status(400).json({ message: "idToken is required" })
+        }
+
+        const decoded = await admin.auth().verifyIdToken(idToken)
+        const { email, name } = decoded
+
+        if (!email) {
+            return res.status(400).json({ message: "Google account has no email" })
+        }
+
+        let user = await User.findOne({ email })
+
+        if (!user) {
+            // New user via Google — password field is required by the schema,
+            // so store a random hash the user will never need or use.
+            const randomPassword = crypto.randomBytes(24).toString('hex')
+            const hash = await bcrypt.hash(randomPassword, 13)
+
+            user = new User({
+                name: name || "User",
+                email,
+                password: hash
+            })
+            await user.save()
+        }
+
+        if (user.isBlocked) {
+            return res.status(403).json({ message: user.blockedReason || "Account blocked" })
+        }
+
+        const token = jwt.sign(
+            { id: user._id, role: "user" },
+            process.env.Jwt_User_Secret,
+            { expiresIn: "30d" }
+        )
+
+        res.status(200).json({ message: "Login successful", token })
+
+    } catch (err) {
+        console.log("Google auth error:", err.message)
+        res.status(401).json({ message: "Google authentication failed" })
+    }
+})
 router.get('/me',authenticateUser, async (req,res)=>{
     try {
         const user = await User.findById(req.user.id).select("-password")

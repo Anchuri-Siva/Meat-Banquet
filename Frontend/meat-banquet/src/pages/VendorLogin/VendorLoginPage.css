@@ -1,4 +1,8 @@
 /* 🌌 Wrapper */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+body {
+  font-family: 'Nunito', sans-serif;
+}
 .vl-container {
   min-height: 100vh;
   display: flex;
@@ -6,7 +10,7 @@
   align-items: center;
   background: linear-gradient(135deg, #ff4d4d, #1a1a1a);
   padding: 20px;
-  font-family: "Segoe UI", sans-serif;
+  font-family: "Nunito", sans-serif;
 }
 
 /* 📦 Card */

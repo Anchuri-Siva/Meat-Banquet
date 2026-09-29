@@ -1,6 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { getMessaging, onMessage } from "firebase/messaging";
 import { getAnalytics } from "firebase/analytics";
+import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCP_u5OX5tNYV8NuMx2LZjak1pAMFWHPeE",
@@ -12,11 +13,10 @@ const firebaseConfig = {
   measurementId: "G-X956FDBSJ5"
 };
 
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
 export const messaging = getMessaging(app);
+export const auth = getAuth(app);
 
-// 🔥 THIS IS WHAT YOU'RE MISSING
-// Handles notifications when the admin tab IS open
 onMessage(messaging, (payload) => {
   console.log("🔥 Foreground FCM received:", payload);
   if (Notification.permission === "granted") {
