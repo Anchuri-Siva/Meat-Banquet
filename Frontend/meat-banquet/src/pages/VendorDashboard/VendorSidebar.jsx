@@ -2,8 +2,36 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./VendorDashboard.css";
 
-function VendorSidebar({ vendor, pendingCount, newOrderAlert, activePage }) {
+const NAV_GROUPS = [
+  {
+    label: "Orders",
+    items: [
+      { key: "currentOrders", label: "Current Orders", icon: "📦", showBadge: true },
+      { key: "myOrders", label: "Order History", icon: "🧾" },
+    ],
+  },
+  {
+    label: "Catalog",
+    items: [
+      { key: "addProducts", label: "Add Product", icon: "➕" },
+      { key: "myProducts", label: "My Products", icon: "🍖" },
+    ],
+  },
+  {
+    label: "Business",
+    items: [
+      { key: "earnings", label: "Earnings", icon: "💰" },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { key: "profile", label: "Profile", icon: "👤", alwaysEnabled: true },
+    ],
+  },
+];
 
+function VendorSidebar({ vendor, pendingCount, newOrderAlert, activePage }) {
   const navigate = useNavigate();
   const isApproved = vendor?.status === "approved";
 
@@ -13,53 +41,36 @@ function VendorSidebar({ vendor, pendingCount, newOrderAlert, activePage }) {
 
   return (
     <div className="admin-sidebar vendor-sidebar">
-      <ul>
+      {NAV_GROUPS.map((group) => (
+        <div className="as-group" key={group.label}>
+          <p className="as-group-label">{group.label}</p>
+          <ul>
+            {group.items.map((item) => {
+              const enabled = item.alwaysEnabled || isApproved;
+              return (
+                <li
+                  key={item.key}
+                  className={`${activePage === item.key ? "active-menu" : ""} ${!enabled ? "disabled-menu" : ""}`}
+                  onClick={() => enabled && go(item.key)}
+                >
+                  <span className="as-icon">{item.icon}</span>
+                  <span className="as-text">{item.label}</span>
+                  {item.showBadge && pendingCount > 0 && (
+                    <span className="badge">{pendingCount}</span>
+                  )}
+                  {item.showBadge && newOrderAlert && <span className="new-dot" />}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
 
-        <li
-          className={`${activePage === "currentOrders" ? "active-menu" : ""} ${!isApproved ? "disabled-menu" : ""}`}
-          onClick={() => isApproved && go("currentOrders")}
-        >
-          📦 Current Orders
-          {pendingCount > 0 && <span className="badge">{pendingCount}</span>}
-          {newOrderAlert && <span className="new-dot"></span>}
-        </li>
-
-        <li
-          className={`${activePage === "myOrders" ? "active-menu" : ""} ${!isApproved ? "disabled-menu" : ""}`}
-          onClick={() => isApproved && go("myOrders")}
-        >
-          🧾 Order History
-        </li>
-
-        <li
-          className={`${activePage === "addProducts" ? "active-menu" : ""} ${!isApproved ? "disabled-menu" : ""}`}
-          onClick={() => isApproved && go("addProducts")}
-        >
-          ➕ Add Product
-        </li>
-
-        <li
-          className={`${activePage === "myProducts" ? "active-menu" : ""} ${!isApproved ? "disabled-menu" : ""}`}
-          onClick={() => isApproved && go("myProducts")}
-        >
-          🍖 My Products
-        </li>
-
-        <li
-          className={`${activePage === "earnings" ? "active-menu" : ""} ${!isApproved ? "disabled-menu" : ""}`}
-          onClick={() => isApproved && go("earnings")}
-        >
-          💰 Earnings
-        </li>
-
-        <li
-          className={activePage === "profile" ? "active-menu" : ""}
-          onClick={() => go("profile")}
-        >
-          👤 Profile
-        </li>
-
-      </ul>
+      {!isApproved && (
+        <p className="vd-pending-note">
+          ⏳ Your shop is pending approval. Most sections unlock once approved.
+        </p>
+      )}
     </div>
   );
 }
