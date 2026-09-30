@@ -250,3 +250,8 @@
   .ad-page .dc-title { font-size: 18px; }
   .ad-page .dc-body { padding: 14px 16px 30px; }
 }
+@media (max-width: 768px) {
+  .ad-page .dashboard-content { margin-top: 0; padding-top: 64px; }
+  .ad-page .dc-header { padding: 10px 12px 0; }
+  .ad-page .dc-body   { padding: 8px 8px 24px; }
+}

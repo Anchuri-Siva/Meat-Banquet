@@ -1,209 +1,197 @@
 /* ============================================================
-   Footer — Meat Banquet
-   Matches project palette: Nunito · Red #E23744 · warm dark bg
+   Footer — Meat Banquet (refined / premium)
+   Same palette as the rest of the site: Nunito, red #E23744,
+   crimson #7A1E1E, warm near-black base.
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
-/* ── FOOTER SHELL ── */
+/* ── SHELL ── */
 .ft-footer {
-  font-family: 'Nunito', sans-serif;
-  background: #1C1C1C;
+  --ft-red: #E23744;
+  --ft-crimson: #7A1E1E;
+  --ft-text: #f4efeb;
+  --ft-sub: #b3aaa4;
+  --ft-line: rgba(255, 255, 255, 0.09);
+
+  position: relative;
   width: 100%;
-  overflow-x: hidden;
-  /* breathing room so page content above never collides */
   margin-top: 48px;
+  font-family: 'Nunito', sans-serif;
+  color: var(--ft-text);
+  overflow: hidden;
+  background:
+    radial-gradient(520px 260px at 0% 0%, rgba(122, 30, 30, 0.45), transparent 70%),
+    #171211;
 }
 
-/* ── INNER GRID ── */
+.ft-footer *, .ft-footer *::before, .ft-footer *::after { box-sizing: border-box; }
+.ft-footer h4, .ft-footer p { margin: 0; }
+
+/* the one signature detail: a crimson-to-red rule across the top */
+.ft-footer::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ft-crimson), var(--ft-red) 50%, var(--ft-crimson));
+}
+
+.ft-footer a:focus-visible {
+  outline: 2px solid var(--ft-red);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── LAYOUT ── */
 .ft-inner {
-  max-width: 900px;
+  position: relative;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 32px 16px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  padding: 40px 16px 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 20px;
 }
 
-/* ── BRAND BLOCK ── */
-.ft-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.ft-brand,
+.ft-col--contact { grid-column: 1 / -1; }
 
-/* ── LOGO ── */
+/* ── BRAND ── */
+.ft-brand { display: flex; flex-direction: column; gap: 12px; }
+
+.ft-brand-row { display: flex; align-items: center; gap: 12px; }
+
 .ft-logo {
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   object-fit: cover;
-  border-radius: 12px;
-  margin-bottom: 4px;
-  /* subtle glow so it pops on the dark bg */
-  box-shadow: 0 4px 16px rgba(226, 55, 68, 0.25);
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 20px rgba(226, 55, 68, 0.22);
 }
 
 .ft-brand-name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
-  color: #fff;
   letter-spacing: -0.2px;
+  color: #fff;
 }
 
 .ft-brand-tagline {
-  font-size: 13px;
-  color: #888;
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ft-sub);
+  max-width: 280px;
 }
 
 /* ── COLUMNS ── */
-.ft-col {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.ft-col { display: flex; flex-direction: column; gap: 11px; }
 
 .ft-col-title {
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 800;
-  color: #E23744;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 2px;
+  color: #fff;
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  position: relative;
+}
+/* short red underline under each column title */
+.ft-col-title::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 26px; height: 2px;
+  border-radius: 2px;
+  background: var(--ft-red);
 }
 
 .ft-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: #aaa;
-  text-decoration: none;
-  transition: color 0.15s;
   width: fit-content;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ft-sub);
+  text-decoration: none;
+  transition: color 0.15s, transform 0.15s;
 }
+.ft-link:hover { color: #fff; transform: translateX(3px); }
 
-.ft-link:hover {
-  color: #fff;
+/* ── CONTACT ── */
+.ft-contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ft-text);
+  text-decoration: none;
+  word-break: break-word;
+  transition: color 0.15s;
 }
+.ft-contact:hover { color: #fff; }
+
+.ft-contact-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #ff7a85;
+  background: rgba(226, 55, 68, 0.12);
+  border: 1px solid rgba(226, 55, 68, 0.22);
+  transition: background 0.15s;
+}
+.ft-contact:hover .ft-contact-icon { background: rgba(226, 55, 68, 0.22); }
 
 /* ── BOTTOM BAR ── */
 .ft-bottom {
-  border-top: 1px solid #2a2a2a;
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  border-top: 1px solid var(--ft-line);
   text-align: center;
-  padding: 14px 16px;
 }
+.ft-bottom p { font-size: 12px; font-weight: 600; color: #8a817b; }
 
-.ft-bottom p {
-  font-size: 12px;
-  color: #555;
-  font-weight: 500;
-}
-
-/* ── TABLET 480px+ ── */
-@media (min-width: 480px) {
+/* ── TABLET ── */
+@media (min-width: 640px) {
   .ft-inner {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 28px 32px;
-    padding: 36px 24px 28px;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 48px 24px 32px;
+    gap: 36px 28px;
   }
-
-  .ft-brand {
-    flex: 1 1 100%;
-  }
-
-  .ft-col {
-    flex: 1 1 120px;
-  }
+  .ft-brand { grid-column: 1 / -1; }
+  .ft-col--contact { grid-column: auto; }
+  .ft-bottom { padding: 18px 24px; text-align: left; }
 }
 
-/* ── DESKTOP 768px+ ── */
-@media (min-width: 768px) {
-  .ft-footer {
-    margin-top: 64px;
-  }
-
+/* ── DESKTOP ── */
+@media (min-width: 980px) {
+  .ft-footer { margin-top: 64px; }
   .ft-inner {
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    padding: 40px 0 32px;
-    gap: 0;
+    grid-template-columns: 1.7fr 1fr 1fr 1.3fr;
+    padding: 56px 24px 40px;
+    gap: 40px;
   }
-
-  .ft-brand {
-    flex: 1.4;
-    padding-right: 40px;
-  }
-
-  .ft-col {
-    flex: 1;
-  }
-
-  .ft-logo {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-  }
-
-  .ft-brand-name {
-    font-size: 20px;
-  }
-
-  .ft-brand-tagline {
-    font-size: 14px;
-    max-width: 220px;
-  }
-
-  .ft-link {
-    font-size: 14px;
-  }
-
-  .ft-bottom {
-    padding: 16px 0;
-    max-width: 900px;
-    margin: 0 auto;
-  }
+  .ft-brand { grid-column: auto; }
+  .ft-logo { width: 52px; height: 52px; border-radius: 15px; }
+  .ft-brand-name { font-size: 22px; }
 }
 
-/* ── SMALL MOBILE 360px & below ── */
+/* ── SMALL MOBILE ── */
 @media (max-width: 360px) {
-  .ft-footer {
-    margin-top: 36px;
-  }
+  .ft-footer { margin-top: 36px; }
+  .ft-inner { padding: 32px 12px 22px; gap: 26px 14px; }
+  .ft-brand-name { font-size: 18px; }
+  .ft-link, .ft-contact, .ft-brand-tagline { font-size: 13px; }
+}
 
-  .ft-inner {
-    padding: 24px 12px 18px;
-    gap: 20px;
-  }
-
-  .ft-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-  }
-
-  .ft-brand-name {
-    font-size: 16px;
-  }
-
-  .ft-brand-tagline {
-    font-size: 12px;
-  }
-
-  .ft-col-title {
-    font-size: 10px;
-  }
-
-  .ft-link {
-    font-size: 12px;
-  }
-
-  .ft-bottom {
-    padding: 12px 12px;
-  }
-
-  .ft-bottom p {
-    font-size: 11px;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .ft-footer * { transition: none !important; }
+  .ft-link:hover { transform: none; }
 }

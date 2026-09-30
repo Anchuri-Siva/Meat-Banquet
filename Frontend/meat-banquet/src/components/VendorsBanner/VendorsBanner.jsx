@@ -53,18 +53,39 @@ function VendorsBanner() {
 
   // No active vendors
   return (
-    <div className="no-vendors">
-        <h2>No Vendors Available Right Now 😔</h2>
-        <p>
-          Currently, no vendors are active.
-        </p>
-        <p>
-          🕒 You can place orders between <strong>7:00 AM – 6:00 PM</strong>
-        </p>
-        <p>
-          🛒 Add items to your cart and come back during active hours!
-        </p>
+    <section className="no-vendors" role="status">
+
+      <span className="nv-pill">
+        <span className="nv-dot" aria-hidden="true" />
+        Currently closed
+      </span>
+
+      <div className="nv-icon" aria-hidden="true">🏪</div>
+
+      <h2 className="nv-title">No vendors are available right now</h2>
+      <p className="nv-sub">
+        All vendors are offline at the moment. Orders open again during our daily hours.
+      </p>
+
+      <div className="nv-info">
+        <div className="nv-info-item">
+          <span className="nv-info-icon" aria-hidden="true">🕒</span>
+          <div className="nv-info-text">
+            <span className="nv-info-label">Ordering hours</span>
+            <strong className="nv-info-value">7:00 AM – 6:00 PM</strong>
+          </div>
+        </div>
+
+        <div className="nv-info-item">
+          <span className="nv-info-icon" aria-hidden="true">🛒</span>
+          <div className="nv-info-text">
+            <span className="nv-info-label">In the meantime</span>
+            <strong className="nv-info-value">Add items to your cart and come back during active hours</strong>
+          </div>
+        </div>
       </div>
+
+    </section>
   )
 }
 

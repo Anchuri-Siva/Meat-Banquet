@@ -1,104 +1,152 @@
-/* =========================
-   VENDORS WRAPPER
-========================= */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
-.vendors-wrapper {
-  width: 100%;
-  padding: 20px 0;
-  box-sizing: border-box;
-}
-
-
-/* =========================
-   NO VENDORS MESSAGE
-========================= */
+/* =====================================================================
+   VendorsBanner — "no active vendors" empty state
+   Same tokens and card language as the home page
+   (Nunito, #E23744 red, #7A1E1E crimson, 16–20px radius, pill chips).
+   Everything is scoped under .no-vendors.
+   ===================================================================== */
 
 .no-vendors {
-  width: 100%;
-  max-width: 700px;
-  margin: 20px auto;
-  padding: 40px 24px;
+  --red:     #E23744;
+  --crimson: #7A1E1E;
+  --text:    #1C1C1C;
+  --sub:     #686B78;
+  --border:  #EBEBEB;
 
+  font-family: 'Nunito', sans-serif;
+  color: var(--text);
+  width: 100%;
+  max-width: 720px;
+  margin: 16px auto;
+  padding: 22px 16px 18px;
   text-align: center;
 
-  background: #fff5f5;
-  border-radius: 12px;
-  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
 }
 
+.no-vendors, .no-vendors *, .no-vendors *::before, .no-vendors *::after { box-sizing: border-box; }
+.no-vendors h2, .no-vendors p { margin: 0; }
 
-/* TITLE */
+/* crimson rule across the top, same accent as the footer */
+.no-vendors::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--crimson), var(--red) 50%, var(--crimson));
+}
 
-.no-vendors h2 {
-  margin: 0 0 12px;
+/* ── STATUS PILL ── */
+.nv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff0f1;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+}
 
-  color: #7a1e1e;
-  font-size: 22px;
+.nv-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: nv-blink 1.6s ease-in-out infinite;
+}
+@keyframes nv-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+/* ── ICON ── */
+.nv-icon {
+  width: 60px; height: 60px;
+  margin: 14px auto 10px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #fbf3f3;
+  border: 1px solid #f3dcdc;
+  font-size: 28px;
+}
+
+/* ── TEXT ── */
+.nv-title {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--crimson);
+}
+
+.nv-sub {
+  max-width: 440px;
+  margin: 6px auto 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--sub);
+}
+
+/* ── INFO ROWS ── */
+.nv-info {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 18px;
+  text-align: left;
+}
+
+.nv-info-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  background: #fafafa;
+  border: 1px solid #f0f0f1;
+  border-radius: 14px;
+}
+
+.nv-info-icon {
+  flex: none;
+  width: 36px; height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--border);
+  font-size: 17px;
+}
+
+.nv-info-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+.nv-info-label {
+  font-size: 11px;
   font-weight: 700;
+  color: var(--sub);
 }
 
-
-/* TEXT */
-
-.no-vendors p {
-  margin: 8px 0;
-
-  color: #555;
-  font-size: 15px;
-  line-height: 1.5;
+.nv-info-value {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--text);
 }
 
-
-/* =========================
-   TABLET
-========================= */
-
-@media (max-width: 768px) {
-
-  .vendors-wrapper {
-    padding: 16px 0;
-  }
-
-  .no-vendors {
-    margin: 16px auto;
-    padding: 32px 20px;
-  }
-
-  .no-vendors h2 {
-    font-size: 20px;
-  }
-
-  .no-vendors p {
-    font-size: 14px;
-  }
+/* ── TABLET / DESKTOP ── */
+@media (min-width: 640px) {
+  .no-vendors { margin: 24px auto; padding: 30px 28px 24px; border-radius: 22px; }
+  .nv-icon { width: 68px; height: 68px; margin-top: 16px; font-size: 32px; }
+  .nv-title { font-size: 23px; }
+  .nv-sub { font-size: 14px; }
+  .nv-info { grid-template-columns: 1fr 1.3fr; gap: 10px; margin-top: 22px; }
+  .nv-info-item { padding: 13px 14px; }
 }
 
-
-/* =========================
-   MOBILE
-========================= */
-
-@media (max-width: 480px) {
-
-  .vendors-wrapper {
-    padding: 12px 0;
-  }
-
-  .no-vendors {
-    width: 100%;
-    margin: 12px auto;
-    padding: 28px 16px;
-
-    border-radius: 10px;
-  }
-
-  .no-vendors h2 {
-    font-size: 18px;
-    line-height: 1.4;
-  }
-
-  .no-vendors p {
-    font-size: 13px;
-    line-height: 1.5;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .nv-dot { animation: none; }
 }
