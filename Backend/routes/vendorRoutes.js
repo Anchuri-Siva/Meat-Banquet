@@ -148,6 +148,54 @@ vendorRouter.post('/login',async (req,res)=>{
     }
 })
 
+vendorRouter.post('/google-login', async (req, res) => {
+    try {
+        const admin = require('../FirebaseAdmin')
+        const { idToken } = req.body
+
+        if (!idToken) {
+            return res.status(400).json({ message: "idToken is required" })
+        }
+
+        const decoded = await admin.auth().verifyIdToken(idToken)
+        const { email } = decoded
+
+        if (!email) {
+            return res.status(400).json({ message: "Google account has no email" })
+        }
+
+        const vendor = await Vendor.findOne({ email })
+
+        // ✅ do NOT auto-create — vendor schema needs shopName, phoneNumber, address etc.
+        // that Google's token can't provide, so require normal registration first
+        if (!vendor) {
+            return res.status(404).json({
+                message: "No vendor account found for this email. Please register your shop first."
+            })
+        }
+
+        const token = jwt.sign(
+            { id: vendor._id, role: "vendor" },
+            process.env.Jwt_Vendor_Secret,
+            { expiresIn: "7d" }
+        )
+
+        res.status(200).json({
+            message: "Login successful",
+            token,
+            vendor: {
+                id: vendor._id,
+                status: vendor.status,
+                shopName: vendor.shopName
+            }
+        })
+
+    } catch (err) {
+        console.log("Vendor Google auth error:", err.message)
+        res.status(401).json({ message: "Google authentication failed" })
+    }
+})
+
 vendorRouter.post("/forgot-password", async (req, res) => {
     try {
         const { email } = req.body

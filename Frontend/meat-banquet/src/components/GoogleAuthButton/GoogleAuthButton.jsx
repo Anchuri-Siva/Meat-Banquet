@@ -3,7 +3,7 @@ import Axios from "axios"
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth"
 import { auth } from "../../firebase"
 
-function GoogleAuthButton({ onSuccess, onError, label, disabled, disabledHint }) {
+function GoogleAuthButton({ onSuccess, onError, label, disabled, disabledHint, authUrl }) {
   const [loading, setLoading] = useState(false)
 
   const handleClick = async () => {
@@ -19,11 +19,11 @@ function GoogleAuthButton({ onSuccess, onError, label, disabled, disabledHint })
       const idToken = await result.user.getIdToken()
 
       const res = await Axios.post(
-        import.meta.env.VITE_Google_Auth_Url,
+        authUrl || import.meta.env.VITE_Google_Auth_Url,
         { idToken }
       )
 
-      onSuccess(res.data.token)
+      onSuccess(res.data.token, res.data)
     } catch (err) {
       console.log(err)
       const msg = err.code === "auth/popup-closed-by-user"

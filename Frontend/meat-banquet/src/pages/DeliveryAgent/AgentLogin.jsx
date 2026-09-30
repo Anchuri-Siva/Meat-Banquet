@@ -3,7 +3,7 @@ import "./AgentLogin.css"
 import { useNavigate, Link } from "react-router-dom"
 
 function AgentLogin() {
-  const navigate = useNavigate()
+  const navigate = useNavigate() 
 
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
