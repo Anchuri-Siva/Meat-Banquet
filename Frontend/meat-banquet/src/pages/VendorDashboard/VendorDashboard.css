@@ -399,9 +399,12 @@
   }
 
   .vd-page .dashboard-content {
-    margin-left: 0;
-    padding: 16px;
-  }
+  margin-left: 0;
+  padding: 16px;
+  padding-top: 78px; /* clears the 58px navbar + ~64px fixed sidebar strip, minus overlap */
+  min-height: calc(100vh - 122px);
+  overflow-y: visible;
+}
 
   .order-toast,
   .vendor-toast {
