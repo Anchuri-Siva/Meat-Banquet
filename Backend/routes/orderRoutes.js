@@ -9,6 +9,7 @@ const { authenticateUser, authenticateVendor,verifyAdmin } = require('../middlew
 const sendPushNotification = require("../utils/sendPushNotification");
 const { offerOrderToAgent } = require('../utils/orderAssignment')
 
+
 // ─── PLACE ORDER ─────────────────────────────────────────────
 orderRouter.post('/orders', authenticateUser, async (req, res) => {
     
@@ -25,8 +26,6 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
             return res.status(400).json({ message: "Vendor not selected" })
         }
 
-        // 🚨 DUPLICATE ORDER PROTECTION (ADD HERE)
-        // Stronger duplicate check — matches userId + vendorId + totalAmount within 30 seconds
         if (!requestId) {
             return res.status(400).json({ message: "requestId is required" })
             }
@@ -68,22 +67,20 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
                     })
                 }
 
-                // ✅ FIX: use item.price sent from frontend (vendor-specific price)
-                // NOT product.price from DB (which is the base/lowest price)
-                const vendorPrice = item.price
+                // ✅ always use the current DB price for this exact vendor's product — never trust the client
+                const vendorPrice = product.price
 
                 itemsTotal += vendorPrice * item.quantity
 
                 orderItems.push({
                     productId:  item.productId,
                     quantity:   item.quantity,
-                    price:      vendorPrice,      // ✅ vendor's actual price
+                    price:      vendorPrice,
                     weightType: 'variable'
                 })
 
             } else {
-                // Fixed: price comes from frontend (vendor-specific), quantity always 1
-                const vendorPrice = item.price
+                const vendorPrice = product.price
 
                 itemsTotal += vendorPrice * 1
 
@@ -123,7 +120,6 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         io.to(vendorId.toString()).emit("newOrder", savedOrder)
         io.to("admin").emit("newOrder", savedOrder)
 
-        // ✅ NEW — try to auto-offer to an idle agent immediately, no admin permission needed
         try {
             await offerOrderToAgent(savedOrder._id, io)
         } catch (offerErr) {
@@ -143,7 +139,6 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
 
     } catch (error) {
 
-    // 🔥 HANDLE duplicate requestId (Mongo unique error)
         if (error.code === 11000) {
             const existingOrder = await Order.findOne({ requestId })
 

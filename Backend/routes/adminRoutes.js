@@ -164,6 +164,7 @@ adminRouter.get("/revenue", verifyAdmin, async (req, res) => {
         .populate("userId", "_id")
         .populate("vendorId", "_id")
         .populate("items.productId", "name category") 
+        .populate("deliveryAgent", "name phoneNumber") 
         .sort({ createdAt: -1 });
 
       res.status(200).json({
