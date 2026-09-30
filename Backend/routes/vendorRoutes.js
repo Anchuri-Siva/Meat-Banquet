@@ -16,79 +16,105 @@ const escapeRegex = (text) => {
 
 
 
-vendorRouter.post( "/register",upload.single("shopImage"),async (req, res) => {
-    try {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-      const {
-        name,
-        shopName,
-        email,
-        phoneNumber,
-        password,
-        description,
-        shopStreet,
-        shopArea,
-        shopCity,
-        shopPincode,
-        homeStreet,
-        homeArea,
-        homeCity,
-        homePincode
-      } = req.body
-      const shopImage = req.file?.path
-      const vendorExists = await Vendor.findOne({ email })
-      if (vendorExists) {
-        return res.status(400).json({
-          message: "Email already registered. Please login."
-        })
-      }
+vendorRouter.post("/register", upload.single("shopImage"), async (req, res) => {
+  try {
+    const {
+      name, shopName, password, description,
+      shopStreet, shopArea, shopCity, shopPincode,
+      homeStreet, homeArea, homeCity, homePincode
+    } = req.body
 
-      const hash = await bcrypt.hash(password, 13)
+    // normalise first, so the duplicate check and the saved value always agree
+    const email = req.body.email?.trim().toLowerCase()
+    const phoneNumber = req.body.phoneNumber?.trim()
+    const shopImage = req.file?.path
 
-      const vendor = new Vendor({
-        name,
-        shopName,
-        email,
-        phoneNumber,
-        password: hash,
-        shopImage,
-        description,
-        status: "pending",
-        shopAddress:{
-            street:shopStreet,
-            area:shopArea,
-            city:shopCity,
-            pincode:shopPincode
-        },
+    // ── validation (mirrors what the form already enforces) ──
+    const required = {
+      name, shopName, email, phoneNumber, password,
+      shopStreet, shopArea, shopCity, shopPincode,
+      homeStreet, homeArea, homeCity, homePincode
+    }
+    const missing = Object.keys(required).some(k => !String(required[k] ?? "").trim())
+    if (missing) {
+      return res.status(400).json({ message: "Please fill in all required fields" })
+    }
+    if (!EMAIL_RE.test(email)) {
+      return res.status(400).json({ message: "Enter a valid email address" })
+    }
+    if (!/^\d{10}$/.test(phoneNumber)) {
+      return res.status(400).json({ message: "Phone number must be 10 digits" })
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ message: "Password must be at least 6 characters" })
+    }
+    if (!shopImage) {
+      return res.status(400).json({ message: "Shop image is required" })
+    }
 
-        homeAddress:{
-            street:homeStreet,
-            area:homeArea,
-            city:homeCity,
-            pincode:homePincode
-            }
-        })
-
-      await vendor.save()
-      // create JWT token
-      const token = jwt.sign(
-        { id: vendor._id, role: "vendor" },process.env.Jwt_Vendor_Secret,{ expiresIn: "7d" }
-      )
-      res.status(201).json({
-        message: "Registration successful. Waiting for admin approval.",
-        token,
-        vendor: {
-          id: vendor._id,
-          status: vendor.status,
-          shopName: vendor.shopName
-        }
-      })
-    } catch (err) {
-      res.status(500).json({
-        error: err.message
+    const vendorExists = await Vendor.findOne({ email })
+    if (vendorExists) {
+      return res.status(400).json({
+        message: "Email already registered. Please login."
       })
     }
+
+    const hash = await bcrypt.hash(password, 13)
+
+    const vendor = new Vendor({
+      name,
+      shopName,
+      email,
+      phoneNumber,
+      password: hash,
+      shopImage,
+      description,
+      status: "pending",
+      shopAddress: {
+        street: shopStreet,
+        area: shopArea,
+        city: shopCity,
+        pincode: shopPincode
+      },
+      homeAddress: {
+        street: homeStreet,
+        area: homeArea,
+        city: homeCity,
+        pincode: homePincode
+      }
+    })
+
+    await vendor.save()
+
+    // create JWT token
+    const token = jwt.sign(
+      { id: vendor._id, role: "vendor" },
+      process.env.Jwt_Vendor_Secret,
+      { expiresIn: "7d" }
+    )
+
+    res.status(201).json({
+      message: "Registration successful. Waiting for admin approval.",
+      token,
+      vendor: {
+        id: vendor._id,
+        status: vendor.status,
+        shopName: vendor.shopName
+      }
+    })
+  } catch (err) {
+    // only fires if you add `unique: true` to email in the schema (see notes)
+    if (err.code === 11000) {
+      return res.status(400).json({ message: "Email already registered. Please login." })
+    }
+    console.error("Vendor register error:", err)
+    // the form reads `message`, so use that key (the old `error` key was never shown)
+    res.status(500).json({ message: "Registration failed. Please try again." })
+  }
 })
+
 vendorRouter.post('/login',async (req,res)=>{
     try {
         const {email,password} = req.body

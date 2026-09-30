@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
 
+/* =====================================================================
+   Admin dashboard shell
+   - Same class names as before. The .dc-header / .dc-title rules are gone
+     because the JSX no longer renders them.
+   - Heights come from two variables, so the offsets can't drift apart:
+       --ad-nav-h    top navbar height
+       --ad-strip-h  mobile icon strip under the navbar
+   - The old second @media block (my earlier patch) is merged in here.
+   ===================================================================== */
+
 .ad-page {
   --admin-bg: #f4f6f9;
   --admin-panel: #12141a;
@@ -11,6 +21,9 @@
   --sub: #6b7280;
   --border: #e8eaee;
 
+  --ad-nav-h: 68px;
+  --ad-strip-h: 56px;
+
   font-family: 'Nunito', sans-serif;
 }
 
@@ -19,13 +32,14 @@
 
 .admin-dashboard-container {
   height: 100vh;
+  height: 100dvh;                 /* follows the phone's collapsing address bar */
   background: var(--admin-bg);
   overflow: hidden;
 }
 
 /* ── NAVBAR ── */
 .admin-navbar {
-  height: 68px;
+  height: var(--ad-nav-h);
   background: linear-gradient(90deg, #0a0a0c, #16181f);
   color: #fff;
   display: flex;
@@ -107,8 +121,9 @@
 /* ── LAYOUT ── */
 .dashboard-layout {
   display: flex;
-  height: calc(100vh - 68px);
-  margin-top: 68px;
+  height: calc(100vh - var(--ad-nav-h));
+  height: calc(100dvh - var(--ad-nav-h));
+  margin-top: var(--ad-nav-h);
 }
 
 /* ── SIDEBAR ── */
@@ -118,8 +133,9 @@
   color: #fff;
   padding: 18px 12px;
   position: fixed;
-  top: 68px;
-  height: calc(100vh - 68px);
+  top: var(--ad-nav-h);
+  height: calc(100vh - var(--ad-nav-h));
+  height: calc(100dvh - var(--ad-nav-h));
   overflow-y: auto;
 }
 
@@ -170,53 +186,55 @@
 
 /* ── CONTENT ── */
 .dashboard-content {
+  flex: 1;
+  min-width: 0;                   /* lets wide pages shrink instead of overflowing */
   margin-left: 250px;
-  width: 100%;
   overflow-y: auto;
-}
-
-.dc-header {
-  padding: 22px 32px 0;
-}
-
-.dc-title {
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--text);
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .dc-body {
-  padding: 18px 32px 40px;
+  padding: 24px 32px 40px;
 }
 
 /* ── MOBILE ── */
 @media (max-width: 768px) {
 
-  .ad-page .admin-navbar { height: 58px; padding: 0 16px; }
+  .ad-page { --ad-nav-h: 58px; }
+
+  .ad-page .admin-navbar { padding: 0 16px; }
   .ad-page .desktop-title { display: none; }
   .ad-page .mobile-title { display: block; }
 
-  .ad-page .dashboard-layout { flex-direction: column; margin-top: 58px; }
+  .ad-page .dashboard-layout { flex-direction: column; }
 
+  /* icon strip pinned under the navbar; z-index stays BELOW the navbar (500)
+     so the avatar dropdown can open over it */
   .ad-page .admin-sidebar {
-    position: fixed;
-    top: 58px; left: 0;
+    top: var(--ad-nav-h); left: 0;
     width: 100%;
-    height: auto;
-    max-height: 64px;
+    height: var(--ad-strip-h);
     padding: 8px 6px;
-    z-index: 999;
+    z-index: 400;
     overflow-x: auto;
     overflow-y: hidden;
     display: flex;
     align-items: center;
+    scrollbar-width: none;
   }
+  .ad-page .admin-sidebar::-webkit-scrollbar { display: none; }
 
   .ad-page .as-group {
     display: flex;
     align-items: center;
     margin-bottom: 0;
     flex-shrink: 0;
+  }
+  .ad-page .as-group + .as-group {           /* thin divider between groups */
+    margin-left: 6px;
+    padding-left: 6px;
+    border-left: 1px solid rgba(255,255,255,0.08);
   }
 
   .ad-page .as-group-label { display: none; }
@@ -228,30 +246,30 @@
 
   .ad-page .admin-sidebar li {
     flex: 0 0 auto;
-    padding: 8px 12px;
+    justify-content: center;
+    min-width: 44px;
+    height: 40px;
+    padding: 0 12px;
     font-size: 12px;
     white-space: nowrap;
   }
 
   .ad-page .as-text { display: none; }
-  .ad-page .as-icon { font-size: 16px; }
+  .ad-page .as-icon { font-size: 17px; }
 
   .ad-page .active-menu::before {
-    left: 6px; right: 6px; top: auto; bottom: -6px;
+    left: 8px; right: 8px; top: auto; bottom: -6px;
     width: auto; height: 3px;
   }
 
+  /* content scroller starts exactly below the strip: no gap, nothing hidden under it */
   .ad-page .dashboard-content {
     margin-left: 0;
-    margin-top: 72px;
+    margin-top: var(--ad-strip-h);
+    min-height: 0;
   }
 
-  .ad-page .dc-header { padding: 16px 16px 0; }
-  .ad-page .dc-title { font-size: 18px; }
-  .ad-page .dc-body { padding: 14px 16px 30px; }
-}
-@media (max-width: 768px) {
-  .ad-page .dashboard-content { margin-top: 0; padding-top: 64px; }
-  .ad-page .dc-header { padding: 10px 12px 0; }
-  .ad-page .dc-body   { padding: 8px 8px 24px; }
+  .ad-page .dc-body {
+    padding: 10px 8px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
 }

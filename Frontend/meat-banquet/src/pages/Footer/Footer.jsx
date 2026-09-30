@@ -31,6 +31,12 @@ function Footer() {
           <Link to="/delivery-agent/signup" className="ft-link">Delivery Agent Signup</Link>
           <Link to="/delivery-agent/login" className="ft-link">Delivery Agent Login</Link>
         </nav>
+        {/* ── VENDORS ── */}
+        <nav className="ft-col" aria-label="Vendors">
+          <h4 className="ft-col-title">Vendors</h4>
+          <Link to="/vendor/register" className="ft-link">Vendor Signup</Link>
+          <Link to="/vendor/login" className="ft-link">Vendor Login</Link>
+        </nav>
 
         {/* ── CONTACT ── */}
         <div className="ft-col ft-col--contact">

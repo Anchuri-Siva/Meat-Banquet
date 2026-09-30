@@ -22,23 +22,7 @@ import DeliveryAgentSettlements from "../AdminPages/AgentSettlements";
 
 import ProductManagement from "../AdminPages/ProductManagement";
 
-
-
 import "./AdminDashboard.css";
-
-const PAGE_TITLES = {
-  currentOrders: "Current Orders",
-  allOrders: "All Orders",
-  revenue: "Revenue",
-  settlements: "Vendor Settlements",
-  earnings: "My Earnings",
-  vendors: "Vendor Management",
-  newVendor: "Add Vendor",
-  customers: "Customers",
-  reviews: "Reviews",
-  agents: "Delivery Agents",
-  agentSettlements: "Agent Settlements",
-};
 
 function AdminDashboard() {
   const location = useLocation();
@@ -105,9 +89,6 @@ function AdminDashboard() {
           <AdminSidebar activePage={activePage} setActivePage={setActivePage} />
 
           <div className="dashboard-content">
-            <div className="dc-header">
-              <h1 className="dc-title">{PAGE_TITLES[activePage] || "Dashboard"}</h1>
-            </div>
             <div className="dc-body">
               {renderPage()}
             </div>

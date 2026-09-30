@@ -1,233 +1,207 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+/* =====================================================================
+   AdminReviews — mobile-first
+   - Phone styles are the base; wider screens are added with min-width.
+   - Scoped under .ar-page (plus .ar-empty, which the component also
+     renders on its own while loading).
+   - Class names are unchanged, so the JSX needs no edits.
+   ===================================================================== */
+
 .ar-page {
-  padding: 20px;
-  max-width: 900px;
+  --red:    #E23744;
+  --crimson:#7A1E1E;
+  --text:   #1C1C1C;
+  --sub:    #686B78;
+  --border: #EBEBEB;
+  --card:   #FFFFFF;
+  --font:   'Nunito', sans-serif;
+
+  font-family: var(--font);
+  color: var(--text);
+  width: 100%;
+  max-width: 860px;
   margin: 0 auto;
+  padding: 4px 2px 20px;
 }
 
-.ar-header {
-  margin-bottom: 20px;
-}
+.ar-page, .ar-page *, .ar-page *::before, .ar-page *::after { box-sizing: border-box; }
+:where(.ar-page) :where(h2, h3, p) { margin: 0; }
+:where(.ar-page) :where(button, select, input) { font-family: inherit; }
 
-.ar-title {
-  font-size: 22px;
-  font-weight: 700;
-  margin: 0;
-}
+.ar-page button:focus-visible,
+.ar-page select:focus-visible,
+.ar-page input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-.ar-sub {
-  color: #888;
-  font-size: 13px;
-  margin: 4px 0 0;
-}
-
+/* "Loading…" / empty text (also rendered outside .ar-page while loading) */
 .ar-empty {
-  color: #999;
-  text-align: center;
-  padding: 40px;
+  font-family: 'Nunito', sans-serif;
+  text-align: center; color: #686B78;
+  font-size: 14px; font-weight: 600; padding: 32px 12px;
 }
 
-/* VENDOR CARD */
+/* ── MARKET PRICE BOX ── */
+.market-update-box {
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 14px; margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+}
+/* the JSX puts the select before the heading; reorder visually */
+.market-update-box h3      { order: 0; font-size: 15px; font-weight: 800; }
+.market-update-box select  { order: 1; }
+.market-update-box input   { order: 2; }
+.market-update-box button  { order: 3; }
+
+.market-update-box select,
+.market-update-box input {
+  width: 100%; min-height: 46px; padding: 0 12px;
+  border: 1.5px solid #e3e3e7; border-radius: 12px; background: #fff;
+  font-size: 16px;                 /* 16px stops iOS zooming into the field */
+  font-weight: 600; color: var(--text);
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.market-update-box select:focus,
+.market-update-box input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(226,55,68,.12); }
+.market-update-box input::placeholder { color: #a0a0a8; font-weight: 500; }
+
+.market-update-box button {
+  min-height: 46px; padding: 0 20px;
+  border: none; border-radius: 12px;
+  background: var(--crimson); color: #fff;
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.market-update-box button:hover:not(:disabled) { background: #5e1515; }
+.market-update-box button:active:not(:disabled) { transform: scale(.98); }
+.market-update-box button:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ── PAGE HEADER ── */
+.ar-header { margin: 0 2px 10px; }
+.ar-title  { font-size: 18px; font-weight: 900; }
+.ar-sub    { font-size: 12px; font-weight: 600; color: var(--sub); margin-top: 2px; }
+
+/* ── VENDOR CARD ── */
 .ar-vendor-card {
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
-  margin-bottom: 16px;
-  overflow: hidden;
-  background: #fff;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; margin-bottom: 10px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
 }
 
+/* header stacks on phones: vendor on top, chips + toggle underneath */
 .ar-vendor-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 18px;
-  cursor: pointer;
-  background: #fafafa;
-  transition: background 0.2s;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; cursor: pointer; background: var(--card);
+  transition: background .15s;
 }
+.ar-vendor-header:active { background: #fafafa; }
 
-.ar-vendor-header:hover {
-  background: #f0f0f0;
-}
+.ar-vendor-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ar-vendor-left > div { min-width: 0; }
+.ar-vendor-img { width: 46px; height: 46px; border-radius: 12px; object-fit: cover; background: #eee; flex-shrink: 0; }
+.ar-vendor-name  { font-size: 15px; font-weight: 800; line-height: 1.3; }
+.ar-vendor-owner { font-size: 12px; font-weight: 600; color: var(--sub); }
 
-.ar-vendor-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ar-vendor-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  object-fit: cover;
-  background: #eee;
-}
-
-.ar-vendor-name {
-  font-weight: 600;
-  font-size: 15px;
-  margin: 0;
-}
-
-.ar-vendor-owner {
-  font-size: 12px;
-  color: #888;
-  margin: 0;
-}
-
-.ar-vendor-stats {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+.ar-vendor-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 .ar-stat {
-  font-size: 13px;
-  color: #555;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+  padding: 5px 10px; border-radius: 999px;
+  background: #f3f4f6; color: #374151;
 }
+.ar-visible { background: #e8f5e9; color: #2e7d32; }
 
-.ar-visible {
-  color: #2e7d32;
-  font-weight: 500;
+.ar-active-btn {
+  min-height: 32px; padding: 0 12px;
+  border: none; border-radius: 999px;
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+  cursor: pointer; transition: opacity .15s;
 }
+.ar-active-btn:hover { opacity: .8; }
+.ar-active-btn--on  { background: #e8f5e9; color: #2e7d32; }
+.ar-active-btn--off { background: #ffebee; color: #c62828; }
 
 .ar-chevron {
-  font-size: 12px;
-  color: #aaa;
+  margin-left: auto; width: 30px; height: 30px;
+  display: grid; place-items: center;
+  border-radius: 50%; background: #f4f4f5;
+  font-size: 11px; color: var(--sub);
 }
 
-/* REVIEWS LIST */
-.ar-reviews-list {
-  padding: 0 18px 18px;
-  border-top: 1px solid #eee;
-}
-
-.ar-no-reviews {
-  color: #aaa;
-  font-size: 13px;
-  padding: 16px 0;
-}
+/* ── REVIEWS LIST ── */
+.ar-reviews-list { padding: 4px 12px 12px; border-top: 1px solid #f0f0f0; background: #fcfcfc; }
+.ar-no-reviews { font-size: 13px; font-weight: 600; color: #a0a0a8; padding: 16px 0; text-align: center; }
 
 .ar-review-row {
-  padding: 14px 0;
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.ar-review-row:last-child {
-  border-bottom: none;
-}
-
-.ar-review-row.ar-hidden {
-  opacity: 0.5;
-  background: #fff8f8;
-  border-radius: 8px;
-  padding: 14px 10px;
+  background: var(--card); border: 1px solid #f0f0f1; border-radius: 14px;
+  padding: 11px 12px; margin-top: 8px;
 }
 
 .ar-review-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 8px; margin-bottom: 6px;
 }
-
-.ar-reviewer {
-  font-weight: 600;
-  font-size: 13px;
-  margin-right: 8px;
+.ar-review-top > div {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  min-width: 0; font-size: 14px; letter-spacing: 1px;
 }
-
+.ar-reviewer { font-size: 13px; font-weight: 800; letter-spacing: 0; margin: 0; }
 .ar-hidden-badge {
-  background: #ffebee;
-  color: #c62828;
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  margin-left: 8px;
+  background: #ffebee; color: #c62828;
+  font-size: 11px; font-weight: 800; letter-spacing: 0;
+  padding: 2px 8px; border-radius: 999px; margin: 0;
 }
-
-.ar-review-date {
-  font-size: 12px;
-  color: #aaa;
-}
+.ar-review-date { font-size: 11px; font-weight: 600; color: #a0a0a8; white-space: nowrap; flex-shrink: 0; padding-top: 2px; }
 
 .ar-review-comment {
-  font-size: 13px;
-  color: #444;
-  font-style: italic;
-  margin: 6px 0;
+  font-size: 13px; font-weight: 500; font-style: italic; line-height: 1.55; color: #4a4a52;
+  background: #fafafa; border-radius: 10px; padding: 8px 11px; margin: 6px 0;
 }
+.ar-review-meta { font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 10px; }
 
-.ar-review-meta {
-  font-size: 12px;
-  color: #999;
-  margin-bottom: 8px;
-}
+/* hidden review: dim the content, but keep the buttons fully readable */
+.ar-review-row.ar-hidden { background: #fff8f8; border-color: #f7dcdc; opacity: 1; }
+.ar-review-row.ar-hidden > :not(.ar-review-actions) { opacity: .55; }
 
-.ar-review-actions {
-  display: flex;
-  gap: 8px;
-}
-
+/* action buttons: equal halves, 40px tall */
+.ar-review-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ar-btn {
-  padding: 5px 12px;
-  border: none;
-  border-radius: 6px;
-  font-size: 12px;
-  cursor: pointer;
-  font-weight: 500;
+  min-height: 40px; padding: 0 12px;
+  border: none; border-radius: 10px;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+  transition: opacity .15s, transform .1s;
 }
-.ar-active-btn {
-  padding: 5px 12px;
-  border: none;
-  border-radius: 20px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.ar-active-btn:hover {
-  opacity: 0.8;
-}
-
-.ar-active-btn--on {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
-.ar-active-btn--off {
-  background: #ffebee;
-  color: #c62828;
-}
-
-.ar-btn--hide  { background: #fff3e0; color: #e65100; }
-.ar-btn--show  { background: #e8f5e9; color: #2e7d32; }
+.ar-btn:active { transform: scale(.97); }
+.ar-btn--hide   { background: #fff3e0; color: #e65100; }
+.ar-btn--show   { background: #e8f5e9; color: #2e7d32; }
 .ar-btn--delete { background: #ffebee; color: #c62828; }
 
-.market-update-box {
-  background: #fff;
-  padding: 16px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+/* ── LARGER PHONES / TABLETS ── */
+@media (min-width: 640px) {
+  .ar-page { padding: 6px 4px 32px; }
+  .ar-title { font-size: 20px; }
+
+  /* price box: heading on top, select | input | button on one row */
+  .market-update-box {
+    display: grid; grid-template-columns: 150px 1fr auto;
+    gap: 10px; padding: 16px; border-radius: 18px; margin-bottom: 18px;
+  }
+  .market-update-box h3     { grid-column: 1 / -1; grid-row: 1; }
+  .market-update-box select { grid-column: 1; grid-row: 2; }
+  .market-update-box input  { grid-column: 2; grid-row: 2; }
+  .market-update-box button { grid-column: 3; grid-row: 2; }
+
+  .ar-vendor-header { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; }
+  .ar-vendor-header:hover { background: #fafafa; }
+  .ar-vendor-stats { flex-wrap: nowrap; justify-content: flex-end; }
+  .ar-chevron { margin-left: 4px; }
+
+  .ar-reviews-list { padding: 6px 18px 18px; }
+  .ar-review-row { padding: 14px; }
+  .ar-review-actions { display: flex; }
+  .ar-btn { min-height: 34px; padding: 0 16px; font-size: 12px; }
 }
 
-.market-update-box input {
-  width: 100%;
-  padding: 8px;
-  margin: 10px 0;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-}
-
-.market-update-box button {
-  background: #7A1E1E;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  border: none;
+@media (prefers-reduced-motion: reduce) {
+  .ar-page * { transition: none !important; }
 }

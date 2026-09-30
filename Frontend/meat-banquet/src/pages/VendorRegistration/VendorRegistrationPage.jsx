@@ -4,6 +4,20 @@ import Axios from "axios"
 import { Link, useNavigate } from "react-router-dom"
 import Navbar from "../../components/NavBar/Navbar"
 
+const SHOP_FIELDS = [
+  ["shopStreet", "Street", "address-line1"],
+  ["shopArea", "Area", "address-line2"],
+  ["shopCity", "City", "address-level2"],
+  ["shopPincode", "Pincode", "postal-code"]
+]
+
+const HOME_FIELDS = [
+  ["homeStreet", "Street", "address-line1"],
+  ["homeArea", "Area", "address-line2"],
+  ["homeCity", "City", "address-level2"],
+  ["homePincode", "Pincode", "postal-code"]
+]
+
 function VendorRegistrationPage() {
 
   const navigate = useNavigate()
@@ -68,86 +82,83 @@ function VendorRegistrationPage() {
     }
   }
 
+  // one floating-label text field; `input` overrides props (type, autoComplete, onChange...)
+  const field = (key, label, { wide, ...input } = {}) => (
+    <div className={`vr-input-group ${wide ? "vr-wide" : ""}`} key={key}>
+      <input
+        id={`vr-${key}`}
+        type="text"
+        placeholder=" "
+        required
+        value={formData[key]}
+        onChange={(e) => setFormData(p => ({ ...p, [key]: e.target.value }))}
+        {...input}
+      />
+      <label htmlFor={`vr-${key}`}>{label}</label>
+    </div>
+  )
+
   return (
     <>
       <Navbar />
 
       <div className="vr-container">
-
         <div className="vr-card">
 
-          <h1 className="vr-brand">Meat Banquet</h1>
-          <h2>Vendor Registration</h2>
+          <header className="vr-hero">
+            <span className="vr-brand">Meat Banquet</span>
+            <h1 className="vr-title">Register your shop</h1>
+            <p className="vr-sub">
+              Fill in your details below. Our team reviews every application before a shop goes live.
+            </p>
+          </header>
 
           <form onSubmit={handleSubmit}>
 
-            {/* BASIC INFO */}
-            <div className="vr-section">
-              <h3>Basic Info</h3>
-
-              <div className="vr-input-group">
-                <input type="text" placeholder=" " required
-                  value={formData.name}
-                  onChange={(e)=>setFormData({...formData,name:e.target.value})}/>
-                <label>Full Name</label>
-              </div>
-
-              <div className="vr-input-group">
-                <input type="text" placeholder=" " required
-                  value={formData.shopName}
-                  onChange={(e)=>setFormData({...formData,shopName:e.target.value})}/>
-                <label>Shop Name</label>
-              </div>
-
-              <div className="vr-input-group">
-                <input type="email" placeholder=" " required
-                  value={formData.email}
-                  onChange={(e)=>setFormData({...formData,email:e.target.value})}/>
-                <label>Email</label>
-              </div>
-
-              <div className="vr-input-group">
-                <input type="text" maxLength="10" placeholder=" " required
-                  value={formData.phoneNumber}
-                  onChange={(e)=>{
-                    if(/^\d*$/.test(e.target.value)){
-                      setFormData({...formData,phoneNumber:e.target.value})
+            {/* YOUR DETAILS */}
+            <section className="vr-section">
+              <h3>Your details</h3>
+              <div className="vr-grid">
+                {field("name", "Full Name", { autoComplete: "name" })}
+                {field("shopName", "Shop Name", { autoComplete: "organization" })}
+                {field("email", "Email", { type: "email", autoComplete: "email", inputMode: "email", wide: true })}
+                {field("phoneNumber", "Phone Number", {
+                  maxLength: 10,
+                  inputMode: "numeric",
+                  autoComplete: "tel-national",
+                  onChange: (e) => {
+                    if (/^\d*$/.test(e.target.value)) {
+                      setFormData(p => ({ ...p, phoneNumber: e.target.value }))
                     }
-                  }}/>
-                <label>Phone Number</label>
-              </div>
+                  }
+                })}
 
-              <div className="vr-input-group">
-                <input type={showPassword ? "text" : "password"} placeholder=" " required
-                  value={formData.password}
-                  onChange={(e)=>setFormData({...formData,password:e.target.value})}/>
-                <label>Password</label>
-              </div>
-
-              <div className="vr-show">
-                <input type="checkbox" id="showPass"
-                  onChange={()=>setShowPassword(!showPassword)} />
-                <label htmlFor="showPass">Show Password</label>
-              </div>
-            </div>
-
-            {/* SHOP ADDRESS */}
-            <div className="vr-section">
-              <h3>Shop Address</h3>
-
-              {["shopStreet","shopArea","shopCity","shopPincode"].map((field,i)=>(
-                <div className="vr-input-group" key={i}>
-                  <input type="text" placeholder=" " required
-                    value={formData[field]}
-                    onChange={(e)=>setFormData({...formData,[field]:e.target.value})}/>
-                  <label>{field.replace("shop","")}</label>
+                <div className="vr-input-group">
+                  <input
+                    id="vr-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder=" "
+                    required
+                    autoComplete="new-password"
+                    value={formData.password}
+                    onChange={(e) => setFormData(p => ({ ...p, password: e.target.value }))}
+                  />
+                  <label htmlFor="vr-password">Password</label>
+                  <button
+                    type="button"
+                    className="vr-eye"
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
                 </div>
-              ))}
-            </div>
+              </div>
+            </section>
 
-            {/* IMAGE */}
-            <div className="vr-section">
-              <h3>Shop Image</h3>
+            {/* SHOP IMAGE + DESCRIPTION */}
+            <section className="vr-section">
+              <h3>About your shop</h3>
 
               <input
                 type="file"
@@ -158,59 +169,106 @@ function VendorRegistrationPage() {
                   const file = e.target.files[0]
                   if(file){
                     setPreview(URL.createObjectURL(file))
-                    setFormData({...formData,shopImage:file})
+                    setFormData(p => ({ ...p, shopImage: file }))
                   }
                 }}
               />
 
-              {preview && <img src={preview} alt="preview" className="vr-preview" />}
-            </div>
+              <button
+                type="button"
+                className={`vr-upload ${preview ? "vr-upload--filled" : ""}`}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {preview ? (
+                  <img src={preview} alt="preview" className="vr-preview" />
+                ) : (
+                  <span className="vr-upload-empty">
+                    <span className="vr-upload-icon" aria-hidden="true">📷</span>
+                    <strong>Add a shop photo</strong>
+                    <small>Required · customers see this on your shop page</small>
+                  </span>
+                )}
+              </button>
+              {preview && (
+                <button type="button" className="vr-link-btn" onClick={() => fileInputRef.current?.click()}>
+                  Change photo
+                </button>
+              )}
 
-            {/* DESCRIPTION */}
-            <div className="vr-section">
-              <div className="vr-input-group">
-                <textarea placeholder=" "
+              <div className="vr-input-group vr-textarea">
+                <textarea
+                  id="vr-description"
+                  placeholder=" "
                   value={formData.description}
-                  onChange={(e)=>setFormData({...formData,description:e.target.value})}/>
-                <label>Description</label>
+                  onChange={(e) => setFormData(p => ({ ...p, description: e.target.value }))}
+                />
+                <label htmlFor="vr-description">Description (optional)</label>
               </div>
-            </div>
+            </section>
+
+            {/* SHOP ADDRESS */}
+            <section className="vr-section">
+              <h3>Shop address</h3>
+              <div className="vr-grid">
+                {SHOP_FIELDS.map(([key, label, ac]) =>
+                  field(key, label, {
+                    autoComplete: ac,
+                    wide: key === "shopStreet" || key === "shopArea",
+                    ...(key === "shopPincode" ? { inputMode: "numeric" } : {})
+                  })
+                )}
+              </div>
+            </section>
 
             {/* HOME ADDRESS */}
-            <div className="vr-section">
-              <h3>Home Address</h3>
+            <section className="vr-section">
+              <h3>Home address</h3>
+              <div className="vr-grid">
+                {HOME_FIELDS.map(([key, label]) =>
+                  field(key, label, {
+                    autoComplete: "off",
+                    wide: key === "homeStreet" || key === "homeArea",
+                    ...(key === "homePincode" ? { inputMode: "numeric" } : {})
+                  })
+                )}
+              </div>
+            </section>
 
-              {["homeStreet","homeArea","homeCity","homePincode"].map((field,i)=>(
-                <div className="vr-input-group" key={i}>
-                  <input type="text" placeholder=" " required
-                    value={formData[field]}
-                    onChange={(e)=>setFormData({...formData,[field]:e.target.value})}/>
-                  <label>{field.replace("home","")}</label>
-                </div>
-              ))}
-            </div>
+            {/* TERMS + SUBMIT */}
+            <section className="vr-section vr-submit-card">
+              <div className="vr-terms">
+                <input
+                  type="checkbox"
+                  id="vr-terms"
+                  checked={isChecked}
+                  onChange={(e)=>setIsChecked(e.target.checked)} />
+                <label htmlFor="vr-terms">
+                  I agree to <Link to="/terms/vendor">Policies</Link>
+                </label>
+              </div>
 
-            {/* TERMS */}
-            <div className="vr-terms">
-              <input type="checkbox"
-                checked={isChecked}
-                onChange={(e)=>setIsChecked(e.target.checked)} />
-              <label>
-                 I agree to <Link to="/terms/vendor">Policies</Link>
-              </label>
-            </div>
+              <button
+                type="submit"
+                className="vr-submit"
+                disabled={!isChecked || !formData.shopImage || loading}>
+                {loading ? "Submitting..." : "Register Shop"}
+              </button>
 
-            <button type="submit"
-              disabled={!isChecked || !formData.shopImage || loading}>
-              {loading ? "Submitting..." : "Register Shop"}
-            </button>
+              {(!isChecked || !formData.shopImage) && !loading && (
+                <p className="vr-hint">
+                  {!formData.shopImage && "Add a shop photo"}
+                  {!formData.shopImage && !isChecked && " and "}
+                  {!isChecked && (formData.shopImage ? "Accept the policies" : "accept the policies")}
+                  {" "}to continue.
+                </p>
+              )}
 
-            <p className="vr-login">
-              Already registered? <Link to="/vendor/login">Login</Link>
-            </p>
+              <p className="vr-login">
+                Already registered? <Link to="/vendor/login">Login</Link>
+              </p>
+            </section>
 
           </form>
-
         </div>
       </div>
     </>
