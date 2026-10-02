@@ -245,9 +245,10 @@ function Cart() {
                     <CartVendorsBanner
                       productId={cart[0].productId}
                       selectedVendorId={cart[0].vendorId}
-                      onVendorSelect={(vendorId, vendorName, vendorShopName, price) => {
+                      onVendorSelect={(vendorId, vendorName, vendorShopName, price, newProductId) => {
                         updateVendor(cart[0].productId, {
                           _id: vendorId,
+                          productId: newProductId,   // ✅
                           name: vendorName,
                           shopName: vendorShopName,
                           price
@@ -275,7 +276,8 @@ function Cart() {
                             _id: vendorId,
                             name: vendorName,
                             shopName: vendorShopName,
-                            price: matched?.price ?? item.price
+                            price: matched?.price ?? item.price,
+                            productId: matched?.productId || item.productId  
                           })
                         })
                       }}

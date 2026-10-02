@@ -55,6 +55,7 @@ function ProductVendorsBanner({ productId, onVendorSelect, selectedVendorId, set
                         className={`pvb-card ${isSelected ? "pvb-card--selected" : ""}`}
                         onClick={() => onVendorSelect({
                             _id: vid,
+                            productId: v._id, 
                             shopName: v.vendorId.shopName,
                             name: v.vendorId.name,
                             price: v.price

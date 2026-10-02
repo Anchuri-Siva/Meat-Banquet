@@ -63,7 +63,8 @@ function DedicatedPage() {
   ]
 
   const handleAddToCart = () => {
-    const productWithPrice = { ...product, price: activePrice }
+    const effectiveProductId = selectedVendor?.productId || product._id
+    const productWithPrice = { ...product, _id: effectiveProductId, price: activePrice }
 
     if (isFixed) {
       addToCart(productWithPrice, selectedVendor || null, 1)
@@ -72,7 +73,8 @@ function DedicatedPage() {
       return
     }
 
-    const existingItem = cart.find(item => item.productId === product?._id)
+    // ✅ check against the SAME id we're about to add with
+    const existingItem = cart.find(item => item.productId === effectiveProductId)
     const existingQty = existingItem ? existingItem.quantity : 0
     const totalQty = existingQty + selectedQuantity
     const MAX_QTY = 4
@@ -90,7 +92,7 @@ function DedicatedPage() {
     addToCart(productWithPrice, selectedVendor || null, selectedQuantity)
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
-  }
+}
 
   const handleBuyNow = () => {
     if (!selectedVendor || !hasVendors) return
@@ -99,7 +101,7 @@ function DedicatedPage() {
     const qty = isFixed ? 1 : selectedQuantity
 
     const buyNowCart = [{
-      productId: product._id,
+      productId: selectedVendor?.productId || product._id,
       name: product.name,
       price: activePrice,
       image: product.image,

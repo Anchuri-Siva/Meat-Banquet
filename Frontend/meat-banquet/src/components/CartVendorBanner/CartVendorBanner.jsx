@@ -66,7 +66,7 @@ function CartVendorsBanner({ productId, onVendorSelect, selectedVendorId, setHas
                                 key={vid}
                                 className={`cvb-card ${isSelected ? "cvb-card--selected" : ""}`}
                                 onClick={() => {
-                                    onVendorSelect(vid, vendor.vendorId.name, vendor.vendorId.shopName, vendor.price)
+                                    onVendorSelect(vid, vendor.vendorId.name, vendor.vendorId.shopName, vendor.price, vendor._id)
                                     onClose()
                                 }}
                             >

@@ -38,7 +38,7 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                 const found = vendorProducts.find(
                     p => p.name.toLowerCase() === name.toLowerCase()
                 )
-                return found ? { name: found.name, price: found.price } : null
+                return found ? { name: found.name, price: found.price, productId: found._id} : null
             }).filter(Boolean)
 
             onVendorSelect(vendor._id, vendor.name, vendor.shopName, matchedProducts)

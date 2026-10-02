@@ -94,6 +94,7 @@ export const CartProvider = ({ children }) => {
         item.productId === productId
           ? {
               ...item,
+              productId:      vendor.productId || item.productId, // ✅ switch to the correct vendor's product doc
               vendorId:       vendor._id,
               vendorName:     vendor.name,
               vendorShopName: vendor.shopName,
