@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './Cart.css'
 import { useCart } from '../../context/CartContext'
@@ -17,11 +17,31 @@ function fixedWeightLabel(fw) {
 
 const STEPS = ["Review cart", "Choose vendor", "Checkout"]
 
+const ISSUE_LABELS = {
+  vendor_mismatch: { text: "vendor changed", cls: "ct-issue-reason--vendor" },
+  out_of_stock:    { text: "out of stock",   cls: "ct-issue-reason--stock" },
+  removed:         { text: "no longer available", cls: "ct-issue-reason--removed" },
+  price_changed:   { text: "price updated",  cls: "ct-issue-reason--price" },
+}
+
 function Cart() {
-  const { cart, removeFromCart, clearCart, addToCart, updateVendor, totalAmount } = useCart()
+  const { cart, removeFromCart, clearCart, addToCart, updateVendor, validateCart, totalAmount } = useCart()
   const [showVendorBanner, setShowVendorBanner] = useState(false)
+  const [cartIssues, setCartIssues] = useState([])
+  const [validating, setValidating] = useState(false)
   const vendorRef = useRef(null)
   const navigate = useNavigate()
+
+  // Silent check on load — catches a stale cart the moment the page opens,
+  // not just when the user tries to pay.
+  useEffect(() => {
+    if (cart.length === 0) return
+    (async () => {
+      const { issues } = await validateCart()
+      if (issues.length > 0) setCartIssues(issues)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const productNames = cart.map(item => item.name)
 
@@ -31,11 +51,10 @@ function Cart() {
   const canCheckout = allHaveVendor && !multipleVendorsSelected
 
   const chosenVendorName = canCheckout ? cart[0]?.vendorShopName : null
-
-  // 0 = review, 1 = choose vendor, 2 = checkout
   const currentStep = canCheckout ? 2 : 1
 
   const openVendorPicker = () => {
+    setCartIssues([])
     setShowVendorBanner(true)
     setTimeout(() => {
       vendorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -68,18 +87,33 @@ function Cart() {
   }
 
   const handleClear = () => {
-    if (window.confirm("Remove all items from your cart?")) clearCart()
+    if (window.confirm("Remove all items from your cart?")) {
+      clearCart()
+      setCartIssues([])
+    }
   }
 
-  const handleProceed = () => {
+  const handleProceed = async () => {
     if (!canCheckout) {
       openVendorPicker()
       return
     }
 
+    setValidating(true)
+    const { valid, issues, cart: latestCart } = await validateCart()
+    setValidating(false)
+
+    if (!valid) {
+      setCartIssues(issues)
+      window.scrollTo({ top: 0, behavior: "smooth" })
+      return
+    }
+
+    setCartIssues([])
+
     const token = localStorage.getItem("token")
 
-    const checkoutCart = cart.map(item => ({
+    const checkoutCart = latestCart.map(item => ({
       productId: item.productId,
       name: item.name,
       price: item.price,
@@ -103,11 +137,15 @@ function Cart() {
     navigate("/checkout", { state: { from: "cart", buyNowCart: checkoutCart } })
   }
 
-  const proceedLabel = !allHaveVendor
+  const proceedLabel = validating
+    ? "Checking cart…"
+    : !allHaveVendor
     ? "Choose a vendor"
     : multipleVendorsSelected
     ? "Fix vendor selection"
     : "Proceed to order →"
+
+  const hasBlockingIssues = cartIssues.some(i => i.reason !== "price_changed")
 
   return (
     <div className="ct-page">
@@ -129,6 +167,39 @@ function Cart() {
             </div>
             <button className="ct-clear" onClick={handleClear}>Clear cart</button>
           </div>
+
+          {/* ── VALIDATION ISSUES BANNER ── */}
+          {cartIssues.length > 0 && (
+            <div className="ct-issues">
+              <div className="ct-issues-header">
+                <span className="ct-issues-title">⚠️ Your cart changed since you added these items</span>
+                <button className="ct-issues-dismiss" onClick={() => setCartIssues([])}>Dismiss</button>
+              </div>
+
+              <div className="ct-issue-list">
+                {cartIssues.map((issue, i) => {
+                  const label = ISSUE_LABELS[issue.reason] || { text: issue.reason, cls: "ct-issue-reason--removed" }
+                  return (
+                    <div key={i} className="ct-issue-row">
+                      <span>
+                        <strong>{issue.name}</strong>
+                        {issue.reason === "price_changed" && (
+                          <> — was ₹{issue.oldPrice}, now ₹{issue.newPrice}</>
+                        )}
+                      </span>
+                      <span className={`ct-issue-reason ${label.cls}`}>{label.text}</span>
+                    </div>
+                  )
+                })}
+              </div>
+
+              {hasBlockingIssues && (
+                <button className="ct-issues-cta" onClick={openVendorPicker}>
+                  Choose a vendor again
+                </button>
+              )}
+            </div>
+          )}
 
           {/* ── PROGRESS STEPS ── */}
           <div className="ct-steps">
@@ -239,7 +310,6 @@ function Cart() {
                   </>
                 )}
 
-                {/* Single product in cart */}
                 {showVendorBanner && cart.length === 1 && (
                   <div className="ct-picker">
                     <CartVendorsBanner
@@ -248,7 +318,7 @@ function Cart() {
                       onVendorSelect={(vendorId, vendorName, vendorShopName, price, newProductId) => {
                         updateVendor(cart[0].productId, {
                           _id: vendorId,
-                          productId: newProductId,   // ✅
+                          productId: newProductId,
                           name: vendorName,
                           shopName: vendorShopName,
                           price
@@ -260,24 +330,19 @@ function Cart() {
                     />
                   </div>
                 )}
-
-                {/* Multiple products — vendor serving ALL of them */}
                 {showVendorBanner && cart.length > 1 && (
                   <div className="ct-picker">
                     <CartMultiVendorsBanner
-                      ProductNames={productNames}
+                      cartItems={cart}
                       selectedVendorId={uniqueVendorIds.length === 1 ? uniqueVendorIds[0] : null}
-                      onVendorSelect={(vendorId, vendorName, vendorShopName, vendorProducts) => {
-                        cart.forEach(item => {
-                          const matched = vendorProducts.find(
-                            p => p.name.toLowerCase() === item.name.toLowerCase()
-                          )
-                          updateVendor(item.productId, {
+                      onVendorSelect={(vendorId, vendorName, vendorShopName, matchedProducts) => {
+                        matchedProducts.forEach(matched => {
+                          updateVendor(matched.originalProductId, {
                             _id: vendorId,
+                            productId: matched.productId,
                             name: vendorName,
                             shopName: vendorShopName,
-                            price: matched?.price ?? item.price,
-                            productId: matched?.productId || item.productId  
+                            price: matched.price
                           })
                         })
                       }}
@@ -306,6 +371,7 @@ function Cart() {
               <button
                 className={`ct-btn-proceed ${canCheckout ? "ct-btn-proceed--ready" : "ct-btn-proceed--needs"}`}
                 onClick={handleProceed}
+                disabled={validating}
               >
                 {proceedLabel}
               </button>
@@ -325,6 +391,7 @@ function Cart() {
             <button
               className={`ct-btn-proceed ${canCheckout ? "ct-btn-proceed--ready" : "ct-btn-proceed--needs"}`}
               onClick={handleProceed}
+              disabled={validating}
             >
               {proceedLabel}
             </button>

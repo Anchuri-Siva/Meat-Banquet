@@ -197,6 +197,74 @@ productRoutes.get('/lowest', async (req, res) => {
     }
 })
 
+// ─── VALIDATE CART (pre-checkout revalidation) ────────────────
+productRoutes.post('/validate-cart', async (req, res) => {
+    try {
+        const { items } = req.body
+
+        if (!items || items.length === 0) {
+            return res.status(400).json({ message: "No items to validate" })
+        }
+
+        const products = await Product.find({
+            _id: { $in: items.map(i => i.productId) }
+        }).populate('vendorId', 'shopName isActive status')
+
+        const productMap = {}
+        products.forEach(p => { productMap[p._id.toString()] = p })
+
+        const issues = []
+
+        const validatedItems = items.map(item => {
+            const product = productMap[item.productId]
+
+            if (!product) {
+                issues.push({ productId: item.productId, name: item.name, reason: "removed" })
+                return null
+            }
+
+            if (item.vendorId && product.vendorId._id.toString() !== item.vendorId.toString()) {
+                issues.push({ productId: item.productId, name: product.name, reason: "vendor_mismatch" })
+                return null
+            }
+
+            if (!product.isAvailable) {
+                issues.push({ productId: item.productId, name: product.name, reason: "out_of_stock" })
+                return null
+            }
+
+            if (item.price !== undefined && Number(item.price) !== product.price) {
+                issues.push({
+                    productId: item.productId,
+                    name: product.name,
+                    reason: "price_changed",
+                    oldPrice: item.price,
+                    newPrice: product.price
+                })
+            }
+
+            return {
+                productId:      product._id.toString(),
+                name:           product.name,
+                price:          product.price,          // ✅ always the authoritative current price
+                isAvailable:    product.isAvailable,
+                vendorId:       product.vendorId._id.toString(),
+                vendorShopName: product.vendorId.shopName
+            }
+        }).filter(Boolean)
+
+        res.json({
+            success: true,
+            valid: issues.length === 0,
+            issues,
+            items: validatedItems
+        })
+
+    } catch (err) {
+        res.status(500).json({ message: err.message })
+    }
+})
+
 // ─── PRODUCTS BY VENDOR ──────────────────────────────────────
 productRoutes.get('/products/:vendorId', async (req, res) => {
     try {

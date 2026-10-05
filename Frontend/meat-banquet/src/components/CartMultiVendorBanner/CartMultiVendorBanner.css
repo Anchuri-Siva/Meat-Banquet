@@ -308,3 +308,41 @@
     font-size: 14px;
   }
 }
+.cmv-best {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1BA672;
+  background: #e9f7f2;
+  padding: 2px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.cmv-price-col {
+  flex-shrink: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.cmv-price {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1C1C1C;
+}
+
+.cmv-card--selected .cmv-price {
+  color: #E23744;
+}
+
+.cmv-price-diff {
+  font-size: 11px;
+  color: #aaa;
+  font-weight: 600;
+}
+
+.cmv-name-row {
+  flex-wrap: wrap;
+}

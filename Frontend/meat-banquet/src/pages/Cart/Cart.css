@@ -495,3 +495,87 @@
 
   .ct-bar { display: none; }
 }
+/* ── CART VALIDATION BANNER ── */
+.ct-issues {
+  background: #fff8e1;
+  border: 1.5px solid #ffe082;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ct-issues-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ct-issues-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #795548;
+}
+
+.ct-issues-dismiss {
+  background: none;
+  border: none;
+  color: #9a7b5a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 6px;
+  flex-shrink: 0;
+}
+
+.ct-issue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ct-issue-row {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6b5131;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ct-issue-row strong { color: #4a3620; }
+
+.ct-issue-reason {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 20px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.ct-issue-reason--price   { background: #e0f2fe; color: #075985; }
+.ct-issue-reason--stock   { background: #fee2e2; color: #b91c1c; }
+.ct-issue-reason--vendor  { background: #fde8ea; color: #b91c1c; }
+.ct-issue-reason--removed { background: #f3f4f6; color: #4b5563; }
+
+.ct-issues-cta {
+  align-self: flex-start;
+  background: #1c1c1c;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ct-issues-cta:hover { background: #000; }

@@ -1,4 +1,5 @@
 import React, { useContext, createContext, useState, useEffect } from 'react'
+import Axios from 'axios'
 
 const CartContext = createContext()
 
@@ -13,13 +14,6 @@ export const CartProvider = ({ children }) => {
     localStorage.setItem("cart", JSON.stringify(cart))
   }, [cart])
 
-  // ── ADD TO CART ───────────────────────────────────────────
-  // Philosophy:
-  // - User can freely add any product from anywhere
-  // - Vendor is optional at add time — cart page handles vendor selection
-  // - No cross-vendor compatibility checks here (that caused the blocking bug)
-  // - For fixed products: quantity is always 1
-  // - For variable products: quantity accumulates up to 4kg max
   const addToCart = (product, vendor = null, quantity = 1) => {
     const isFixed = product.weightType === 'fixed'
     const effectiveQty = isFixed ? 1 : quantity
@@ -28,7 +22,6 @@ export const CartProvider = ({ children }) => {
       const existingItem = prevCart.find(item => item.productId === product._id)
 
       if (existingItem) {
-        // Fixed: already in cart — only update vendor/price if a vendor is provided
         if (isFixed) {
           return prevCart.map(item =>
             item.productId === product._id
@@ -43,7 +36,6 @@ export const CartProvider = ({ children }) => {
           )
         }
 
-        // Variable: accumulate quantity
         const MAX_QTY = 4
         return prevCart.map(item => {
           if (item.productId !== product._id) return item
@@ -67,7 +59,6 @@ export const CartProvider = ({ children }) => {
         }).filter(Boolean)
       }
 
-      // New item — add freely, vendor is optional
       return [
         ...prevCart,
         {
@@ -87,19 +78,28 @@ export const CartProvider = ({ children }) => {
     })
   }
 
-  // Update vendor + price for a specific product in cart
   const updateVendor = (productId, vendor) => {
     setCart(prevCart =>
       prevCart.map(item =>
         item.productId === productId
           ? {
               ...item,
-              productId:      vendor.productId || item.productId, // ✅ switch to the correct vendor's product doc
+              productId:      vendor.productId || item.productId,
               vendorId:       vendor._id,
               vendorName:     vendor.name,
               vendorShopName: vendor.shopName,
               price:          vendor.price ?? item.price
             }
+          : item
+      )
+    )
+  }
+
+  const updateCartItem = (productId, vendorId, updates) => {
+    setCart(prevCart =>
+      prevCart.map(item =>
+        item.productId === productId && item.vendorId === vendorId
+          ? { ...item, ...updates }
           : item
       )
     )
@@ -111,6 +111,45 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = () => setCart([])
 
+  // ── VALIDATE CART AGAINST THE SERVER ──────────────────────
+  // Re-checks every item's vendor match, stock, and price right before checkout.
+  // Returns { valid, issues, cart } — `cart` is the corrected list (stale items removed,
+  // prices synced), so callers should use the RETURNED cart, not the pre-call closure value.
+  const validateCart = async () => {
+    if (cart.length === 0) return { valid: true, issues: [], cart: [] }
+
+    try {
+      const res = await Axios.post(
+        `${import.meta.env.VITE_Product_Api_Url}/product/validate-cart`,
+        {
+          items: cart.map(item => ({
+            productId: item.productId,
+            price: item.price,
+            name: item.name,
+            vendorId: item.vendorId
+          }))
+        }
+      )
+
+      const { issues, items: validatedItems } = res.data
+      const validMap = {}
+      validatedItems.forEach(v => { validMap[v.productId] = v })
+
+      const updatedCart = cart
+        .filter(item => validMap[item.productId])
+        .map(item => ({ ...item, price: validMap[item.productId].price }))
+
+      setCart(updatedCart)
+
+      return { valid: issues.length === 0, issues, cart: updatedCart }
+    } catch (err) {
+      console.log("Cart validation failed:", err.message)
+      // Fail open here — the order route's own server-side check is the real backstop,
+      // so a network blip during validation shouldn't trap the user.
+      return { valid: true, issues: [], cart }
+    }
+  }
+
   const totalAmount = cart.reduce(
     (total, item) => total + item.price * item.quantity,
     0
@@ -118,7 +157,7 @@ export const CartProvider = ({ children }) => {
 
   return (
     <CartContext.Provider value={{
-      cart, addToCart, removeFromCart, clearCart, updateVendor, totalAmount
+      cart, addToCart, removeFromCart, clearCart, updateVendor, updateCartItem, validateCart, totalAmount
     }}>
       {children}
     </CartContext.Provider>

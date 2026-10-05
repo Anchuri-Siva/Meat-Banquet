@@ -3,53 +3,109 @@ import Axios from 'axios'
 import './CartMultiVendorBanner.css'
 import { Link } from 'react-router-dom'
 
-function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect, onClose }) {
+function CartMultiVendorsBanner({ cartItems, selectedVendorId, onVendorSelect, onClose }) {
 
-    const [activeServingVendors, setActiveServingVendors] = useState([])
-    const [loading, setLoading] = useState(true)
-    const [selectingId, setSelectingId] = useState(null)
+    const [vendors, setVendors] = useState([])
+    const [priced, setPriced] = useState([])
+    const [loadingVendors, setLoadingVendors] = useState(true)
+    const [loadingPrices, setLoadingPrices] = useState(false)
 
+    const productNames = [...new Set(cartItems.map(i => i.name))]
+
+    // Step 1 — find vendors who serve every product name in the cart
     useEffect(() => {
         const fetchVendors = async () => {
+            setLoadingVendors(true)
             try {
                 const response = await Axios.post(
                     import.meta.env.VITE_Common_Vendors_Url,
-                    { productNames: ProductNames }
+                    { productNames }
                 )
-                setActiveServingVendors(response.data.vendors || [])
+                setVendors(response.data.vendors || [])
             } catch (error) {
                 console.log(error)
+                setVendors([])
             } finally {
-                setLoading(false)
+                setLoadingVendors(false)
             }
         }
         fetchVendors()
-    }, [JSON.stringify(ProductNames)])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [JSON.stringify(productNames)])
 
-    const handleVendorSelect = async (vendor) => {
-        setSelectingId(vendor._id)
-        try {
-            const res = await Axios.get(
-                `${import.meta.env.VITE_Product_Api_Url}/products/${vendor._id}`
-            )
-            const vendorProducts = res.data.productlist || []
-
-            const matchedProducts = ProductNames.map(name => {
-                const found = vendorProducts.find(
-                    p => p.name.toLowerCase() === name.toLowerCase()
-                )
-                return found ? { name: found.name, price: found.price, productId: found._id} : null
-            }).filter(Boolean)
-
-            onVendorSelect(vendor._id, vendor.name, vendor.shopName, matchedProducts)
-            onClose()
-        } catch (err) {
-            console.log("Failed to fetch vendor products:", err)
-            onVendorSelect(vendor._id, vendor.name, vendor.shopName, [])
-            onClose()
-        } finally {
-            setSelectingId(null)
+    // Step 2 — fetch each qualifying vendor's real product list UP FRONT,
+    // so we can show the true cart total per vendor before selection, and
+    // so picking a vendor never needs another network call (that's what 404'd before).
+    useEffect(() => {
+        if (vendors.length === 0) {
+            setPriced([])
+            return
         }
+
+        let cancelled = false
+
+        const fetchAllPrices = async () => {
+            setLoadingPrices(true)
+
+            const results = await Promise.all(
+                vendors.map(async (vendor) => {
+                    try {
+                        const res = await Axios.get(
+                            `${import.meta.env.VITE_VENDOR_PRODUCTS_URL}/${vendor._id}`
+                        )
+                        const vendorProducts = res.data.productlist || []
+
+                        let totalPrice = 0
+                        let complete = true
+
+                        const matchedProducts = cartItems.map(item => {
+                            const found = vendorProducts.find(
+                                p => p.name.toLowerCase() === item.name.toLowerCase()
+                            )
+                            if (!found) {
+                                complete = false
+                                return null
+                            }
+                            totalPrice += found.price * (item.quantity || 1)
+                            return {
+                                originalProductId: item.productId,
+                                name: found.name,
+                                price: found.price,
+                                productId: found._id
+                            }
+                        })
+
+                        // defensive — "/common" should already guarantee full coverage,
+                        // but never show a vendor as selectable if it turns out incomplete
+                        if (!complete) return null
+
+                        return { ...vendor, totalPrice, matchedProducts }
+                    } catch (err) {
+                        console.log(`Failed to fetch products for ${vendor.shopName}:`, err.message)
+                        return null
+                    }
+                })
+            )
+
+            if (cancelled) return
+
+            const valid = results.filter(Boolean).sort((a, b) => a.totalPrice - b.totalPrice)
+            setPriced(valid)
+            setLoadingPrices(false)
+        }
+
+        fetchAllPrices()
+        return () => { cancelled = true }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [vendors])
+
+    const lowestTotal = priced.length > 0 ? priced[0].totalPrice : 0
+    const loading = loadingVendors || loadingPrices
+
+    const handleVendorSelect = (vendor) => {
+        // already have everything we need — no fetch here, nothing to 404
+        onVendorSelect(vendor._id, vendor.name, vendor.shopName, vendor.matchedProducts)
+        onClose()
     }
 
     return (
@@ -66,7 +122,7 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                 </div>
             )}
 
-            {!loading && activeServingVendors.length === 0 && (
+            {!loading && priced.length === 0 && (
                 <div className="cmv-empty">
                     <span className="cmv-empty-icon">🚫</span>
                     <p>No vendor is serving all the items you selected.</p>
@@ -74,17 +130,18 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                 </div>
             )}
 
-            {!loading && activeServingVendors.length > 0 && (
+            {!loading && priced.length > 0 && (
                 <div className="cmv-list">
-                    {activeServingVendors.map((vendor) => {
+                    {priced.map((vendor) => {
                         const isSelected = vendor._id === selectedVendorId
-                        const isSelecting = selectingId === vendor._id
+                        const isBest = vendor.totalPrice === lowestTotal
+                        const priceDiff = vendor.totalPrice - lowestTotal
 
                         return (
                             <div
                                 key={vendor._id}
-                                className={`cmv-card ${isSelected ? "cmv-card--selected" : ""} ${isSelecting ? "cmv-card--loading" : ""}`}
-                                onClick={() => !selectingId && handleVendorSelect(vendor)}
+                                className={`cmv-card ${isSelected ? "cmv-card--selected" : ""}`}
+                                onClick={() => handleVendorSelect(vendor)}
                             >
                                 <div className="cmv-avatar">
                                     {vendor.shopImage ? (
@@ -99,6 +156,7 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                                 <div className="cmv-info">
                                     <div className="cmv-name-row">
                                         <span className="cmv-name">{vendor.shopName}</span>
+                                        {isBest && <span className="cmv-best">Best price</span>}
                                         {isSelected && <span className="cmv-selected-tag">Selected</span>}
                                     </div>
 
@@ -115,13 +173,13 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                                             <span className="cmv-meta-item">📍 {vendor.shopAddress.area}</span>
                                         )}
                                     </div>
-
-                                    {isSelecting && (
-                                        <p className="cmv-fetching">Fetching prices…</p>
-                                    )}
                                 </div>
 
-                                <div className="cmv-actions">
+                                <div className="cmv-price-col">
+                                    <span className="cmv-price">₹{Math.round(vendor.totalPrice)}</span>
+                                    {priceDiff > 0 && (
+                                        <span className="cmv-price-diff">+₹{Math.round(priceDiff)}</span>
+                                    )}
                                     <Link
                                         to={`/vendor/${vendor._id}`}
                                         className="cmv-view-btn"
@@ -129,11 +187,6 @@ function CartMultiVendorsBanner({ ProductNames, selectedVendorId, onVendorSelect
                                     >
                                         View
                                     </Link>
-                                    {isSelected ? (
-                                        <span className="cmv-check">✓</span>
-                                    ) : (
-                                        <span className="cmv-arrow">›</span>
-                                    )}
                                 </div>
                             </div>
                         )

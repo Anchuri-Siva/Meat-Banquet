@@ -28,7 +28,7 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
 
         if (!requestId) {
             return res.status(400).json({ message: "requestId is required" })
-            }
+        }
 
         const existingOrder = await Order.findOne({ requestId })
 
@@ -38,10 +38,8 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
                 message: "Order already placed",
                 order: existingOrder
             })
-            }
+        }
 
-
-        // Fetch all products in one query for validation only
         const products = await Product.find({
             _id: { $in: items.map(item => item.productId) }
         })
@@ -52,12 +50,26 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
         const deliveryCharges = 20
         let itemsTotal = 0
         const orderItems = []
+        const mismatchedItems = []
+        const unavailableItems = []
 
         for (const item of items) {
             const product = productMap[item.productId]
 
             if (!product) {
                 return res.status(400).json({ message: `Product not found: ${item.productId}` })
+            }
+
+            // ✅ NEW — the product behind this cart line must actually belong to the vendor this order is for
+            if (product.vendorId.toString() !== vendorId.toString()) {
+                mismatchedItems.push(product.name)
+                continue
+            }
+
+            // ✅ NEW — block items a vendor has since marked out of stock
+            if (!product.isAvailable) {
+                unavailableItems.push(product.name)
+                continue
             }
 
             if (product.weightType === 'variable') {
@@ -67,7 +79,6 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
                     })
                 }
 
-                // ✅ always use the current DB price for this exact vendor's product — never trust the client
                 const vendorPrice = product.price
 
                 itemsTotal += vendorPrice * item.quantity
@@ -96,6 +107,24 @@ orderRouter.post('/orders', authenticateUser, async (req, res) => {
                     }
                 })
             }
+        }
+
+        // ✅ NEW — reject the whole order if anything didn't check out, instead of silently dropping items
+        if (mismatchedItems.length > 0 || unavailableItems.length > 0) {
+            const parts = []
+            if (mismatchedItems.length) parts.push(`no longer available from this vendor: ${mismatchedItems.join(", ")}`)
+            if (unavailableItems.length) parts.push(`currently out of stock: ${unavailableItems.join(", ")}`)
+
+            return res.status(409).json({
+                message: `Your cart is out of date — ${parts.join("; ")}. Please refresh your cart and try again.`,
+                code: "CART_OUT_OF_DATE",
+                mismatchedItems,
+                unavailableItems
+            })
+        }
+
+        if (orderItems.length === 0) {
+            return res.status(400).json({ message: "No valid items to order" })
         }
 
         const totalAmount = itemsTotal + deliveryCharges + (packagingCharge || 0)
