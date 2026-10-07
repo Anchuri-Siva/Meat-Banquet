@@ -15,6 +15,13 @@ const DocThumb = ({ src, label, onClick }) => {
   )
 }
 
+const Row = ({ label, value }) => (
+  <div className="ap-detail-row">
+    <span className="ap-detail-label">{label}</span>
+    <span className="ap-detail-value">{value || "—"}</span>
+  </div>
+)
+
 function AgentProfile() {
   const [agent, setAgent] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -50,7 +57,7 @@ function AgentProfile() {
     return (
       <div className="ap-container">
         <div className="ap-skeleton ap-skeleton-header" />
-        <div className="ap-skeleton ap-skeleton-card" />
+        <div className="ap-skeleton ap-skeleton-stats" />
         <div className="ap-skeleton ap-skeleton-card" />
       </div>
     )
@@ -78,72 +85,74 @@ function AgentProfile() {
 
       {/* HEADER */}
       <div className="ap-card ap-header">
-        <div className="ap-avatar-wrap">
-          {agent.profileImage ? (
-            <img
-              src={agent.profileImage}
-              alt="profile"
-              className="ap-avatar"
-              onClick={() => openLightbox(agent.profileImage, "Profile Photo")}
-            />
-          ) : (
-            <div className="ap-avatar ap-avatar-fallback">{initials || "A"}</div>
-          )}
-        </div>
+        <div className="ap-banner" />
 
-        <div className="ap-header-info">
-          <div className="ap-header-top">
-            <h2>{agent.name}</h2>
-            <StatusBadge status={agent.verificationStatus} />
+        <div className="ap-header-body">
+          <div className="ap-avatar-wrap">
+            {agent.profileImage ? (
+              <img
+                src={agent.profileImage}
+                alt="profile"
+                className="ap-avatar"
+                onClick={() => openLightbox(agent.profileImage, "Profile Photo")}
+              />
+            ) : (
+              <div className="ap-avatar ap-avatar-fallback">{initials || "A"}</div>
+            )}
           </div>
 
-          <div className="ap-contact-row">
-            <span>{agent.email}</span>
-            <span>{agent.phoneNumber}</span>
-          </div>
+          <div className="ap-header-info">
+            <div className="ap-header-top">
+              <h2>{agent.name}</h2>
+              <StatusBadge status={agent.verificationStatus} />
+            </div>
 
-          {agent.verificationStatus === "rejected" && agent.rejectionReason && (
-            <p className="ap-rejection-note">Reason: {agent.rejectionReason}</p>
-          )}
-          {agent.verificationStatus === "pending" && (
-            <p className="ap-pending-note">Your documents are under review by admin.</p>
-          )}
+            <div className="ap-contact-row">
+              {agent.email && (
+                <a className="ap-contact" href={`mailto:${agent.email}`}>✉️ {agent.email}</a>
+              )}
+              {agent.phoneNumber && (
+                <a className="ap-contact" href={`tel:${agent.phoneNumber}`}>📞 {agent.phoneNumber}</a>
+              )}
+            </div>
+
+            {agent.verificationStatus === "rejected" && agent.rejectionReason && (
+              <p className="ap-note ap-rejection-note">Reason: {agent.rejectionReason}</p>
+            )}
+            {agent.verificationStatus === "pending" && (
+              <p className="ap-note ap-pending-note">Your documents are under review by admin.</p>
+            )}
+          </div>
         </div>
       </div>
 
       {/* STATS */}
       <div className="ap-stats-grid">
         <div className="ap-stat-card">
-          <p className="ap-stat-label">Deliveries</p>
           <h3>{agent.totalDeliveries ?? 0}</h3>
+          <p className="ap-stat-label">Deliveries</p>
         </div>
         <div className="ap-stat-card">
+          <h3>{agent.rating ? agent.rating.toFixed(1) : "—"} <span className="ap-star">★</span></h3>
           <p className="ap-stat-label">Rating</p>
-          <h3>{agent.rating ? agent.rating.toFixed(1) : "—"} ★</h3>
         </div>
         <div className="ap-stat-card">
+          <h3>₹{agent.earnings ?? 0}</h3>
           <p className="ap-stat-label">Earnings</p>
-          <h3>₹ {agent.earnings ?? 0}</h3>
         </div>
         <div className="ap-stat-card">
-          <p className="ap-stat-label">Cancelled</p>
           <h3>{agent.totalCancelledOrders ?? 0}</h3>
+          <p className="ap-stat-label">Cancelled</p>
         </div>
       </div>
 
       {/* VEHICLE */}
       <div className="ap-card">
-        <h3 className="ap-section-title">Vehicle Details</h3>
-        <div className="ap-detail-row">
-          <span className="ap-detail-label">Type</span>
-          <span className="ap-detail-value">{agent.vehicle?.type || "—"}</span>
-        </div>
-        <div className="ap-detail-row">
-          <span className="ap-detail-label">Number Plate</span>
-          <span className="ap-detail-value">{agent.vehicle?.numberPlate || "—"}</span>
-        </div>
+        <h3 className="ap-section-title">Vehicle details</h3>
+        <Row label="Type" value={agent.vehicle?.type} />
+        <Row label="Number plate" value={agent.vehicle?.numberPlate} />
         <div className="ap-doc-grid">
-          <DocThumb src={agent.vehicle?.image} label="Vehicle Photo" onClick={openLightbox} />
+          <DocThumb src={agent.vehicle?.image} label="Vehicle photo" onClick={openLightbox} />
           <DocThumb src={agent.vehicle?.rcImage} label="RC" onClick={openLightbox} />
           <DocThumb src={agent.vehicle?.insuranceImage} label="Insurance" onClick={openLightbox} />
         </div>
@@ -151,11 +160,8 @@ function AgentProfile() {
 
       {/* LICENCE */}
       <div className="ap-card">
-        <h3 className="ap-section-title">Driving Licence</h3>
-        <div className="ap-detail-row">
-          <span className="ap-detail-label">Number</span>
-          <span className="ap-detail-value">{agent.drivingLicence?.number || "—"}</span>
-        </div>
+        <h3 className="ap-section-title">Driving licence</h3>
+        <Row label="Number" value={agent.drivingLicence?.number} />
         <div className="ap-doc-grid">
           <DocThumb src={agent.drivingLicence?.image} label="Front" onClick={openLightbox} />
           <DocThumb src={agent.drivingLicence?.imageBack} label="Back" onClick={openLightbox} />
@@ -169,10 +175,7 @@ function AgentProfile() {
 
           {agent.aadhar?.number && (
             <>
-              <div className="ap-detail-row">
-                <span className="ap-detail-label">Aadhar</span>
-                <span className="ap-detail-value">{agent.aadhar.number}</span>
-              </div>
+              <Row label="Aadhar" value={agent.aadhar.number} />
               <div className="ap-doc-grid">
                 <DocThumb src={agent.aadhar.imageFront} label="Front" onClick={openLightbox} />
                 <DocThumb src={agent.aadhar.imageBack} label="Back" onClick={openLightbox} />
@@ -182,12 +185,9 @@ function AgentProfile() {
 
           {agent.panCard?.number && (
             <>
-              <div className="ap-detail-row">
-                <span className="ap-detail-label">PAN</span>
-                <span className="ap-detail-value">{agent.panCard.number}</span>
-              </div>
+              <Row label="PAN" value={agent.panCard.number} />
               <div className="ap-doc-grid">
-                <DocThumb src={agent.panCard.image} label="PAN Card" onClick={openLightbox} />
+                <DocThumb src={agent.panCard.image} label="PAN card" onClick={openLightbox} />
               </div>
             </>
           )}
@@ -209,20 +209,11 @@ function AgentProfile() {
       {/* EMERGENCY CONTACT */}
       {agent.emergencyContact?.name && (
         <div className="ap-card">
-          <h3 className="ap-section-title">Emergency Contact</h3>
-          <div className="ap-detail-row">
-            <span className="ap-detail-label">Name</span>
-            <span className="ap-detail-value">{agent.emergencyContact.name}</span>
-          </div>
-          <div className="ap-detail-row">
-            <span className="ap-detail-label">Phone</span>
-            <span className="ap-detail-value">{agent.emergencyContact.phoneNumber}</span>
-          </div>
+          <h3 className="ap-section-title">Emergency contact</h3>
+          <Row label="Name" value={agent.emergencyContact.name} />
+          <Row label="Phone" value={agent.emergencyContact.phoneNumber} />
           {agent.emergencyContact.relation && (
-            <div className="ap-detail-row">
-              <span className="ap-detail-label">Relation</span>
-              <span className="ap-detail-value">{agent.emergencyContact.relation}</span>
-            </div>
+            <Row label="Relation" value={agent.emergencyContact.relation} />
           )}
         </div>
       )}
@@ -231,7 +222,7 @@ function AgentProfile() {
       {lightbox && (
         <div className="ap-lightbox" onClick={closeLightbox}>
           <div className="ap-lightbox-inner" onClick={(e) => e.stopPropagation()}>
-            <button className="ap-lightbox-close" onClick={closeLightbox}>✕</button>
+            <button className="ap-lightbox-close" onClick={closeLightbox} aria-label="Close">✕</button>
             <img src={lightbox.src} alt={lightbox.label} />
             <p>{lightbox.label}</p>
           </div>

@@ -18,6 +18,8 @@ function getItemLabel(item) {
   return `${item.quantity} ${unit}`;
 }
 
+const STEPS = ["Assigned", "Accepted", "Picked up"];
+
 function AgentCurrentOrders() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -189,86 +191,144 @@ function AgentCurrentOrders() {
     }
   };
 
-  if (loading) return <p className="ac-empty">Loading...</p>;
+  // ── view helpers (display only) ──
+  const stage = order
+    ? !order.agentAcceptedAt ? 0 : !order.pickedUpAt ? 1 : 2
+    : 0;
+
+  const vendorAddress = [
+    order?.vendorId?.shopAddress?.street,
+    order?.vendorId?.shopAddress?.area,
+    order?.vendorId?.shopAddress?.city,
+  ].filter(Boolean).join(", ");
+
+  const customerAddress = [
+    order?.deliveryAddress?.street,
+    order?.deliveryAddress?.area,
+    order?.deliveryAddress?.city,
+  ].filter(Boolean).join(", ");
+
+  if (loading) {
+    return (
+      <div className="ac-page">
+        <div className="ac-skeleton" />
+        <div className="ac-skeleton ac-skeleton--tall" />
+      </div>
+    );
+  }
 
   return (
     <div className="ac-page">
       {!soundReady && (
         <div className="ac-sound-banner">
-          🔔 Tap anywhere once to enable delivery notification sounds
+          <span className="ac-sound-icon">🔔</span>
+          Tap anywhere once to turn on delivery sounds
         </div>
       )}
 
-      <h2 className="ac-title">Current Delivery</h2>
+      <div className="ac-head">
+        <h2 className="ac-title">Current delivery</h2>
+        {order && <span className="ac-order-id">#{order._id.slice(-6).toUpperCase()}</span>}
+      </div>
 
-      {!order && <p className="ac-empty">No order assigned right now. Stay online to receive one.</p>}
+      {!order && (
+        <div className="ac-empty-card">
+          <span className="ac-empty-icon">🛵</span>
+          <p className="ac-empty-title">No delivery right now</p>
+          <p className="ac-empty-sub">Stay online and new orders will show up here.</p>
+        </div>
+      )}
 
       {order && (
-        <div className="ac-card">
-          <p className="ac-order-id">#{order._id.toUpperCase()}</p>
-
-          <div className="ac-section">
-            <p className="ac-section-label">Pickup From</p>
-            <p className="ac-section-val">{order.vendorId?.shopName}</p>
-            <p className="ac-section-sub">
-              {[order.vendorId?.shopAddress?.street, order.vendorId?.shopAddress?.area, order.vendorId?.shopAddress?.city]
-                .filter(Boolean).join(", ")}
-            </p>
-            <p className="ac-section-sub">📞 {order.vendorId?.phoneNumber}</p>
+        <>
+          {/* progress */}
+          <div className="ac-steps">
+            {STEPS.map((label, i) => (
+              <div
+                key={label}
+                className={`ac-step ${i < stage ? "done" : ""} ${i === stage ? "current" : ""}`}
+              >
+                <span className="ac-step-dot">{i < stage ? "✓" : i + 1}</span>
+                <span className="ac-step-label">{label}</span>
+              </div>
+            ))}
           </div>
-          {/* ✅ NEW — item list */}
-          {/* ✅ Item list — correctly labeled for fixed vs variable */}
-          <div className="ac-section">
-            <p className="ac-section-label">Items</p>
+
+          {/* route */}
+          <div className="ac-card">
+            <div className="ac-route">
+              <div className="ac-stop ac-stop--pickup">
+                <span className="ac-stop-dot" />
+                <div className="ac-stop-body">
+                  <p className="ac-section-label">Pick up from</p>
+                  <p className="ac-section-val">{order.vendorId?.shopName}</p>
+                  {vendorAddress && <p className="ac-section-sub">{vendorAddress}</p>}
+                </div>
+                {order.vendorId?.phoneNumber && (
+                  <a className="ac-call" href={`tel:${order.vendorId.phoneNumber}`} aria-label="Call vendor">
+                    📞
+                  </a>
+                )}
+              </div>
+
+              <div className="ac-stop ac-stop--drop">
+                <span className="ac-stop-dot" />
+                <div className="ac-stop-body">
+                  <p className="ac-section-label">Deliver to</p>
+                  <p className="ac-section-val">{order.userId?.name}</p>
+                  {customerAddress && <p className="ac-section-sub">{customerAddress}</p>}
+                </div>
+                {order.deliveryAddress?.phoneNumber && (
+                  <a className="ac-call" href={`tel:${order.deliveryAddress.phoneNumber}`} aria-label="Call customer">
+                    📞
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* items */}
+          <div className="ac-card">
+            <p className="ac-section-label">Items ({order.items?.length || 0})</p>
             {order.items?.map((item, i) => (
               <div key={i} className="ac-item-row">
                 <span className="ac-item-name">{item.productId?.name || "Item"}</span>
                 <span className="ac-item-qty">{getItemLabel(item)}</span>
               </div>
             ))}
+
+            <div className="ac-total">
+              <span>Order value</span>
+              <strong>₹{order.totalAmount}</strong>
+            </div>
           </div>
 
-
-          <div className="ac-section">
-            <p className="ac-section-label">Deliver To</p>
-            <p className="ac-section-val">{order.userId?.name}</p>
-            <p className="ac-section-sub">
-              {[order.deliveryAddress?.street, order.deliveryAddress?.area, order.deliveryAddress?.city]
-                .filter(Boolean).join(", ")}
-            </p>
-            <p className="ac-section-sub">📞 {order.deliveryAddress?.phoneNumber}</p>
-          </div>
-
-          <div className="ac-section">
-            <p className="ac-section-label">Order Value</p>
-            <p className="ac-section-val">₹{order.totalAmount}</p>
-          </div>
-
+          {/* actions */}
           <div className="ac-actions">
             {!order.agentAcceptedAt && (
               <>
-                <button className="ac-btn ac-btn--accept" disabled={busy} onClick={acceptOrder}>
-                  ✅ Accept
-                </button>
                 <button className="ac-btn ac-btn--reject" disabled={busy} onClick={rejectOrder}>
-                  ✕ Reject
+                  Reject
+                </button>
+                <button className="ac-btn ac-btn--accept" disabled={busy} onClick={acceptOrder}>
+                  Accept order
                 </button>
               </>
             )}
 
             {order.agentAcceptedAt && !order.pickedUpAt && (
               <button className="ac-btn ac-btn--pickup" disabled={busy} onClick={markPickedUp}>
-                📦 Picked Up
+                Mark picked up
               </button>
             )}
 
             {order.agentAcceptedAt && order.pickedUpAt && (
               <button className="ac-btn ac-btn--delivered" disabled={busy} onClick={markDelivered}>
-                🏁 Mark Delivered
+                Mark delivered
               </button>
             )}
           </div>
-        </div>
+        </>
       )}
     </div>
   );

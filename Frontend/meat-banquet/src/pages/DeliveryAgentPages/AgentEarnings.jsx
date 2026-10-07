@@ -28,39 +28,60 @@ function AgentEarnings() {
 
   useEffect(() => { fetchData(); }, []);
 
-  if (loading) return <p className="ae-empty">Loading your earnings…</p>;
-  if (error) return <p className="ae-empty ae-error">{error}</p>;
+  if (loading) {
+    return (
+      <div className="ae-page">
+        <div className="ae-skeleton ae-skeleton--hero" />
+        <div className="ae-skeleton ae-skeleton--row" />
+        <div className="ae-skeleton ae-skeleton--card" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="ae-page">
+        <div className="ae-empty-card">
+          <p className="ae-empty-title ae-error">{error}</p>
+          <button className="ae-retry" onClick={fetchData}>Try again</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="ae-page">
       <div className="ae-top">
-        <h2 className="ae-title">My Earnings</h2>
-        <button className="ae-refresh" onClick={fetchData}>↺</button>
+        <h2 className="ae-title">My earnings</h2>
+        <button className="ae-refresh" onClick={fetchData} aria-label="Refresh earnings">↺</button>
       </div>
 
       {summary && (
         <div className="ae-summary-grid">
           <div className="ae-summary-card ae-summary-card--main">
-            <p className="ae-summary-label">Total Earned</p>
+            <p className="ae-summary-label">Total earned</p>
             <h3>₹{summary.totalEarned}</h3>
+            <p className="ae-summary-foot">{summary.totalOrders} orders delivered</p>
           </div>
-          <div className="ae-summary-card">
-            <p className="ae-summary-label">Orders Delivered</p>
-            <h3>{summary.totalOrders}</h3>
-          </div>
+
           <div className="ae-summary-card ae-summary-card--warn">
-            <p className="ae-summary-label">Pending to Hand Over</p>
+            <p className="ae-summary-label">Pending to hand over</p>
             <h3>₹{summary.pendingOwed}</h3>
           </div>
+
           <div className="ae-summary-card">
-            <p className="ae-summary-label">Total Owed (all time)</p>
+            <p className="ae-summary-label">Total owed (all time)</p>
             <h3>₹{summary.totalOwedAllTime}</h3>
           </div>
         </div>
       )}
 
       {days.length === 0 ? (
-        <p className="ae-empty">No deliveries yet</p>
+        <div className="ae-empty-card">
+          <span className="ae-empty-icon">💰</span>
+          <p className="ae-empty-title">No deliveries yet</p>
+          <p className="ae-empty-sub">Your earnings will show up here after your first delivery.</p>
+        </div>
       ) : (
         <div className="ae-day-list">
           {days.map((day) => {
@@ -68,9 +89,9 @@ function AgentEarnings() {
             return (
               <div key={day.date} className="ae-day-card">
                 <div className="ae-day-top">
-                  <p className="ae-day-date">📅 {day.date}</p>
+                  <p className="ae-day-date">{day.date}</p>
                   <span className={`ae-status ae-status--${isPaid ? "paid" : "pending"}`}>
-                    {isPaid ? "✅ Settled" : "⏳ Pending"}
+                    {isPaid ? "Settled" : "Pending"}
                   </span>
                 </div>
 
@@ -79,12 +100,12 @@ function AgentEarnings() {
                     <p>Orders</p>
                     <h4>{day.totalOrders}</h4>
                   </div>
-                  <div className="ae-day-stat">
-                    <p>I Earned</p>
+                  <div className="ae-day-stat ae-day-stat--earn">
+                    <p>I earned</p>
                     <h4>₹{day.totalAgentEarning}</h4>
                   </div>
                   <div className="ae-day-stat ae-day-stat--owed">
-                    <p>I Owe You</p>
+                    <p>I owe you</p>
                     <h4>₹{day.totalOwedToAdmin}</h4>
                   </div>
                 </div>
