@@ -839,9 +839,8 @@ adminRouter.patch("/order/:id/assign", verifyAdmin, async (req, res) => {
 // Place them near the other /order routes
 // ═══════════════════════════════════════════════════════════════
 
+
 // ─── 1. FIND ALTERNATIVE VENDORS for an order ─────────────────
-// Returns vendors who are active + approved and carry ALL (or any)
-// of the products in this order
 adminRouter.get("/order/:id/alternative-vendors", verifyAdmin, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id)
@@ -849,8 +848,6 @@ adminRouter.get("/order/:id/alternative-vendors", verifyAdmin, async (req, res) 
 
     if (!order) return res.status(404).json({ message: "Order not found" })
 
-    // Get product names from the order (we match by name, not ID, since
-    // different vendors have their own product documents)
     const productNames = order.items
       .map(i => i.productId?.name)
       .filter(Boolean)
@@ -859,21 +856,22 @@ adminRouter.get("/order/:id/alternative-vendors", verifyAdmin, async (req, res) 
       return res.json({ success: true, vendors: [] })
     }
 
-    // Find approved, active vendors who have at least one matching product
+    // ✅ escape regex metacharacters (parentheses, etc.) in product names
+    const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
     const vendors = await Vendor.find({
       status: "approved",
       isActive: true,
-      _id: { $ne: order.vendorId }   // exclude current vendor
+      _id: { $ne: order.vendorId }
     }).populate({
       path: "itemMenu",
       match: {
-        name: { $in: productNames.map(n => new RegExp(`^${n}$`, "i")) },
+        name: { $in: productNames.map(n => new RegExp(`^${escapeRegex(n)}$`, "i")) },
         isAvailable: true
       },
       select: "name price weightType unit fixedWeight"
     })
 
-    // Only return vendors who actually have at least one matching product
     const relevant = vendors
       .filter(v => v.itemMenu && v.itemMenu.length > 0)
       .map(v => ({
@@ -884,7 +882,7 @@ adminRouter.get("/order/:id/alternative-vendors", verifyAdmin, async (req, res) 
         phoneNumber: v.phoneNumber,
         shopAddress: v.shopAddress,
         rating:    v.rating,
-        matchingProducts: v.itemMenu   // these are the products that matched
+        matchingProducts: v.itemMenu
       }))
 
     res.json({ success: true, vendors: relevant })
@@ -995,6 +993,8 @@ adminRouter.patch("/order/:id/reassign-vendor", verifyAdmin, async (req, res) =>
     res.status(500).json({ message: "Failed to reassign order" })
   }
 })
+
+
 
 // ─── 3. REMOVE ITEMS from an order ────────────────────────────
 // Removes specific items, recalculates totals
