@@ -18,16 +18,16 @@ function DeliveryAgentSidebar({ activePage, setActivePage }) {
   };
 
   return (
-    <div className="admin-sidebar">
+    <div className="da-sidebar">
       <ul>
         {NAV_ITEMS.map((item) => (
           <li
             key={item.key}
-            className={activePage === item.key ? "active-menu" : ""}
+            className={activePage === item.key ? "da-active" : ""}
             onClick={() => handleNav(item.key)}
           >
-            <span className="as-icon">{item.icon}</span>
-            <span className="as-text">{item.label}</span>
+            <span className="da-sidebar-icon">{item.icon}</span>
+            <span className="da-sidebar-text">{item.label}</span>
           </li>
         ))}
       </ul>
