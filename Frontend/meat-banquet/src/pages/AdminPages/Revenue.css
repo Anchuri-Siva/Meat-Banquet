@@ -258,3 +258,96 @@
   .rev-cat-grid { grid-template-columns: 1fr 1fr; }
   .rev-earnings-row { grid-template-columns: 1fr 1fr 1fr; }
 }
+/* ── MIXED CATEGORY NOTE ── */
+.rev-cat-note {
+  font-size: 10.5px;
+  color: #9498a8;
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+/* ── MONTHLY — EXPANDABLE CARDS ── */
+.rev-month-card {
+  background: #fff;
+  border: 1px solid #ecefF7;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.rev-month-card--open { border-color: #7A1E1E; }
+
+.rev-month-row {
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: left;
+}
+
+.rev-month-chevron {
+  font-size: 10px;
+  color: #9498a8;
+  flex-shrink: 0;
+}
+
+.rev-month-detail {
+  padding: 4px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px dashed #ecefF7;
+  margin-top: 4px;
+  padding-top: 14px;
+}
+
+.rev-detail-section-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #5c6178;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 0 0 8px;
+}
+
+.rev-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rev-detail-stat {
+  background: #f9fafd;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.rev-detail-stat p {
+  font-size: 10px;
+  color: #9498a8;
+  font-weight: 700;
+  margin: 0 0 3px;
+}
+.rev-detail-stat strong {
+  font-size: 14px;
+  font-weight: 900;
+  color: #14162b;
+}
+.rev-detail-stat.accent strong { color: #7A1E1E; }
+.rev-detail-stat.muted strong { color: #1d4ed8; }
+.rev-detail-stat.big { grid-column: span 2; }
+.rev-detail-stat.big strong { font-size: 18px; }
+
+.rev-cat-chip.mixed { background: #eef0f4; color: #4b5563; }
+
+/* ── MOBILE ── */
+@media (max-width: 480px) {
+  .rev-detail-grid { grid-template-columns: 1fr; }
+  .rev-detail-stat.big { grid-column: span 1; }
+  .rev-month-amounts { display: none; }
+}
