@@ -350,4 +350,4 @@
   .rev-detail-grid { grid-template-columns: 1fr; }
   .rev-detail-stat.big { grid-column: span 1; }
   .rev-month-amounts { display: none; }
-}
+}  

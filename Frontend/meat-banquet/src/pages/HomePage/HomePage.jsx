@@ -144,6 +144,22 @@ function HomePage() {
               <div className="hp-skel hp-skel--b" />
             </section>
           )}
+          {/* ── CLOSING NOTICE ── */}
+<section className="hp-notice" role="status">
+  <div className="hp-notice-icon">🙏</div>
+  <div className="hp-notice-body">
+    <span className="hp-notice-tag">Important notice</span>
+    <h2 className="hp-notice-title">Meat Banquet is closed for now</h2>
+    <p className="hp-notice-text">
+      We are no longer taking orders. Thank you to every customer who ordered,
+      every vendor who trusted us, and every delivery partner who showed up.
+      Over 300 orders were delivered in Rajamahendravaram because of you.
+    </p>
+    <p className="hp-notice-text">
+      Thank you for being part of this journey.
+    </p>
+  </div>
+</section>
 
           {/* ── CATEGORY ── */}
           <div className="hp-cats">

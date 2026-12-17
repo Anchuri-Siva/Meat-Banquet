@@ -262,3 +262,68 @@
 .hp-card--oos .hp-card-cta {
   color: var(--sub);
 }
+/* ── CLOSING NOTICE ── */
+.hp-notice {
+  background: #fff8f8;
+  border: 1px solid #f0d6d6;
+  border-radius: 20px;
+  padding: 16px 18px 16px 22px;
+  margin-bottom: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(122, 30, 30, 0.07);
+  animation: hp-notice-in 0.4s ease-out;
+}
+.hp-notice::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  background: var(--crimson);
+}
+@keyframes hp-notice-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hp-notice-icon {
+  font-size: 26px;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.hp-notice-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.hp-notice-tag {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  background: #fff;
+  border: 1.5px solid var(--crimson);
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+.hp-notice-title { font-size: 17px; font-weight: 900; color: var(--text); }
+.hp-notice-text { font-size: 13px; font-weight: 600; color: #4a4a52; line-height: 1.6; }
+.hp-notice-text strong { color: var(--crimson); font-weight: 900; }
+
+.hp-notice-contact {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.hp-notice-contact a { color: var(--crimson); font-weight: 900; }
+
+@media (min-width: 640px) {
+  .hp-notice { padding: 20px 26px 20px 30px; gap: 18px; }
+  .hp-notice-icon { font-size: 32px; }
+  .hp-notice-title { font-size: 20px; }
+  .hp-notice-text { font-size: 14px; max-width: 640px; }
+}
