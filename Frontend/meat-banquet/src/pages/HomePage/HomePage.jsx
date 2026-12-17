@@ -153,7 +153,7 @@ function HomePage() {
     <p className="hp-notice-text">
       We are no longer taking orders. Thank you to every customer who ordered,
       every vendor who trusted us, and every delivery partner who showed up.
-      Over 300 orders were delivered in Rajamahendravaram because of you.
+      Over 300+ orders were delivered in Rajamahendravaram because of you.
     </p>
     <p className="hp-notice-text">
       Thank you for being part of this journey.
