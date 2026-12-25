@@ -40,25 +40,25 @@ function VendorSidebar({ vendor, pendingCount, newOrderAlert, activePage }) {
   };
 
   return (
-    <div className="admin-sidebar vendor-sidebar">
+    <div className="mbvx-sidenav mbvx-sidenav-vendor">
       {NAV_GROUPS.map((group) => (
-        <div className="as-group" key={group.label}>
-          <p className="as-group-label">{group.label}</p>
+        <div className="mbvx-navgroup" key={group.label}>
+          <p className="mbvx-navgroup-label">{group.label}</p>
           <ul>
             {group.items.map((item) => {
               const enabled = item.alwaysEnabled || isApproved;
               return (
                 <li
                   key={item.key}
-                  className={`${activePage === item.key ? "active-menu" : ""} ${!enabled ? "disabled-menu" : ""}`}
+                  className={`${activePage === item.key ? "mbvx-nav-active" : ""} ${!enabled ? "mbvx-nav-disabled" : ""}`}
                   onClick={() => enabled && go(item.key)}
                 >
-                  <span className="as-icon">{item.icon}</span>
-                  <span className="as-text">{item.label}</span>
+                  <span className="mbvx-nav-icon">{item.icon}</span>
+                  <span className="mbvx-nav-text">{item.label}</span>
                   {item.showBadge && pendingCount > 0 && (
-                    <span className="badge">{pendingCount}</span>
+                    <span className="mbvx-count-badge">{pendingCount}</span>
                   )}
-                  {item.showBadge && newOrderAlert && <span className="new-dot" />}
+                  {item.showBadge && newOrderAlert && <span className="mbvx-fresh-dot" />}
                 </li>
               );
             })}
@@ -67,7 +67,7 @@ function VendorSidebar({ vendor, pendingCount, newOrderAlert, activePage }) {
       ))}
 
       {!isApproved && (
-        <p className="vd-pending-note">
+        <p className="mbvx-pending-note">
           ⏳ Your shop is pending approval. Most sections unlock once approved.
         </p>
       )}

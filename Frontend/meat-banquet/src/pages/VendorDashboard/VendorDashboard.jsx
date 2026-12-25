@@ -153,11 +153,11 @@ function VendorDashboard() {
   };
 
   return (
-    <div className="vd-page">
-      <div className="vendor-dashboard-container">
+    <div className="mbvx-page">
+      <div className="mbvx-shell">
 
         {!audioEnabled && (
-          <div className="vd-audio-overlay" onClick={handleEnableAudio}>
+          <div className="mbvx-audio-overlay" onClick={handleEnableAudio}>
             🔊 Tap to Enable Order Sound
           </div>
         )}
@@ -165,13 +165,13 @@ function VendorDashboard() {
         <VendorNavbar vendor={vendor} />
 
         {showToast && (
-          <div className="order-toast">
+          <div className="mbvx-order-toast">
             🔔 New Order Received!
             <button onClick={() => setShowToast(false)}>✖</button>
           </div>
         )}
 
-        <div className="dashboard-layout">
+        <div className="mbvx-layout">
 
           <VendorSidebar
             vendor={vendor}
@@ -183,7 +183,7 @@ function VendorDashboard() {
             }}
           />
 
-          <div className="dashboard-content">
+          <div className="mbvx-main">
             {renderPage()}
           </div>
 

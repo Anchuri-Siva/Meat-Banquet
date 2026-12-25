@@ -106,18 +106,6 @@ MONGO_URI=your_database_connection_string
 Siva Anchuri
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 Thses Lines are from the official React+Vite 
 # React + Vite
 

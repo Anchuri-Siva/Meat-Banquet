@@ -102,48 +102,48 @@ function VendorNavbar({ vendor }) {
   };
 
   return (
-    <div className="admin-navbar vn-navbar">
+    <div className="mbvx-topbar mbvx-topbar-vendor">
 
       {toast && (
-        <div className={`vendor-toast ${toast.type}`}>
+        <div className={`mbvx-status-toast mbvx-toast-${toast.type}`}>
           {toast.message}
         </div>
       )}
 
-      <div className="nav-left">
-        <span className="vn-logo-dot" />
-        <h2 className="desktop-title">
-          Meat Banquet <span className="vn-title-accent">| Vendor</span>
+      <div className="mbvx-topbar-left">
+        <span className="mbvx-brand-dot" />
+        <h2 className="mbvx-title-desktop">
+          Meat Banquet <span className="mbvx-brand-accent">| Vendor</span>
         </h2>
-        <h2 className="mobile-title">Vendor</h2>
+        <h2 className="mbvx-title-mobile">Vendor</h2>
       </div>
 
-      <div className="nav-right">
+      <div className="mbvx-topbar-right">
         {isActive !== null && (
           <button
-            className={`vn-status-pill ${isActive ? "open" : "closed"} ${loading ? "toggling" : ""}`}
+            className={`mbvx-shop-pill ${isActive ? "mbvx-is-open" : "mbvx-is-closed"} ${loading ? "mbvx-is-toggling" : ""}`}
             onClick={handleToggle}
             disabled={loading}
             title={isActive ? "Tap to close shop" : "Tap to open shop"}
           >
-            <span className="vn-status-dot" />
-            <span className="vn-status-label">{loading ? "…" : isActive ? "Open" : "Closed"}</span>
+            <span className="mbvx-shop-dot" />
+            <span className="mbvx-shop-label">{loading ? "…" : isActive ? "Open" : "Closed"}</span>
           </button>
         )}
 
-        <div className="vn-avatar-menu" ref={menuRef}>
-          <button className="vn-avatar-btn" onClick={() => setMenuOpen((v) => !v)}>
+        <div className="mbvx-profile-menu" ref={menuRef}>
+          <button className="mbvx-profile-btn" onClick={() => setMenuOpen((v) => !v)}>
             {vendor?.shopImage ? (
-              <img src={vendor.shopImage} alt="shop" className="vn-avatar-img" />
+              <img src={vendor.shopImage} alt="shop" className="mbvx-profile-img" />
             ) : (
-              <span className="vn-avatar-fallback">{vendor?.shopName?.[0]?.toUpperCase() || "V"}</span>
+              <span className="mbvx-profile-initial">{vendor?.shopName?.[0]?.toUpperCase() || "V"}</span>
             )}
           </button>
 
           {menuOpen && (
-            <div className="vn-dropdown">
-              <p className="vn-dropdown-name">{vendor?.shopName || "Vendor"}</p>
-              <button className="vn-dropdown-logout" onClick={handleLogout}>
+            <div className="mbvx-menu-panel">
+              <p className="mbvx-menu-name">{vendor?.shopName || "Vendor"}</p>
+              <button className="mbvx-menu-logout" onClick={handleLogout}>
                 Logout
               </button>
             </div>
