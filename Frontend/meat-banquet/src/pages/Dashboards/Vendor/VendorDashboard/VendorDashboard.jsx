@@ -6,12 +6,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import VendorNavbar from "./VendorNavbar";
 import VendorSidebar from "./VendorSidebar";
 
-import ProfilePage from "../DashboardPages/ProfilePage";
-import AddProductPage from "../DashboardPages/AddProductPage";
-import MyProductsPage from "../DashboardPages/MyProductsPage";
-import CurrentOrdersPage from "../DashboardPages/CurrentOrdersPage";
-import MyOrdersPage from "../DashboardPages/MyOrdersPage";
-import MyEarningsPage from "../DashboardPages/MyEarningsPage";
+import ProfilePage from "../../../DashboardPages/ProfilePage";
+import AddProductPage from "../../../DashboardPages/AddProductPage";
+import MyProductsPage from "../../../DashboardPages/MyProductsPage";
+import CurrentOrdersPage from "../../../DashboardPages/CurrentOrdersPage";
+import MyOrdersPage from "../../../DashboardPages/MyOrdersPage";
+import MyEarningsPage from "../../../DashboardPages/MyEarningsPage";
 
 import "./VendorDashboard.css";
 

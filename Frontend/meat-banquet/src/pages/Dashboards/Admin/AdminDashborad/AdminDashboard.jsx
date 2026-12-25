@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Axios from "axios";
-import { messaging } from "../../firebase";
+import { messaging } from "../../../../firebase";
 import { getToken } from "firebase/messaging";
 
 import AdminNavbar from "./AdminNavbar";

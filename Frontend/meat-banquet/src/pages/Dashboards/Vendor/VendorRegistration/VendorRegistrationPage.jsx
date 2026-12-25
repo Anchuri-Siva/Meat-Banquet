@@ -2,7 +2,7 @@ import { useState, useRef } from "react"
 import "./VendorRegistrationPage.css"
 import Axios from "axios"
 import { Link, useNavigate } from "react-router-dom"
-import Navbar from "../../components/NavBar/Navbar"
+import Navbar from "../../../../components/NavBar/Navbar"
 
 const SHOP_FIELDS = [
   ["shopStreet", "Street", "address-line1"],

@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react'
 import Axios from 'axios'
 import './VendorDedicatedPage.css'
 import { useParams } from 'react-router-dom'
-import { useCart } from '../../context/CartContext'
-import Logo from '../../assets/logo.png'
+import { useCart } from '../../../../context/CartContext'
+import Logo from '../../../../assets/logo.png'
 
 function fixedWeightLabel(fw) {
-  if (!fw) return ""
+  if (!fw) return "" 
   const parts = []
   if (fw.minWeight && fw.maxWeight) parts.push(`${fw.minWeight}g – ${fw.maxWeight}g`)
   else if (fw.minWeight) parts.push(`${fw.minWeight}g`)

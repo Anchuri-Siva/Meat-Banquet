@@ -2,7 +2,7 @@ import React, { useState } from "react"
 import "./VendorLoginPage.css"
 import Axios from "axios"
 import { useNavigate, Link } from "react-router-dom"
-import GoogleAuthButton from "../../components/GoogleAuthButton/GoogleAuthButton"
+import GoogleAuthButton from "../../../../components/GoogleAuthButton/GoogleAuthButton"
 
 const EyeIcon = ({ off }) => (
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
