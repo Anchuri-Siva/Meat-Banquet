@@ -330,19 +330,141 @@ Open another terminal:
 
 ```bash
 cd frontend
-
 npm install
 ```
 
-Create a `.env` file in the frontend directory:
+Create a `.env` file in the frontend directory.
+
+Configure the API endpoints:
 
 ```env
-VITE_API_URL=http://localhost:5000
+# ==============================
+# Customer Authentication
+# ==============================
+VITE_SignUp_Url=http://localhost:5000/api/user/signup
+VITE_Login_Url=http://localhost:5000/api/user/login
+VITE_User_Info_Url=http://localhost:5000/api/user/me
+VITE_Update_Profile_Url=http://localhost:5000/api/user/update-profile
 
-VITE_FIREBASE_API_KEY=your_firebase_key
+VITE_USER_FORGOT_PASSWORD=http://localhost:5000/api/user/forgot-password
+VITE_USER_VERIFY_OTP=http://localhost:5000/api/user/verify-otp
+VITE_USER_RESET_PASSWORD=http://localhost:5000/api/user/reset-password
+VITE_Google_Auth_Url=http://localhost:5000/api/user/google-login
 
+# ==============================
+# Products & Vendors
+# ==============================
+VITE_LOWEST_PRODUCT_URL=http://localhost:5000/api/product/lowest
+VITE_Product_Api_Url=http://localhost:5000/api
+VITE_Vendors_ProductId_Url=http://localhost:5000/api/vendors/products
+VITE_Vendors_VendorId_Url=http://localhost:5000/api/vendors
+VITE_Active_Vendors_Url=http://localhost:5000/api/vendors/active
+VITE_Common_Vendors_Url=http://localhost:5000/api/vendors/common
+VITE_ALL_VENDORS_URL=http://localhost:5000/api/vendors/all
+
+# ==============================
+# Orders & Customer Reviews
+# ==============================
+VITE_Place_Order_Url=http://localhost:5000/api/orders
+VITE_Order_Details_Url=http://localhost:5000/api/order/myorder
+VITE_BASE_REVIEW_URL=http://localhost:5000/api
+VITE_BASE_URL=http://localhost:5000/api
+
+# ==============================
+# Vendor Authentication & Profile
+# ==============================
+VITE_Vendor_Register_Url=http://localhost:5000/api/vendors/register
+VITE_Vendor_Login_Url=http://localhost:5000/api/vendors/login
+VITE_VENDOR_PROFILE_URL=http://localhost:5000/api/vendors/profile
+VITE_VENDOR_UPDATE_PROFILE_URL=http://localhost:5000/api/vendors/update-profile
+VITE_Vendor_Toggle_Status_Url=http://localhost:5000/api/vendors/toggle-status
+VITE_Vendor_Logout_Url=http://localhost:5000/api/vendors/logout
+
+VITE_VENDOR_FORGOT_PASSWORD=http://localhost:5000/api/vendors/forgot-password
+VITE_VENDOR_VERIFY_OTP=http://localhost:5000/api/vendors/verify-otp
+VITE_VENDOR_RESET_PASSWORD=http://localhost:5000/api/vendors/reset-password
+VITE_Vendor_Google_Auth_Url=http://localhost:5000/api/vendors/google-login
+
+# ==============================
+# Vendor Products & Orders
+# ==============================
+VITE_ADD_PRODUCT_URL=http://localhost:5000/api/product/addproduct
+VITE_VENDOR_PRODUCTS_URL=http://localhost:5000/api/product/products
+VITE_VENDOR_ORDERS_URL=http://localhost:5000/api/orders/incoming
+VITE_ORDERS_STATUS_UPDATE_URL=http://localhost:5000/api/orders
+VITE_VENDOR_ORDER_HISTORY_URL=http://localhost:5000/api/vendor/orders/history
+VITE_VENDOR_EARNINGS_URL=http://localhost:5000/api/vendor/earnings
+
+# ==============================
+# Admin Authentication & Management
+# ==============================
+VITE_ADMIN_LOGIN_URL=http://localhost:5000/api/admin/login
+VITE_ADMIN_BASE_URL=http://localhost:5000/api/admin
+VITE_ADMIN_URL=http://localhost:5000/api/admin
+
+VITE_ADMIN_CURRENT_ORDERS_URL=http://localhost:5000/api/admin/orders/current
+VITE_ADMIN_UPDATE_ORDER_STATUS_URL=http://localhost:5000/api/admin/order
+VITE_ADMIN_HISTORY_ORDERS_URL=http://localhost:5000/api/admin/orders/history
+VITE_ADMIN_REVENUE_URL=http://localhost:5000/api/admin/revenue
+
+VITE_VENDOR_SETTLEMENT_URL=http://localhost:5000/api/admin/vendor-settlements
+VITE_MARK_SETTLEMENT_URL=http://localhost:5000/api/admin/mark-settlement-paid
+VITE_MY_EARNINGS_URL=http://localhost:5000/api/admin/my-earnings
+
+VITE_GET_PENDING_VENDORS_URL=http://localhost:5000/api/admin/vendors/pending
+VITE_UPDATE_VENDOR_URL=http://localhost:5000/api/admin/vendor
+VITE_UPDATE_PRODUCT_URL=http://localhost:5000/api/admin/product
+VITE_ADMIN_ADD_PRODUCT_URL=http://localhost:5000/api/admin/vendor
+VITE_ADMIN_DELETE_PRODUCT_URL=http://localhost:5000/api/admin/vendor
+VITE_ADMIN_ADD_VENDOR_URL=http://localhost:5000/api/admin/vendor/add
+VITE_ADMIN_ALL_PRODUCTS_URL=http://localhost:5000/api/admin/products
+VITE_ALL_VENDORS_URL=http://localhost:5000/api/vendors/all
+
+# ==============================
+# Delivery Agent Management
+# ==============================
+VITE_DELIVERY_AGENT_BASE_URL=http://localhost:5000/api/delivery-agents
+VITE_ADMIN_AVAILABLE_AGENTS_URL=http://localhost:5000/api/admin/available-agents
+VITE_ADMIN_AGENT_SETTLEMENTS_URL=http://localhost:5000/api/admin/agent-settlements
+VITE_ADMIN_MARK_AGENT_SETTLEMENT_PAID_URL=http://localhost:5000/api/admin/mark-agent-settlement-paid
+
+# ==============================
+# Shared Configuration
+# ==============================
+VITE_API_URL=http://localhost:5000/api/vendors
+VITE_VENDOR_BASE_URL=http://localhost:5000/api/vendors
+VITE_SOCKET_URL=http://localhost:5000
+
+# Firebase and Google OAuth public configuration
+VITE_FIREBASE_API_KEY=your_firebase_api_key
 VITE_GOOGLE_CLIENT_ID=your_google_client_id
 ```
+**Development Note — Environment Variables**
+
+During the development of Meat Banquet, I initially maintained separate environment variables for individual API endpoints. As the application grew and new features were introduced, managing and updating these URLs became increasingly repetitive.
+
+A better approach is to maintain a **single base API URL** and define endpoint paths within the application using a shared Axios instance.
+
+For example:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+```javascript
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+const response = await axios.get(`${API_BASE_URL}/product/lowest`);
+```
+
+This approach offers several advantages:
+
+- **Less duplication:** Avoids repeating the backend URL across multiple environment variables.
+- **Easier maintenance:** Changing the backend domain requires updating only one variable.
+- **Scalability:** Adding new API endpoints does not require adding more environment variables.
+- **Consistency:** Centralizes API configuration across different application modules.
+
+**Lesson learned:** Use environment variables for configuration that changes between environments, such as API base URLs, rather than maintaining a separate environment variable for every API endpoint. Keep genuinely independent configurations, such as the Socket.IO server URL, separate when necessary.
 
 Start the frontend development server:
 
@@ -355,6 +477,16 @@ The application should now be available at:
 ```text
 http://localhost:5173
 ```
+
+**Important:**
+
+- The API URLs above assume the backend runs on `http://localhost:5000`.
+- Verify each endpoint against the actual backend routes before using the configuration.
+- Configure Firebase and Google OAuth credentials separately.
+- Never commit actual credentials or production secrets to GitHub.
+- Vite environment variables prefixed with `VITE_` are exposed to browser-side code. They must not contain private API keys or secrets.
+- Restart the Vite development server after changing environment variables.
+
 
 **Security Notes:**
 
